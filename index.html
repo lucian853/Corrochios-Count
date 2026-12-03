@@ -744,7 +744,7 @@ $("vsheet").addEventListener("input",e=>{
 
 /* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
 let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
-const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false};
+const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
 function scResHtml(){
@@ -756,9 +756,14 @@ function scResHtml(){
     return `<div class="vcard"><span><b>${esc(it.n)}</b> — how many ${UNIT[it.u]}?</span>
       <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
   if(SC.code){
-    return `<div class="vcard"><span><b>New barcode.</b> Which product is this? Type the name on the label once — after this, every phone will know it.</span>
+    const lk=SC.lookup;
+    const opts=SC.q?vmatch(vtokens(SC.q)):(SC.lookupRes||[]);
+    const hint=lk==="busy"?"Reading the barcode…"
+      :(lk&&lk.label?(opts.length&&!SC.q?`The barcode says <b>${esc(lk.label)}</b> — tap the right one:`:`The barcode says <b>${esc(lk.label)}</b>. Type the name if it isn't below:`)
+      :`<b>New barcode.</b> Which product is this? Tell it once — every scan after this knows it.`);
+    return `<div class="vcard"><span>${hint}</span>
       <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
-      <div class="vpick">${vmatch(vtokens(SC.q)).map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div></div>`}
+      <div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div></div>`}
   return "";
 }
 function renderScan(){
@@ -790,9 +795,25 @@ function bcFound(code){
   scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   SC.saved=null;SC.err="";
   const pid=BC[code];const it=pid?itemById(pid):null;
-  if(it){SC.item=it;SC.code=null}
-  else{SC.item=null;SC.code=code;SC.q=""}
+  if(it){SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null}
+  else{SC.item=null;SC.code=code;SC.q="";SC.lookup=null;SC.lookupRes=null;offLookup(code)}
   renderScan();
+}
+// a new barcode is looked up in Open Food Facts, so the right bottle is one tap, not typing
+async function offLookup(code){
+  SC.lookup="busy";renderScan();
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4500);
+    const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity",{signal:ctl.signal});
+    clearTimeout(tm);
+    const d=await r.json();
+    if(SC.code!==code)return;
+    const p=d&&d.product;
+    const label=p?[p.brands,p.product_name,p.quantity].filter(Boolean).join(" "):"";
+    if(label){SC.lookup={label};SC.lookupRes=vmatch(vtokens(label)).slice(0,3)}
+    else SC.lookup=null;
+  }catch(e){if(SC.code===code)SC.lookup=null}
+  if(SC.code===code)renderScan();
 }
 const SC_CAM={audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}};
 async function scStartNative(){
@@ -830,13 +851,13 @@ function scStop(){
 }
 $("scbtn").addEventListener("click",()=>{
   if(V.open){V.open=false;renderVoice()}
-  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";
+  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;
   renderScan();scStart();
 });
 $("scsheet").addEventListener("click",e=>{
   const id=e.target.id;
   if(id==="scclose"){SC.open=false;renderScan();return}
-  if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";renderScan();return}
+  if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";SC.lookup=null;SC.lookupRes=null;if(SC.code)offLookup(SC.code);renderScan();return}
   if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null)}SC.saved=null;renderScan();return}
   if(id==="scadd"||id==="sc1"){
     if(!SC.item)return;
@@ -854,7 +875,7 @@ $("scsheet").addEventListener("click",e=>{
     BC[SC.code]=it.id;ls("cc-bc",JSON.stringify(BC));
     QUEUE.push({t:"barcode",code:SC.code,pid:it.id,by:API.name||"",at:new Date().toISOString()});
     ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
-    SC.item=it;SC.code=null;renderScan();return}
+    SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;renderScan();return}
 });
 $("scsheet").addEventListener("input",e=>{if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=`<div class="vpick">${vmatch(vtokens(SC.q)).map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div>`}});
 $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
