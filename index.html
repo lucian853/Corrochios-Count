@@ -783,8 +783,9 @@ function renderScan(){
 }
 function bcFound(code){
   if(!SC.open)return;
+  if(SC.item||SC.code)return; // a card is open: never wipe what he's answering or typing
   const now=Date.now();
-  if(code===SC.last&&now-SC.lastAt<2500){SC.lastAt=now;return}
+  if(code===SC.last&&now-SC.lastAt<8000){SC.lastAt=now;return}
   SC.last=code;SC.lastAt=now;
   scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   SC.saved=null;SC.err="";
