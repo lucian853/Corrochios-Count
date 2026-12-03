@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corrochio's">
 <script src="catalog.js"></script>
+<script src="catalog-images.js"></script>
 <script src="scanner.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,520;9..144,640&display=swap">
@@ -753,6 +754,9 @@ $("vsheet").addEventListener("input",e=>{
 
 /* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
 let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
+let IMG={};try{IMG=JSON.parse(ls("cc-img")||"{}")}catch(e){IMG={}}
+function imgFor(pid){return IMG[pid]||(window.CATIMG&&window.CATIMG[pid])||null}
+function saveImg(pid,url){if(!url)return;IMG[pid]=url;try{ls("cc-img",JSON.stringify(IMG))}catch(e){}}
 const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:""};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
@@ -771,10 +775,12 @@ function scResHtml(){
     const age=recAge(it.id);const oth=otherAreas(it.id);
     const fresh=age!==null&&age<=5;
     const warn=(tot!==null||fresh||oth!==null)?`<div class="vhint${fresh?" err":""}">${fresh?`<b>Careful — you counted this ${age<1?"under a minute":age+" min"} ago.</b> `:""}${tot!==null?`Already counted in this area: <b>${fmt(tot)}</b>. `:""}${oth!==null?`Other areas: ${fmt(oth)}. `:""}Adding puts it on top — it won't overwrite.</div>`:"";
+    const pimg=imgFor(it.id);
+    const thumb=pimg?`<img src="${esc(pimg)}" alt="" loading="lazy" onerror="this.hidden=true" style="float:right;width:54px;height:54px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px;margin:0 0 4px 8px">`:"";
     const dbs=S.sizes[it.id];const ml=(dbs&&dbs.ml)||it.s;
     const szb=(it.u==="b"||it.u==="s")?` <button type="button" class="szb${ml?" set":""}" id="scsz" aria-label="Change size of ${esc(it.n)}">${ml?esc(sizeTxt(ml))+" ✎":"+ add size"}</button>`:"";
     const szp=SC.szOpen?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-scml="${m}">${m}</button>`).join("")}<input class="szin" id="scszin" inputmode="numeric" placeholder="other" value="${esc(SC.szDraft)}" aria-label="Other size in ml"><button type="button" id="scszsave">Save</button><button type="button" id="scszx">Cancel</button></div>`:"";
-    return `<div class="vcard"><span><b>${esc(it.n)}</b>${szb} — how many ${UNIT[it.u]}?</span>
+    return `<div class="vcard">${thumb}<span><b>${esc(it.n)}</b>${szb} — how many ${UNIT[it.u]}?</span>
       ${warn}${szp}
       <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
   if(SC.code){
@@ -827,14 +833,14 @@ async function offLookup(code){
   SC.lookup="busy";renderScan();
   try{
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4500);
-    const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity",{signal:ctl.signal});
+    const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity,image_front_small_url",{signal:ctl.signal});
     clearTimeout(tm);
     const d=await r.json();
     if(SC.code!==code)return;
     const p=d&&d.product;
     const dupe=p&&p.product_name&&p.brands&&p.product_name.toLowerCase().includes(p.brands.toLowerCase());
     const label=p?[dupe?"":p.brands,p.product_name,p.quantity].filter(Boolean).join(" "):"";
-    if(label){SC.lookup={label};SC.lookupRes=vmatch(vtokens(label)).slice(0,3)}
+    if(label){SC.lookup={label,img:p.image_front_small_url||null};SC.lookupRes=vmatch(vtokens(label)).slice(0,3)}
     else SC.lookup=null;
   }catch(e){if(SC.code===code)SC.lookup=null}
   if(SC.code===code)renderScan();
@@ -915,7 +921,7 @@ $("scsheet").addEventListener("click",e=>{
   const pick=e.target.closest("[data-scpick]");
   if(pick&&SC.code){
     const it=itemById(pick.dataset.scpick);if(!it)return;
-    BC[SC.code]=it.id;ls("cc-bc",JSON.stringify(BC));
+    BC[SC.code]=it.id;ls("cc-bc",JSON.stringify(BC));if(SC.lookup&&SC.lookup.img)saveImg(it.id,SC.lookup.img);
     QUEUE.push({t:"barcode",code:SC.code,pid:it.id,by:API.name||"",at:new Date().toISOString()});
     ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
     SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";renderScan();return}
