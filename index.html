@@ -10,12 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corrochio's">
 <script src="catalog.js"></script>
+<script src="scanner.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: one narrow column built for a phone held in one hand; sticky header with area + progress, chips for the 10 count groups, then one row per product. */
 :root{
-  --bg:#f7f5f4; --surface:#ffffff; --fg:#1f1a19; --muted:#6c6260; --line:#e4dedb;
+  --bg:#f6efe6; --surface:#fffdf9; --fg:#241a16; --muted:#6f6158; --line:#e8dccd;
   --accent:#9e2a2b; --accent-soft:#f6e6e5; --good:#2e6b3f; --good-soft:#e3f0e6; --warn:#a46a12;
   --display:"Space Grotesk",Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -26,13 +27,13 @@
   --bg:#171313; --surface:#211c1b; --fg:#f1ecea; --muted:#a99f9c; --line:#3a3230;
   --accent:#e0716f; --accent-soft:#3b2322; --good:#6cbf83; --good-soft:#1f3326; --warn:#e2a54a; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:2px solid var(--accent)}
 header .wrap{padding-block:12px 10px;display:grid;gap:10px}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.01em}
+h1{font-family:var(--display);font-size:21px;margin:0;letter-spacing:-.01em;color:var(--accent)}
 .countname{font-size:13px;color:var(--muted)}
 .countname b{color:var(--fg);font-weight:600}
 .here{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--accent);color:#fff}
@@ -45,21 +46,21 @@ h1{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.01em}
 .pick button small{font:500 13px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
 .pick button:active{background:var(--accent-soft)}
 body.picking .progress,body.picking .chips,body.picking .tools,body.picking .views{display:none}
-.progress{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;background:var(--line);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:500 13px var(--body);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip{flex:none;font:600 14px var(--body);padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chip small{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools input[type=search]{flex:1 1 160px;min-width:0;font:15px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.tools input[type=search]{flex:1 1 160px;min-width:0;font:16px var(--body);padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
 .views{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.views button{font:600 13px var(--body);padding:8px 4px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.views button{font:600 14px var(--body);padding:11px 4px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
 .views button:first-child{border-left:0}
-.views button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.views button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .views small{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
 .ghead.sub{background:var(--surface)}
 main .wrap{padding-block:12px 40px;display:grid;gap:14px}
@@ -81,15 +82,15 @@ main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .plus{color:var(--muted)} .eq{font-weight:600}
 .row:last-child{border-bottom:0}
 .row.done,.row.zero{background:var(--good-soft)}
-.pname{font-weight:600;min-width:0;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-top:2px}
+.pname{font-weight:600;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:2px}
 .meta .q{color:var(--warn)}
 .meta .other{color:var(--fg)}
-.entry{display:flex;align-items:center;gap:6px}
-.entry button{height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 14px var(--body);cursor:pointer;white-space:nowrap}
+.entry{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.entry button{height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 15px var(--body);cursor:pointer;white-space:nowrap}
 .entry button.add{background:var(--accent);border-color:var(--accent);color:#fff}
 .entry button:disabled{opacity:.4;cursor:default}
-.entry input{width:0;flex:1 1 60px;max-width:90px;height:40px;text-align:center;font:600 17px var(--body);font-variant-numeric:tabular-nums;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.entry input{width:0;flex:1 1 92px;max-width:110px;height:44px;text-align:center;font:600 18px var(--body);font-variant-numeric:tabular-nums;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .entry .sp{flex:1}
 .entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .st{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
@@ -155,6 +156,23 @@ body.hasvoice main .wrap{padding-bottom:360px}
 .vacts input{width:90px;height:40px;text-align:center;font:600 16px var(--body);border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .valt{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);align-items:center}
 .valt button{font:600 13px var(--body);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.helpbox{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0}
+.helpbox summary{font:600 15px var(--body);padding:14px;cursor:pointer;color:var(--fg);list-style-position:inside}
+.helpbox .help{padding:0 14px 14px}
+.tenths{display:grid;gap:6px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.tenths .lbl{font-size:13px;color:var(--muted)}
+.tbar{display:flex;gap:4px}
+.tbar button{flex:1;height:56px;position:relative;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.tbar i{position:absolute;left:0;right:0;bottom:0;background:var(--accent-soft);border-top:2px solid var(--accent)}
+.tbar span{position:relative;font:600 13px var(--body);color:var(--fg)}
+.vlangb{font:700 13px var(--body);height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+#scv{width:100%;max-height:34vh;border-radius:10px;background:#000;object-fit:cover}
+#scq{flex:1;width:auto;min-width:0;text-align:left;font:16px var(--body);padding:0 12px}
+input[type=checkbox]{accent-color:var(--accent)}
+body:not(.picking) header h1{font-size:15px}
+body:not(.picking) header .wrap{padding-block:8px 8px;gap:8px}
+body:not(.picking) .here{padding:8px 12px}
+body:not(.picking) .here b{font-size:17px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
@@ -171,6 +189,7 @@ body.hasvoice main .wrap{padding-bottom:360px}
     <div class="tools">
       <input type="search" id="q" placeholder="Find a product" aria-label="Find a product">
       <button type="button" id="vbtn" class="vbtn" hidden>🎤 Voice</button>
+      <button type="button" id="scbtn" class="vbtn" hidden>📷 Scan</button>
       <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
     </div>
     <div class="views" id="views" role="group" aria-label="Show">
@@ -187,7 +206,7 @@ body.hasvoice main .wrap{padding-bottom:360px}
     <div id="addwrap"></div>
     <div id="list"></div>
     <button type="button" class="addbtn" id="addopen" hidden>+ Add a product that isn't on the list</button>
-    <div class="help">
+    <details class="helpbox"><summary>How to count — the short guide</summary><div class="help">
       <span><b>How to count:</b> type what you see and tap <b>Add</b>. Found more of the same somewhere else? Type it and tap Add again, the page adds it up for you. <b>+1</b> adds one full bottle. <b>None here</b> means you checked and there is none in this area. <b>Undo</b> takes off only the last number you added. To take off a different one, tap it (the × next to it).</span>
       <span><b>Bottles:</b> full bottles plus tenths of an open one, so 0.4 is an open bottle 40% full.</span>
       <span><b>Beer, softs, water:</b> single bottles or cans, not cases or dozens.</span>
@@ -195,7 +214,8 @@ body.hasvoice main .wrap{padding-bottom:360px}
       <span>Count each area separately. Totals across areas are added up for the report. All sizes are in ml.</span>
       <span><b>Not on the list?</b> Tap "Add a product", give it a name and a type, then count it like any other line.</span>
       <span><b>Voice:</b> tap 🎤 Voice and say the product and the amount, like "Ocho Blanco two and a half". Pause, and it goes in — keep talking, product after product. On a phone where the Speak button doesn't appear, tap the box, tap the 🎤 key on your keyboard once, and talk the same way.</span>
-    </div>
+      <span><b>Scan:</b> tap 📷 Scan and point the camera at the barcode. The first time a bottle is scanned you tell it which product it is — after that, scanning brings the product up on its own, on every phone.</span>
+    </div></details>
     <div class="admin" id="admin" hidden>
       <div class="arow"><b>Start a count</b> <small>(only editors see this)</small></div>
       <div class="arow">
@@ -210,6 +230,7 @@ body.hasvoice main .wrap{padding-bottom:360px}
 </main>
 
 <div class="vsheet" id="vsheet" hidden></div>
+<div class="vsheet" id="scsheet" hidden></div>
 
 <div class="setup" id="setup" hidden>
   <div class="in">
@@ -228,7 +249,7 @@ const AREAS=[{id:"cinco",n:"Cinco"},{id:"cantina",n:"Cantina"},{id:"cocina",n:"C
 const UNIT={b:"bottles",s:"singles",k:"kegs",l:"litres",kg:"kg"};
 const API={u:ls("cc-u")||null,k:ls("cc-k")||null,name:ls("cc-nm")||""};
 let QUEUE=[];try{QUEUE=JSON.parse(ls("cc-q")||"[]")}catch(e){QUEUE=[]}
-const S={db:null,user:null,uid:null,catalog:null,current:null,lines:{},area:null,group:null,showQ:true,view:"all",q:"",canWrite:true,unsubLines:null,pending:{},status:{},draft:{},local:{},added:[],form:null,sizes:{},sizeOpen:null,sizeDraft:""};
+const S={db:null,user:null,uid:null,catalog:null,current:null,lines:{},area:null,group:null,showQ:true,view:"all",q:"",canWrite:true,unsubLines:null,pending:{},status:{},draft:{},local:{},added:[],form:null,sizes:{},sizeOpen:null,sizeDraft:"",tenthOpen:null};
 const $=id=>document.getElementById(id);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 S.area=null; // ask every time the page opens, so nobody counts into the wrong area
@@ -275,6 +296,8 @@ function render(){
   msg.innerHTML="";renderForm();
   $("addopen").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!!S.form;
   $("vbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite);
+  $("scbtn").hidden=$("vbtn").hidden||!scok();
+  if(!S.area&&SC.open){SC.open=false;renderScan()}
   if(!S.area&&V.open){V.open=false;renderVoice()}
   if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
   if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
@@ -308,6 +331,8 @@ function rowHtml(i){
   const canSize=S.canWrite&&!i.s&&(i.u==="b"||i.u==="s");
   const szBtn=canSize?(dbs&&dbs.ml?`<button type="button" class="szb set" data-act="sz" aria-label="Change size of ${esc(i.n)}">${esc(size)} ✎</button>`:`<button type="button" class="szb" data-act="sz">+ add size</button>`):"";
   const szPick=canSize&&S.sizeOpen===i.id?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-act="szset" data-ml="${m}">${m}</button>`).join("")}<input class="szin" id="sz-${i.id}" inputmode="numeric" placeholder="other" value="${esc(S.sizeDraft)}" aria-label="Other size in ml"><button type="button" data-act="szset">Save</button><button type="button" data-act="sz">Cancel</button></div>`:"";
+  const tnOpen=S.canWrite&&S.tenthOpen===i.id&&i.u==="b";
+  const tn=tnOpen?`<div class="tenths"><span class="lbl">Tap how full the open bottle is — it adds that much</span><div class="tbar">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-act="tn" data-v="0.${x}" aria-label="Add 0.${x} of a bottle"><i style="height:${x*10}%"></i><span>.${x}</span></button>`).join("")}</div></div>`:"";
   const cls=counted?(total>0?" done":" zero"):"";
   const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
   const dis=S.canWrite?"":"disabled";
@@ -315,11 +340,12 @@ function rowHtml(i){
     <div class="rtop"><div><div class="pname">${esc(i.n)}</div>
       <div class="meta"><span>${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}</div>
       ${counted&&total>0?`<div class="parts">${parts.map((x,j)=>`<button type="button" class="pt" data-act="rm" data-j="${j}" aria-label="Remove ${fmt(x)}" ${dis}>${fmt(x)} <span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>')}${parts.length>1?` <span class="eq">= ${fmt(total)}</span>`:""}</div>`:""}</div>
-      <span class="tot">${badge}</span></div>${szPick}
+      <span class="tot">${badge}</span></div>${szPick}${tn}
     <div class="entry"><span class="st ${st}" title="${st}"></span>
       <input id="in-${i.id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Amount to add for ${esc(i.n)}" value="${esc(S.draft[key]||"")}" placeholder="amount" ${dis}>
       <button type="button" class="add" data-act="add" ${dis}>Add</button>
       <button type="button" data-act="one" aria-label="Add one full ${esc(i.n)}" ${dis}>+1</button>
+      ${i.u==="b"?`<button type="button" data-act="tenths" aria-label="Add part of a bottle of ${esc(i.n)}" aria-expanded="${S.tenthOpen===i.id}" ${dis}>◪</button>`:""}
       <span class="sp"></span>
       ${counted?`<button type="button" data-act="undo" aria-label="Undo last number for ${esc(i.n)}" ${dis}>${total>0?"Undo "+fmt(parts[parts.length-1]):"Undo"}</button>`:`<button type="button" data-act="none" ${dis}>None here</button>`}
     </div></div>`;
@@ -338,6 +364,8 @@ function setStatus(key,st){S.status[key]=st;const [pid]=key.split("~");const row
 function act(row,what,btn){
   const pid=row.dataset.p,key=pid+"~"+S.area;const cur=partsOf(lineFor(pid,S.area))||[];
   if(what==="sz"){S.sizeOpen=S.sizeOpen===pid?null:pid;S.sizeDraft="";render();return}
+  if(what==="tenths"){S.tenthOpen=S.tenthOpen===pid?null:pid;render();return}
+  if(what==="tn"){const v=Number(btn&&btn.dataset.v);if(!isFinite(v)||v<=0)return;S.tenthOpen=null;commit(pid,cur.filter(x=>x>0).concat([v]));return}
   if(what==="szset"){
     const ml=Number(btn&&btn.dataset.ml?btn.dataset.ml:String(S.sizeDraft).trim());
     if(!isFinite(ml)||ml<20||ml>60000){const i=row.querySelector(".szin");if(i)i.focus();return}
@@ -438,6 +466,7 @@ function applyServer(d,confirmed){
   else{const m={};(d.lines||[]).forEach(l=>{if(l&&l.key)m[l.key]={pid:l.pid,area:l.area,qty:l.qty,parts:l.parts,unit:l.unit,by:l.by,at:l.at}});S.lines=m}
   S.added=(d.added||[]).filter(a=>a&&a.n).map(a=>({id:a.id,n:a.n,type:a.type,u:a.u||"b",s:a.s?Number(a.s):null}));
   const sz={};(d.sizes||[]).forEach(x=>{if(x&&x.pid&&x.ml)sz[x.pid]={ml:Number(x.ml)}});S.sizes=sz;
+  if(Array.isArray(d.barcodes)){const bc={};d.barcodes.forEach(x=>{if(x&&x.code&&x.pid)bc[x.code]=x.pid});BC=Object.assign(bc,BC);try{ls("cc-bc",JSON.stringify(BC))}catch(e){}}
   // confirmed writes: mark their rows saved, unless a newer write for the same line is still queued
   const pending=new Set(QUEUE.filter(w=>w.t==="line").map(w=>w.key));
   (confirmed||[]).forEach(w=>{
@@ -476,11 +505,11 @@ $("sgo").addEventListener("click",async()=>{
 /* ---- Voice entry: say the product and the amount, the page finds the line and adds it ---- */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 let DICT=null; // Claude's own dictation capability, when the page runs inside claude.ai
-const V={open:false,listening:false,srFail:false,sr:null,text:"",heard:"",err:"",qty:null,results:[],sel:null,saved:null,skel:false,skelSr:null,autoTimer:0};
+const V={open:false,listening:false,srFail:false,sr:null,text:"",heard:"",err:"",qty:null,results:[],sel:null,saved:null,skel:false,skelSr:null,autoTimer:0,lang:ls("cc-vlang")||"en-GB"};
 const vsrok=()=>(!!DICT||!!SRC)&&!V.srFail;
 const vauto=()=>!vsrok();
-const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
-const VUNITS=["bottle","bottles","can","cans","keg","kegs","litre","litres","liter","liters"];
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,cero:0,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+const VUNITS=["bottle","bottles","can","cans","keg","kegs","litre","litres","liter","liters","botella","botellas","lata","latas","barril","barriles","litro","litros"];
 function vtokens(s){
   const raw=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9.,]+/g," ").trim().split(/\s+/).filter(Boolean);
   const out=[];
@@ -497,14 +526,14 @@ const visnum=w=>/^\d+(\.\d+)?$/.test(w||"");
 function vqty(t){ // pull an amount off the END: "… 2.5" / "… two and a half" / "… half" / "… 3 bottles"
   let e=t.length;
   while(e>0&&VUNITS.includes(t[e-1]))e--;
-  if(e>0&&t[e-1]==="half"){
+  if(e>0&&(t[e-1]==="half"||t[e-1]==="media"||t[e-1]==="medio")){
     let i=e-1;
     if(i>0&&(t[i-1]==="a"||t[i-1]==="an"))i--;
-    if(i>0&&t[i-1]==="and")i--;
+    if(i>0&&(t[i-1]==="and"||t[i-1]==="y"||t[i-1]==="con"))i--;
     if(i>0&&visnum(t[i-1]))return{q:Number(t[i-1])+0.5,name:t.slice(0,i-1)};
     return{q:0.5,name:t.slice(0,i)};
   }
-  if(e>2&&visnum(t[e-1])&&t[e-2]==="point"&&visnum(t[e-3]))return{q:Number(t[e-3]+"."+t[e-1]),name:t.slice(0,e-3)};
+  if(e>2&&visnum(t[e-1])&&(t[e-2]==="point"||t[e-2]==="punto"||t[e-2]==="coma")&&visnum(t[e-3]))return{q:Number(t[e-3]+"."+t[e-1]),name:t.slice(0,e-3)};
   if(e>0&&visnum(t[e-1]))return{q:Number(t[e-1]),name:t.slice(0,e-1)};
   return{q:null,name:t};
 }
@@ -551,8 +580,9 @@ function vbest(text){
   if(visnum(t[0])&&Number(t[0])<100&&t.length>1){ // "2 bottles of ocho blanco"
     let j=1,q=Number(t[0]);
     if(t[j]==="and"&&(t[j+1]==="a"||t[j+1]==="an")&&t[j+2]==="half"){q+=0.5;j+=3}
+    else if(t[j]==="y"&&(t[j+1]==="media"||t[j+1]==="medio")){q+=0.5;j+=2}
     while(j<t.length&&VUNITS.includes(t[j]))j++;
-    if(t[j]==="of")j++;
+    if(t[j]==="of"||t[j]==="de")j++;
     if(j<t.length)cands.push({q,name:t.slice(j)});
   }
   let best=null;
@@ -598,7 +628,7 @@ function vstartSR(){
   }
   if(!SRC)return;
   try{
-    const r=new SRC();V.sr=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=1;
+    const r=new SRC();V.sr=r;r.lang=V.lang;r.interimResults=true;r.maxAlternatives=1;
     r.onresult=e=>{
       let fin="",tmp="";
       for(const res of e.results){if(res.isFinal)fin+=res[0].transcript+" ";else tmp+=res[0].transcript+" "}
@@ -638,7 +668,7 @@ function renderVoice(){
   // the input must survive re-renders: iPhone keyboard dictation dies if its field is replaced
   if(!V.skel||V.skelSr!==srOk){
     V.skel=true;V.skelSr=srOk;
-    sh.innerHTML=`<div class="vhead"><b>Count by voice</b><span id="varea"></span><button type="button" id="vclose" aria-label="Close voice entry">✕</button></div>
+    sh.innerHTML=`<div class="vhead"><b>Count by voice</b><span id="varea"></span>${srOk?`<button type="button" id="vlang" class="vlangb" aria-label="Listening language">${V.lang==="es-ES"?"ES":"EN"}</button>`:""}<button type="button" id="vclose" aria-label="Close voice entry">✕</button></div>
     <div class="vrow">${srOk?`<button type="button" class="vspeak" id="vspeak">🎤 Speak</button>`:""}
       <input id="vin" autocomplete="off" enterkeyhint="go" placeholder="${srOk?"or type it here":"Tap the 🎤 key on your keyboard, then talk"}" value="${esc(V.text)}" aria-label="Product and amount"><button type="button" id="vgo">Go</button></div>
     <div class="vhint err" id="verr" hidden></div>
@@ -663,6 +693,7 @@ $("vbtn").addEventListener("click",()=>{
 $("vsheet").addEventListener("click",e=>{
   const id=e.target.id;
   if(id==="vclose"){V.open=false;renderVoice();return}
+  if(id==="vlang"){V.lang=V.lang==="es-ES"?"en-GB":"es-ES";ls("cc-vlang",V.lang);const was=V.listening;if(V.sr){try{V.sr.stop()}catch(x){}V.sr=null}V.listening=false;V.skel=false;if(was&&!DICT)vstartSR();else renderVoice();return}
   if(id==="vspeak"){if(V.listening){V.listening=false;if(DICT){try{DICT.stop()}catch(x){}}if(V.sr){try{V.sr.stop()}catch(x){}}renderVoice()}else vstartSR();return}
   if(id==="vgo"){const inp=$("vin");const t=inp?inp.value.trim():"";if(!t)return;if(vauto()&&inp){inp.value="";V.text=""}else V.text=inp.value;vrun(t);return}
   if(id==="vundo"){vundo();renderVoice();return}
@@ -699,6 +730,97 @@ $("vsheet").addEventListener("input",e=>{
     vrun(val.trim());
   },1600);
 });
+
+/* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
+let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
+const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false};
+function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
+function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
+function scResHtml(){
+  if(SC.saved){const s=SC.saved;
+    return `<div class="vcard ok"><span><b>✓ ${esc(s.n)}</b> — added ${fmt(s.q)}, total here now <b>${fmt(s.total)}</b></span>
+      <div class="vacts"><button type="button" id="scundo">Undo</button></div>
+      <div class="vhint">Keep scanning — point it at the next bottle.</div></div>`}
+  if(SC.item){const it=SC.item;
+    return `<div class="vcard"><span><b>${esc(it.n)}</b> — how many ${UNIT[it.u]}?</span>
+      <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
+  if(SC.code){
+    return `<div class="vcard"><span><b>New barcode.</b> Which product is this? Type the name on the label once — after this, every phone will know it.</span>
+      <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
+      <div class="vpick">${vmatch(vtokens(SC.q)).map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div></div>`}
+  return "";
+}
+function renderScan(){
+  const sh=$("scsheet");
+  document.body.classList.toggle("hasvoice",V.open||SC.open);
+  if(!SC.open){sh.hidden=true;sh.innerHTML="";SC.skel=false;scStop();return}
+  sh.hidden=false;
+  if(!SC.skel){
+    SC.skel=true;
+    sh.innerHTML=`<div class="vhead"><b>Scan the barcode</b><span id="scarea"></span><button type="button" id="scclose" aria-label="Close the scanner">✕</button></div>
+    <video id="scv" playsinline muted></video>
+    <div class="vhint err" id="scerr" hidden></div>
+    <div class="vhint" id="scst">Point the camera at the barcode on the bottle.</div>
+    <div id="scres"></div>`;
+  }
+  const area=AREAS.find(a=>a.id===S.area);const sa=document.getElementById("scarea");if(sa)sa.textContent=area?area.n:"";
+  const er=document.getElementById("scerr");er.hidden=!SC.err;er.textContent=SC.err;
+  document.getElementById("scres").innerHTML=scResHtml();
+  const st=document.getElementById("scst");
+  st.textContent=SC.item?"Scanned. Put in the amount below.":SC.code?"Pick the product for this barcode below.":"Point the camera at the barcode on the bottle.";
+  if(SC.item&&!SC.saved){const n=document.getElementById("scn");if(n)n.focus()}
+}
+function bcFound(code){
+  if(!SC.open)return;
+  const now=Date.now();
+  if(code===SC.last&&now-SC.lastAt<2500){SC.lastAt=now;return}
+  SC.last=code;SC.lastAt=now;
+  scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  SC.saved=null;SC.err="";
+  const pid=BC[code];const it=pid?itemById(pid):null;
+  if(it){SC.item=it;SC.code=null}
+  else{SC.item=null;SC.code=code;SC.q=""}
+  renderScan();
+}
+function scStart(){
+  SC.err="";
+  try{
+    SC.reader=new ZXing.BrowserMultiFormatReader();
+    SC.reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:"environment"}}},"scv",(res,err)=>{if(res)bcFound(res.getText())})
+      .catch(e=>{SC.err="The camera didn't open. In Safari: aA → Website Settings → Camera → Allow, then try again.";renderScan()});
+  }catch(e){SC.err="Scanning doesn't work in this browser.";renderScan()}
+}
+function scStop(){if(SC.reader){try{SC.reader.reset()}catch(e){}SC.reader=null}}
+$("scbtn").addEventListener("click",()=>{
+  if(V.open){V.open=false;renderVoice()}
+  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";
+  renderScan();scStart();
+});
+$("scsheet").addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="scclose"){SC.open=false;renderScan();return}
+  if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";renderScan();return}
+  if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null)}SC.saved=null;renderScan();return}
+  if(id==="scadd"||id==="sc1"){
+    if(!SC.item)return;
+    const inp=document.getElementById("scn");
+    const q=id==="sc1"?1:Number(String(inp?inp.value:"").replace(",",".").trim());
+    if(id==="scadd"&&(!inp||inp.value.trim()===""||!isFinite(q)||q<0)){if(inp)inp.focus();return}
+    const it=SC.item;const cur=partsOf(lineFor(it.id,S.area))||[];
+    const parts=cur.filter(x=>x>0).concat([Math.round(q*100)/100]);
+    commit(it.id,parts);
+    SC.saved={pid:it.id,n:it.n,q,total:sum(parts)};SC.item=null;
+    renderScan();return}
+  const pick=e.target.closest("[data-scpick]");
+  if(pick&&SC.code){
+    const it=itemById(pick.dataset.scpick);if(!it)return;
+    BC[SC.code]=it.id;ls("cc-bc",JSON.stringify(BC));
+    QUEUE.push({t:"barcode",code:SC.code,pid:it.id,by:API.name||"",at:new Date().toISOString()});
+    ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
+    SC.item=it;SC.code=null;renderScan();return}
+});
+$("scsheet").addEventListener("input",e=>{if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=`<div class="vpick">${vmatch(vtokens(SC.q)).map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div>`}});
+$("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
 
 (function start(){
   try{$("showq").checked=true}catch(e){}
