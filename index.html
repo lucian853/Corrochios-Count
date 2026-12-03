@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corrochio's Count</title>
+<meta name="theme-color" content="#9e2a2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corrochio's">
+<script src="catalog.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column built for a phone held in one hand; sticky header with area + progress, chips for the 10 count groups, then one row per product. */
+:root{
+  --bg:#f7f5f4; --surface:#ffffff; --fg:#1f1a19; --muted:#6c6260; --line:#e4dedb;
+  --accent:#9e2a2b; --accent-soft:#f6e6e5; --good:#2e6b3f; --good-soft:#e3f0e6; --warn:#a46a12;
+  --display:"Space Grotesk",Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171313; --surface:#211c1b; --fg:#f1ecea; --muted:#a99f9c; --line:#3a3230;
+  --accent:#e0716f; --accent-soft:#3b2322; --good:#6cbf83; --good-soft:#1f3326; --warn:#e2a54a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171313; --surface:#211c1b; --fg:#f1ecea; --muted:#a99f9c; --line:#3a3230;
+  --accent:#e0716f; --accent-soft:#3b2322; --good:#6cbf83; --good-soft:#1f3326; --warn:#e2a54a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:12px 10px;display:grid;gap:10px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.01em}
+.countname{font-size:13px;color:var(--muted)}
+.countname b{color:var(--fg);font-weight:600}
+.here{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--accent);color:#fff}
+.here b{font-family:var(--display);font-size:19px;letter-spacing:-.01em}
+.here button{font:600 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
+.pick{display:grid;gap:10px;padding:8px 0 24px}
+.pick h2{font-family:var(--display);font-size:22px;margin:4px 0 2px}
+.pick p{margin:0 0 6px;color:var(--muted);font-size:14px}
+.pick button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font:600 18px var(--body);padding:18px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.pick button small{font:500 13px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.pick button:active{background:var(--accent-soft)}
+body.picking .progress,body.picking .chips,body.picking .tools,body.picking .views{display:none}
+.progress{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:500 13px var(--body);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip small{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input[type=search]{flex:1 1 160px;min-width:0;font:15px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.views button{font:600 13px var(--body);padding:8px 4px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.views button:first-child{border-left:0}
+.views button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.views small{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
+.ghead.sub{background:var(--surface)}
+main .wrap{padding-block:12px 40px;display:grid;gap:14px}
+.note{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14px}
+.note b{display:block;margin-bottom:2px}
+.note.ok{background:var(--good-soft)}
+.empty{padding:40px 8px;text-align:center;color:var(--muted)}
+.empty h2{font-family:var(--display);color:var(--fg);font-size:18px;margin:0 0 6px}
+.list{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ghead{padding:10px 14px;font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+.row{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tot{flex:none;font:600 13px var(--body);padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.done .tot{background:var(--good);border-color:var(--good);color:#fff}
+.row.zero .tot{background:var(--surface);color:var(--fg);border-color:var(--fg)}
+.parts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums;margin-top:6px}
+.pt{font:600 13px var(--body);padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.pt span{color:var(--muted);margin-left:2px}
+.plus{color:var(--muted)} .eq{font-weight:600}
+.row:last-child{border-bottom:0}
+.row.done,.row.zero{background:var(--good-soft)}
+.pname{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-top:2px}
+.meta .q{color:var(--warn)}
+.meta .other{color:var(--fg)}
+.entry{display:flex;align-items:center;gap:6px}
+.entry button{height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 14px var(--body);cursor:pointer;white-space:nowrap}
+.entry button.add{background:var(--accent);border-color:var(--accent);color:#fff}
+.entry button:disabled{opacity:.4;cursor:default}
+.entry input{width:0;flex:1 1 60px;max-width:90px;height:40px;text-align:center;font:600 17px var(--body);font-variant-numeric:tabular-nums;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.entry .sp{flex:1}
+.entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.st{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
+.st.saving{background:var(--warn)} .st.saved{background:var(--good)} .st.err{background:var(--accent)}
+.admin{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin{flex-direction:column;align-items:stretch}.admin[hidden]{display:none}.admin .arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin input,.admin button{font:13px var(--body);padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.admin button{font-weight:600;cursor:pointer;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.admin select{font:13px var(--body);padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.help{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.addbtn{width:100%;font:600 15px var(--body);padding:12px;border-radius:10px;border:1px dashed var(--muted);background:transparent;color:var(--fg);cursor:pointer}
+.addp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
+.addp h2{font-family:var(--display);font-size:17px;margin:0}
+.addp label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.addp input,.addp select{font:16px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types button{font:500 14px var(--body);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.types button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.addp .acts{display:flex;gap:8px;justify-content:flex-end}
+.addp .acts button{font:600 14px var(--body);padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.addp .acts button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.addp .err{color:var(--accent);font-size:13px}
+.meta .new{color:var(--accent);font-weight:600}
+.szb{font:600 12px var(--body);padding:2px 8px;border-radius:999px;border:1px dashed var(--warn);background:transparent;color:var(--warn);cursor:pointer}
+.szb.set{border-style:solid;border-color:var(--line);color:var(--fg)}
+.szp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.szp .lbl{width:100%;font-size:12px;color:var(--muted)}
+.szp button{font:600 13px var(--body);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.szp input{width:84px;font:600 15px var(--body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.conn{font-size:12px;border-radius:8px;padding:6px 10px;background:var(--accent-soft);color:var(--fg)}
+.conn.q{background:var(--good-soft)}
+.setup{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.setup .in{max-width:420px;margin:0 auto;padding:28px 16px;display:grid;gap:14px}
+.setup h2{font-family:var(--display);font-size:22px;margin:6px 0 0}
+.setup p{margin:0;color:var(--muted);font-size:14px}
+.setup label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.setup input{font:16px var(--body);padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%}
+.setup button{font:600 16px var(--body);padding:13px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.setup .err{color:var(--accent);font-size:13px}
+.vbtn{flex:none;font:600 14px var(--body);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
+body.hasvoice main .wrap{padding-bottom:360px}
+.vsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:12px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-height:72vh;overflow:auto}
+.vsheet[hidden]{display:none}
+.vhead{display:flex;align-items:center;gap:10px}
+.vhead b{font-family:var(--display);font-size:16px}
+.vhead span{color:var(--muted);font-size:13px;flex:1}
+.vhead button{font:600 15px var(--body);width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.vrow{display:flex;gap:8px}
+.vspeak{flex:none;font:600 15px var(--body);padding:0 16px;height:44px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.vspeak.on{background:var(--fg);border-color:var(--fg)}
+.vrow input{width:0;flex:1 1 120px;min-width:0;height:44px;font:15px var(--body);padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+#vgo{flex:none;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 14px var(--body);cursor:pointer}
+.vhint{font-size:13px;color:var(--muted)}
+.vhint.err{color:var(--accent)}
+.vpick{display:grid;gap:6px}
+.vopt{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:600 15px var(--body);padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.vopt small{font:500 12px var(--body);color:var(--muted);white-space:nowrap}
+.vcard{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;font-size:14px}
+.vcard.ok{background:var(--good-soft);border-color:var(--good)}
+.vacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vacts button{font:600 14px var(--body);height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.vacts button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.vacts input{width:90px;height:40px;text-align:center;font:600 16px var(--body);border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.valt{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);align-items:center}
+.valt button{font:600 13px var(--body);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Corrochio's Count</h1>
+      <div class="countname" id="countname">Connecting…</div>
+    </div>
+    <div class="conn" id="conn" hidden></div>
+    <div id="areas"></div>
+    <div class="progress"><span id="progtext">0 of 0 counted here</span><div class="bar"><i id="progbar"></i></div></div>
+    <div class="chips" id="chips" role="group" aria-label="Count groups"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Find a product" aria-label="Find a product">
+      <button type="button" id="vbtn" class="vbtn" hidden>🎤 Voice</button>
+      <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
+    </div>
+    <div class="views" id="views" role="group" aria-label="Show">
+      <button type="button" data-v="all" aria-pressed="true">All</button>
+      <button type="button" data-v="todo" aria-pressed="false">Not counted</button>
+      <button type="button" data-v="done" aria-pressed="false">Counted <small id="donen"></small></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="msg"></div>
+    <div id="addwrap"></div>
+    <div id="list"></div>
+    <button type="button" class="addbtn" id="addopen" hidden>+ Add a product that isn't on the list</button>
+    <div class="help">
+      <span><b>How to count:</b> type what you see and tap <b>Add</b>. Found more of the same somewhere else? Type it and tap Add again, the page adds it up for you. <b>+1</b> adds one full bottle. <b>None here</b> means you checked and there is none in this area. <b>Undo</b> takes off only the last number you added. To take off a different one, tap it (the × next to it).</span>
+      <span><b>Bottles:</b> full bottles plus tenths of an open one, so 0.4 is an open bottle 40% full.</span>
+      <span><b>Beer, softs, water:</b> single bottles or cans, not cases or dozens.</span>
+      <span><b>Kegs:</b> full kegs plus your best guess of the open one (0.5 = half). <b>Litre lines:</b> litres left.</span>
+      <span>Count each area separately. Totals across areas are added up for the report. All sizes are in ml.</span>
+      <span><b>Not on the list?</b> Tap "Add a product", give it a name and a type, then count it like any other line.</span>
+      <span><b>Voice:</b> tap 🎤 Voice and say the product and the amount, like "Ocho Blanco two and a half". Pause, and it goes in — keep talking, product after product. On a phone where the Speak button doesn't appear, tap the box, tap the 🎤 key on your keyboard once, and talk the same way.</span>
+    </div>
+    <div class="admin" id="admin" hidden>
+      <div class="arow"><b>Start a count</b> <small>(only editors see this)</small></div>
+      <div class="arow">
+        <label for="cdate">Date</label><input type="date" id="cdate">
+        <label for="ckind">Type</label><select id="ckind"><option value="weekly">Weekly count</option><option value="full">Month-end count</option></select>
+        <button type="button" id="copen">Open this count</button>
+      </div>
+      <div class="arow"><label for="countsel">Or go back to:</label><select id="countsel"></select></div>
+      <div class="arow" id="cmsg"></div>
+    </div>
+  </div>
+</main>
+
+<div class="vsheet" id="vsheet" hidden></div>
+
+<div class="setup" id="setup" hidden>
+  <div class="in">
+    <h2>Corrochio's Count</h2>
+    <p>One-time setup on this phone. Lucian has the connection details.</p>
+    <label>Connection link (ends in /exec)<input id="su" autocomplete="off" inputmode="url" placeholder="https://script.google.com/…/exec"></label>
+    <label>Code<input id="sk" autocomplete="off" placeholder="the code word"></label>
+    <label>Your name (shows next to what you count)<input id="sn" autocomplete="off" placeholder="e.g. Sanjana"></label>
+    <div class="err" id="serr"></div>
+    <button type="button" id="sgo">Connect</button>
+  </div>
+</div>
+
+<script>
+const AREAS=[{id:"cinco",n:"Cinco"},{id:"cantina",n:"Cantina"},{id:"cocina",n:"Cocina bar"},{id:"store",n:"Stock room"},{id:"cold",n:"Cold room",d:"beer, kegs, juices"}];
+const UNIT={b:"bottles",s:"singles",k:"kegs",l:"litres",kg:"kg"};
+const API={u:ls("cc-u")||null,k:ls("cc-k")||null,name:ls("cc-nm")||""};
+let QUEUE=[];try{QUEUE=JSON.parse(ls("cc-q")||"[]")}catch(e){QUEUE=[]}
+const S={db:null,user:null,uid:null,catalog:null,current:null,lines:{},area:null,group:null,showQ:true,view:"all",q:"",canWrite:true,unsubLines:null,pending:{},status:{},draft:{},local:{},added:[],form:null,sizes:{},sizeOpen:null,sizeDraft:""};
+const $=id=>document.getElementById(id);
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+S.area=null; // ask every time the page opens, so nobody counts into the wrong area
+
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(v){return (Math.round(v*100)/100).toString()}
+
+function renderAreas(){
+  document.body.classList.toggle("picking",!S.area);
+  $("areas").innerHTML=S.area?`<div class="here"><b>${esc(AREAS.find(a=>a.id===S.area).n)} count</b><button type="button" id="chg">Change area</button></div>`:"";
+}
+$("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.view="all";render();window.scrollTo({top:0})}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view="all";render();window.scrollTo({top:0})});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.group=b.dataset.g;ls("bc-group",S.group);render();window.scrollTo({top:0})});
+$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();render()});
+$("showq").addEventListener("change",e=>{S.showQ=e.target.checked;render()});
+$("views").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render();window.scrollTo({top:0})});
+
+const TYPES=[["Spirit","b"],["Liqueur / aperitif","b"],["Wine","b"],["Beer","s"],["Soft / mixer","s"],["Bar prep","l"],["Other","b"]];
+const ADDED="11 Added on the night";
+function allItems(){
+  if(!S.catalog)return[];
+  return S.catalog.items.concat(S.added.map(a=>({id:a.id,n:a.n,o:a.n,g:ADDED,s:a.s||null,u:a.u||"b",q:0,added:true,type:a.type})));
+}
+function itemById(id){return allItems().find(x=>x.id===id)}
+function visibleItems(){return allItems().filter(i=>S.showQ||i.q===0)}
+function sizeTxt(s){return s?(s>=10000?(s/1000)+"L":s+"ml"):""}
+function lineFor(pid,area){const k=pid+"~"+area;if(k in S.local)return S.local[k].line||undefined;return S.lines[k]}
+function otherAreas(pid){let t=0,n=0;for(const a of AREAS){if(a.id===S.area)continue;const l=lineFor(pid,a.id);if(l&&typeof l.qty==="number"){t+=l.qty;n++}}return n?t:null}
+
+function render(){
+  renderAreas();
+  const items=visibleItems();
+  const groups=S.catalog?S.catalog.groups.concat(S.added.length?[ADDED]:[]):[];
+  if(!S.group||!groups.includes(S.group))S.group=ls("bc-group")&&groups.includes(ls("bc-group"))?ls("bc-group"):groups[0];
+  // chips
+  $("chips").innerHTML=groups.map(g=>{const gi=items.filter(i=>i.g===g);const done=S.area?gi.filter(i=>lineFor(i.id,S.area)).length:0;
+    return `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${g===S.group}">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}<small>${done}/${gi.length}</small></button>`}).join("");
+  // progress
+  const done=S.area?items.filter(i=>lineFor(i.id,S.area)).length:0;
+  $("progtext").textContent=S.area?`${done} of ${items.length} lines counted in ${AREAS.find(a=>a.id===S.area).n}`:"Pick the area you are counting";
+  $("progbar").style.width=items.length?(done/items.length*100)+"%":"0";
+  const list=$("list"),msg=$("msg");
+  msg.innerHTML="";renderForm();
+  $("addopen").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!!S.form;
+  $("vbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite);
+  if(!S.area&&V.open){V.open=false;renderVoice()}
+  if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
+  if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
+  if(!S.area){list.innerHTML=`<div class="pick"><h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":"not started"}</small></button>`}).join("")}</div>`;return}
+  if(!S.canWrite)msg.innerHTML=`<div class="note"><b>View only</b>You can see the count but not type into it. Ask Lucian to share the page with you as a Contributor.</div>`;
+  document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.view)));
+  $("donen").textContent=S.area?`(${items.filter(i=>lineFor(i.id,S.area)).length})`:"";
+  const match=i=>i.n.toLowerCase().includes(S.q)||i.o.toLowerCase().includes(S.q);
+  let rows;
+  if(S.view==="done"){
+    // every counted line in this area, all groups, so you can check them without scrolling
+    rows=items.filter(i=>lineFor(i.id,S.area)&&(!S.q||match(i)));
+    if(!rows.length){list.innerHTML=`<div class="empty"><h2>Nothing counted here yet</h2>Lines you count in ${esc(AREAS.find(a=>a.id===S.area).n)} will show up here, all groups together.</div>`;return}
+    const gs=[...new Set(rows.map(i=>i.g))];
+    list.innerHTML=`<div class="list"><div class="ghead">Counted in ${esc(AREAS.find(a=>a.id===S.area).n)} · ${rows.length} lines</div>${gs.map(g=>`<div class="ghead sub">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}</div>`+rows.filter(i=>i.g===g).map(rowHtml).join("")).join("")}</div>`;
+    return;
+  }
+  rows=items.filter(i=>S.q?match(i):i.g===S.group);
+  if(S.view==="todo")rows=rows.filter(i=>!lineFor(i.id,S.area));
+  if(!rows.length){list.innerHTML=`<div class="empty"><h2>${S.view==="todo"?"All counted here":"Nothing matches"}</h2>${S.view==="todo"?"Every line in this group has a number for this area.":"Try another word, or add it with the button below if it isn't on the list."}</div>`;return}
+  const head=S.q?`Search results`:`${S.group.replace(/^\d+\s/,"")} · A to Z`;
+  list.innerHTML=`<div class="list"><div class="ghead">${esc(head)}</div>${rows.map(rowHtml).join("")}</div>`;
+}
+function partsOf(l){if(!l)return null;if(Array.isArray(l.parts))return l.parts.slice();if(typeof l.qty==="number")return[l.qty];return null}
+function sum(p){return Math.round(p.reduce((t,x)=>t+x,0)*100)/100}
+function rowHtml(i){
+  const key=i.id+"~"+S.area;const l=lineFor(i.id,S.area);const parts=partsOf(l);
+  const counted=parts!==null;const total=counted?sum(parts):0;
+  const oth=otherAreas(i.id);const st=S.status[key]||(counted?"saved":"");
+  const dbs=S.sizes[i.id];const size=sizeTxt(i.s||(dbs&&dbs.ml));
+  const canSize=S.canWrite&&!i.s&&(i.u==="b"||i.u==="s");
+  const szBtn=canSize?(dbs&&dbs.ml?`<button type="button" class="szb set" data-act="sz" aria-label="Change size of ${esc(i.n)}">${esc(size)} ✎</button>`:`<button type="button" class="szb" data-act="sz">+ add size</button>`):"";
+  const szPick=canSize&&S.sizeOpen===i.id?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-act="szset" data-ml="${m}">${m}</button>`).join("")}<input class="szin" id="sz-${i.id}" inputmode="numeric" placeholder="other" value="${esc(S.sizeDraft)}" aria-label="Other size in ml"><button type="button" data-act="szset">Save</button><button type="button" data-act="sz">Cancel</button></div>`:"";
+  const cls=counted?(total>0?" done":" zero"):"";
+  const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
+  const dis=S.canWrite?"":"disabled";
+  return `<div class="row${cls}" data-p="${i.id}">
+    <div class="rtop"><div><div class="pname">${esc(i.n)}</div>
+      <div class="meta"><span>${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}</div>
+      ${counted&&total>0?`<div class="parts">${parts.map((x,j)=>`<button type="button" class="pt" data-act="rm" data-j="${j}" aria-label="Remove ${fmt(x)}" ${dis}>${fmt(x)} <span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>')}${parts.length>1?` <span class="eq">= ${fmt(total)}</span>`:""}</div>`:""}</div>
+      <span class="tot">${badge}</span></div>${szPick}
+    <div class="entry"><span class="st ${st}" title="${st}"></span>
+      <input id="in-${i.id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Amount to add for ${esc(i.n)}" value="${esc(S.draft[key]||"")}" placeholder="amount" ${dis}>
+      <button type="button" class="add" data-act="add" ${dis}>Add</button>
+      <button type="button" data-act="one" aria-label="Add one full ${esc(i.n)}" ${dis}>+1</button>
+      <span class="sp"></span>
+      ${counted?`<button type="button" data-act="undo" aria-label="Undo last number for ${esc(i.n)}" ${dis}>${total>0?"Undo "+fmt(parts[parts.length-1]):"Undo"}</button>`:`<button type="button" data-act="none" ${dis}>None here</button>`}
+    </div></div>`;
+}
+function commit(pid,parts){
+  const area=S.area,key=pid+"~"+area;
+  const item=itemById(pid);
+  // show it straight away; the write goes into the queue and is sent (or kept until there's signal)
+  const lo=S.local[key]||(S.local[key]={n:0});lo.line=parts===null?null:{pid,area,qty:sum(parts),parts,unit:item?item.u:""};lo.n=1;lo.done=false;
+  setStatus(key,"saving");render();
+  QUEUE=QUEUE.filter(w=>!(w.t==="line"&&w.key===key&&w.countId===S.current.countId));
+  QUEUE.push({t:"line",countId:S.current.countId,key,pid,area,qty:parts===null?null:sum(parts),parts:parts||[],unit:item?item.u:"",by:API.name||"",at:new Date().toISOString()});
+  ls("cc-q",JSON.stringify(QUEUE));renderConn();syncSoon(700);
+}
+function setStatus(key,st){S.status[key]=st;const [pid]=key.split("~");const row=document.querySelector(`.row[data-p="${pid}"] .st`);if(row&&key.endsWith("~"+S.area))row.className="st "+st}
+function act(row,what,btn){
+  const pid=row.dataset.p,key=pid+"~"+S.area;const cur=partsOf(lineFor(pid,S.area))||[];
+  if(what==="sz"){S.sizeOpen=S.sizeOpen===pid?null:pid;S.sizeDraft="";render();return}
+  if(what==="szset"){
+    const ml=Number(btn&&btn.dataset.ml?btn.dataset.ml:String(S.sizeDraft).trim());
+    if(!isFinite(ml)||ml<20||ml>60000){const i=row.querySelector(".szin");if(i)i.focus();return}
+    const doc={ml:Math.round(ml),by:API.name||null,at:new Date().toISOString()};
+    S.sizes[pid]=doc;S.sizeOpen=null;S.sizeDraft="";render();
+    QUEUE.push({t:"size",pid,ml:doc.ml,by:API.name||"",at:doc.at});ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
+    return}
+  if(what==="add"){const inp=row.querySelector(".entry input");const n=Number(String(inp.value).replace(",",".").trim());
+    if(inp.value.trim()===""||!isFinite(n)||n<0){inp.focus();return}
+    delete S.draft[key];commit(pid,cur.filter(x=>x>0).concat([Math.round(n*100)/100]))}
+  else if(what==="one")commit(pid,cur.filter(x=>x>0).concat([1]));
+  else if(what==="none")commit(pid,[0]);
+  else if(what==="undo"){const p=cur.slice(0,-1);commit(pid,p.length?p:null)}
+  else if(what==="rm"){const j=Number(btn&&btn.dataset.j);const p=cur.filter((x,k)=>k!==j);commit(pid,p.length?p:null)}
+}
+$("list").addEventListener("input",e=>{if(e.target.classList.contains("szin")){S.sizeDraft=e.target.value;return}if(e.target.tagName!=="INPUT")return;const pid=e.target.closest(".row").dataset.p;S.draft[pid+"~"+S.area]=e.target.value});
+$("list").addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key==="Enter"){e.preventDefault();act(e.target.closest(".row"),e.target.classList.contains("szin")?"szset":"add")}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;act(b.closest(".row"),b.dataset.act,b)});
+
+function renderForm(){
+  const w=$("addwrap");const f=S.form;
+  if(!f){if(w.innerHTML)w.innerHTML="";return}
+  if(w.dataset.v===String(f.v))return; w.dataset.v=String(f.v);
+  w.innerHTML=`<div class="addp" role="group" aria-labelledby="addh">
+    <h2 id="addh">Add a product</h2>
+    <label class="f">Name on the bottle<input id="fn" autocomplete="off" value="${esc(f.n)}" placeholder="e.g. Siete Leguas Blanco"></label>
+    <div class="f" style="display:grid;gap:6px;font-size:13px;color:var(--muted)">What is it?<div class="types" id="ft">${TYPES.map(([t])=>`<button type="button" data-t="${esc(t)}" aria-pressed="${f.type===t}">${esc(t)}</button>`).join("")}</div></div>
+    <label class="f">How do we count it?<select id="fu">${Object.entries({b:"Bottles and tenths",s:"Singles (bottles or cans)",k:"Kegs",l:"Litres left",kg:"Kg left"}).map(([k,v])=>`<option value="${k}" ${f.u===k?"selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Size in ml (if you know it)<input id="fs" inputmode="numeric" autocomplete="off" value="${esc(f.s)}" placeholder="e.g. 700"></label>
+    ${f.err?`<div class="err">${esc(f.err)}</div>`:""}
+    <div class="acts"><button type="button" id="fcancel">Cancel</button><button type="button" class="go" id="fsave" ${f.busy?"disabled":""}>${f.busy?"Saving…":"Add to the list"}</button></div></div>`;
+}
+function openForm(){S.form={v:Date.now(),n:$("q").value.trim(),type:"",u:"b",s:"",err:""};render();const n=$("fn");if(n)n.focus()}
+function redrawForm(){S.form.v++;renderForm()}
+$("addopen").addEventListener("click",openForm);
+$("addwrap").addEventListener("input",e=>{if(!S.form)return;if(e.target.id==="fn")S.form.n=e.target.value;if(e.target.id==="fs")S.form.s=e.target.value});
+$("addwrap").addEventListener("change",e=>{if(S.form&&e.target.id==="fu")S.form.u=e.target.value});
+$("addwrap").addEventListener("click",async e=>{
+  const f=S.form;if(!f)return;
+  const t=e.target.closest("[data-t]");
+  if(t){f.type=t.dataset.t;f.err="";f.u=(TYPES.find(x=>x[0]===f.type)||[0,"b"])[1];redrawForm();return}
+  if(e.target.id==="fcancel"){S.form=null;render();return}
+  if(e.target.id==="fsave"){
+    const n=f.n.trim().replace(/\s+/g," ");const sz=f.s.trim()===""?null:Number(f.s.replace(",","."));
+    if(n.length<2){f.err="Type the product's name.";redrawForm();return}
+    if(!f.type){f.err="Pick what it is: spirit, wine, beer and so on.";redrawForm();return}
+    if(sz!==null&&(!isFinite(sz)||sz<=0||sz>100000)){f.err="Size should be a number of ml, like 700.";redrawForm();return}
+    const same=allItems().find(i=>i.n.toLowerCase()===n.toLowerCase());
+    if(same){f.err=`"${same.n}" is already on the list. Search for it instead.`;redrawForm();return}
+    const id="A"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const doc={n,type:f.type,u:f.u,s:sz?Math.round(sz):null,by:API.name||null,at:new Date().toISOString(),countId:S.current?S.current.countId:null,area:S.area};
+    QUEUE.push({t:"added",id,...doc});ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
+    S.added=S.added.filter(a=>a.id!==id).concat([{id,...doc}]);S.form=null;
+    $("q").value=n;S.q=n.toLowerCase();render();
+    const inp=$("in-"+id);if(inp){inp.focus();inp.scrollIntoView({block:"center"})}
+  }
+});
+
+/* ---- Sync with the backend: push the queue, pull everyone's counts, every few seconds ---- */
+let syncTimer=0,inflight=false,failures=0;
+function syncSoon(ms){clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms||0)}
+function renderConn(){
+  const c=$("conn");if(!c)return;
+  if(!API.u){c.hidden=true;return}
+  if(S.connErr==="bad-code"){c.hidden=false;c.className="conn";c.textContent="Wrong code — tap here to re-enter the connection.";return}
+  if(QUEUE.length){c.hidden=false;c.className="conn q";c.textContent=QUEUE.length+(QUEUE.length===1?" number":" numbers")+" waiting to send — they go as soon as there's signal. Keep counting.";return}
+  if(S.connErr){c.hidden=false;c.className="conn";c.textContent="No signal — your numbers are kept on this phone and sent when it's back.";return}
+  c.hidden=true;
+}
+async function sync(){
+  if(!API.u)return;
+  if(inflight){syncSoon(2500);return}
+  inflight=true;
+  const batch=QUEUE.slice(0,40);
+  try{
+    const r=await fetch(API.u,{method:"POST",body:JSON.stringify({code:API.k,countId:S.current?S.current.countId:null,writes:batch})});
+    const d=await r.json();
+    if(d&&d.error){S.connErr=d.error;inflight=false;renderConn();syncSoon(d.error==="bad-code"?60000:15000);return}
+    QUEUE=QUEUE.slice(batch.length);ls("cc-q",JSON.stringify(QUEUE));
+    failures=0;S.connErr=null;S.admin=!!d.admin;S.canWrite=true;
+    applyServer(d,batch);
+    inflight=false;renderConn();
+    syncSoon(QUEUE.length?900:12000);
+  }catch(e){
+    inflight=false;failures++;S.connErr="offline";renderConn();
+    syncSoon(Math.min(30000,3000*failures));
+  }
+}
+function applyServer(d,confirmed){
+  const changed=!S.current||!d.current||S.current.countId!==(d.current&&d.current.countId);
+  if(changed){S.local={};S.status={};S.draft={}} // a different count starts clean
+  if(d.current)S.current=d.current;
+  $("countname").innerHTML=S.current?`<b>${esc(S.current.label)}</b>`:"No count open";
+  if(S.current&&Array.isArray(S.current.counts)){$("countsel").innerHTML=S.current.counts.map(x=>`<option value="${esc(x.id)}" ${x.id===S.current.countId?"selected":""}>${esc(x.label)}</option>`).join("")}
+  if(S.current&&typeof S.current.includeQuarterly==="boolean"&&changed){S.showQ=S.current.includeQuarterly;$("showq").checked=S.showQ}
+  $("admin").hidden=!S.admin;
+  if(d.linesFor&&S.current&&d.linesFor!==S.current.countId){S.lines={};syncSoon(400)}
+  else{const m={};(d.lines||[]).forEach(l=>{if(l&&l.key)m[l.key]={pid:l.pid,area:l.area,qty:l.qty,parts:l.parts,unit:l.unit,by:l.by,at:l.at}});S.lines=m}
+  S.added=(d.added||[]).filter(a=>a&&a.n).map(a=>({id:a.id,n:a.n,type:a.type,u:a.u||"b",s:a.s?Number(a.s):null}));
+  const sz={};(d.sizes||[]).forEach(x=>{if(x&&x.pid&&x.ml)sz[x.pid]={ml:Number(x.ml)}});S.sizes=sz;
+  // confirmed writes: mark their rows saved, unless a newer write for the same line is still queued
+  const pending=new Set(QUEUE.filter(w=>w.t==="line").map(w=>w.key));
+  (confirmed||[]).forEach(w=>{
+    if(w.t!=="line"||pending.has(w.key))return;
+    const lo=S.local[w.key];if(lo){lo.n=0;lo.done=true}
+    setStatus(w.key,w.qty===null?"":"saved");
+  });
+  for(const k of Object.keys(S.local)){const lo=S.local[k];const sv=S.lines[k];if(lo.done&&!pending.has(k)&&JSON.stringify(lo.line?lo.line.parts:null)===JSON.stringify(sv?(sv.parts||[sv.qty]):null))Reflect.deleteProperty(S.local,k)}
+  const a=document.activeElement;const fid=a&&a.id;
+  render();
+  if(fid&&$(fid)&&fid!=="q"&&!fid.startsWith("v")){$(fid).focus();const v=$(fid).value;try{$(fid).setSelectionRange(v.length,v.length)}catch(e){}}
+  else if(fid&&$(fid))$(fid).focus();
+}
+function openSetup(){
+  $("setup").hidden=false;
+  $("su").value=API.u||"";$("sk").value=API.k||"";$("sn").value=API.name||"";$("serr").textContent="";
+}
+$("conn").addEventListener("click",()=>{if(S.connErr==="bad-code")openSetup()});
+$("sgo").addEventListener("click",async()=>{
+  const u=$("su").value.trim(),k=$("sk").value.trim(),nm=$("sn").value.trim();
+  if(!/^https:\/\/script\.google(?:usercontent)?\.com\/.+/.test(u)){$("serr").textContent="The link should start with https://script.google.com/ and end in /exec.";return}
+  if(!k){$("serr").textContent="Put in the code word.";return}
+  if(!nm){$("serr").textContent="Put in your name.";return}
+  $("sgo").disabled=true;$("serr").textContent="Connecting…";
+  try{
+    const r=await fetch(u,{method:"POST",body:JSON.stringify({code:k,writes:[]})});
+    const d=await r.json();
+    if(d&&d.error){$("serr").textContent="That code isn't right — check it with Lucian.";$("sgo").disabled=false;return}
+    API.u=u;API.k=k;API.name=nm;ls("cc-u",u);ls("cc-k",k);ls("cc-nm",nm);
+    S.db=true;S.uid=nm;S.connErr=null;S.admin=!!d.admin;S.canWrite=true;
+    $("setup").hidden=true;$("sgo").disabled=false;
+    applyServer(d,[]);syncSoon(12000);
+  }catch(e){$("serr").textContent="Couldn't reach it. Check the link and your signal, then try again.";$("sgo").disabled=false}
+});
+
+/* ---- Voice entry: say the product and the amount, the page finds the line and adds it ---- */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let DICT=null; // Claude's own dictation capability, when the page runs inside claude.ai
+const V={open:false,listening:false,srFail:false,sr:null,text:"",heard:"",err:"",qty:null,results:[],sel:null,saved:null,skel:false,skelSr:null,autoTimer:0};
+const vsrok=()=>(!!DICT||!!SRC)&&!V.srFail;
+const vauto=()=>!vsrok();
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const VUNITS=["bottle","bottles","can","cans","keg","kegs","litre","litres","liter","liters"];
+function vtokens(s){
+  const raw=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9.,]+/g," ").trim().split(/\s+/).filter(Boolean);
+  const out=[];
+  for(let i=0;i<raw.length;i++){
+    let w=raw[i].replace(/^[.,]+|[.,]+$/g,"").replace(",",".");if(!w)continue;
+    if(w in NUMW){let n=NUMW[w];const nx=raw[i+1]||"";
+      if(n>=20&&nx in NUMW&&NUMW[nx]>0&&NUMW[nx]<10){n+=NUMW[nx];i++}
+      out.push(String(n))}
+    else out.push(w)
+  }
+  return out;
+}
+const visnum=w=>/^\d+(\.\d+)?$/.test(w||"");
+function vqty(t){ // pull an amount off the END: "… 2.5" / "… two and a half" / "… half" / "… 3 bottles"
+  let e=t.length;
+  while(e>0&&VUNITS.includes(t[e-1]))e--;
+  if(e>0&&t[e-1]==="half"){
+    let i=e-1;
+    if(i>0&&(t[i-1]==="a"||t[i-1]==="an"))i--;
+    if(i>0&&t[i-1]==="and")i--;
+    if(i>0&&visnum(t[i-1]))return{q:Number(t[i-1])+0.5,name:t.slice(0,i-1)};
+    return{q:0.5,name:t.slice(0,i)};
+  }
+  if(e>2&&visnum(t[e-1])&&t[e-2]==="point"&&visnum(t[e-3]))return{q:Number(t[e-3]+"."+t[e-1]),name:t.slice(0,e-3)};
+  if(e>0&&visnum(t[e-1]))return{q:Number(t[e-1]),name:t.slice(0,e-1)};
+  return{q:null,name:t};
+}
+function lev1(a,b){ // edit distance 0 or 1
+  if(a===b)return true;
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,d=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue}
+    if(++d>1)return false;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
+  }
+  return d+(a.length-i)+(b.length-j)<=1;
+}
+function vmatch(q){
+  if(!q.length)return[];
+  const res=[];
+  for(const it of allItems()){
+    const nt=it.vt||(it.vt=[...new Set(vtokens(it.n).concat(vtokens(it.o||"")))]);
+    let sc=0,hit=0;
+    for(const w of q){
+      let best=0;
+      for(const t of nt){
+        let s=0;
+        if(w===t)s=2;
+        else if(t.startsWith(w)&&(w.length>=3||(visnum(w)&&w.length>=2)))s=1.5;
+        else if(w.startsWith(t)&&t.length>=3)s=1.5;
+        else if(w.length>=4&&!visnum(w)&&lev1(w,t))s=1.2;
+        if(s>best)best=s;
+      }
+      if(best>0)hit++;sc+=best;
+    }
+    sc-=(q.length-hit)*0.8;
+    if(hit&&hit===nt.length)sc+=0.4;
+    if(sc>0.9)res.push({it,sc});
+  }
+  res.sort((a,b)=>b.sc-a.sc);
+  return res.slice(0,5);
+}
+function vbest(text){
+  const t=vtokens(text);if(!t.length)return null;
+  const cands=[{q:null,name:t}];
+  const tr=vqty(t);if(tr.q!==null&&tr.name.length)cands.push(tr);
+  if(visnum(t[0])&&Number(t[0])<100&&t.length>1){ // "2 bottles of ocho blanco"
+    let j=1,q=Number(t[0]);
+    if(t[j]==="and"&&(t[j+1]==="a"||t[j+1]==="an")&&t[j+2]==="half"){q+=0.5;j+=3}
+    while(j<t.length&&VUNITS.includes(t[j]))j++;
+    if(t[j]==="of")j++;
+    if(j<t.length)cands.push({q,name:t.slice(j)});
+  }
+  let best=null;
+  for(const c of cands){
+    const res=vmatch(c.name);const sc=res.length?res[0].sc:-1;
+    if(!best||sc>best.sc+0.001||(sc>best.sc-0.001&&c.q!==null&&best.q===null))best={q:c.q,res,sc};
+  }
+  return best;
+}
+function vsave(it,q){
+  const cur=partsOf(lineFor(it.id,S.area))||[];
+  const parts=cur.filter(x=>x>0).concat([Math.round(q*100)/100]);
+  commit(it.id,parts);
+  V.saved={pid:it.id,n:it.n,q,total:sum(parts)};V.sel=null;V.qty=q;
+  V.results=V.results.filter(r=>r.it.id!==it.id);
+  renderVoice();
+}
+function vundo(){
+  const s=V.saved;if(!s)return null;
+  const cur=partsOf(lineFor(s.pid,S.area))||[];const p=cur.slice(0,-1);
+  commit(s.pid,p.length?p:null);V.saved=null;return s;
+}
+function vrun(text){
+  clearTimeout(V.autoTimer);
+  V.heard=text;V.saved=null;V.sel=null;V.err="";
+  const p=vbest(text);
+  V.qty=p?p.q:null;V.results=p?p.res:[];
+  const top=V.results[0];
+  if(top&&V.qty!==null&&top.sc>=3&&(V.results.length===1||top.sc-V.results[1].sc>=1)){vsave(top.it,V.qty);return}
+  renderVoice();
+}
+function vstartSR(){
+  if(V.srFail)return;
+  if(DICT){
+    V.err="";V.heard="";V.saved=null;V.sel=null;V.results=[];V.listening=true;renderVoice();
+    DICT.start().catch(e=>{
+      V.listening=false;
+      if(e&&e.code==="not_granted"){V.srFail=true;V.err="Voice is switched off for this page, so talk through the box instead: tap it, tap the 🎤 key on your keyboard, and speak. Each product is entered on its own when you pause."}
+      else if(e&&e.code!=="dismissed")V.err="Couldn't start the mic. Try again, or tap the box and use the 🎤 key on your keyboard.";
+      renderVoice();
+    });
+    return;
+  }
+  if(!SRC)return;
+  try{
+    const r=new SRC();V.sr=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=1;
+    r.onresult=e=>{
+      let fin="",tmp="";
+      for(const res of e.results){if(res.isFinal)fin+=res[0].transcript+" ";else tmp+=res[0].transcript+" "}
+      if(fin.trim()){V.listening=false;try{r.stop()}catch(x){}V.text="";vrun(fin.trim())}
+      else{V.heard=tmp.trim();const h=document.getElementById("vstate");if(h){h.hidden=false;h.textContent=V.heard?'Hearing: "'+V.heard+'"':"Listening…"}}
+    };
+    r.onerror=e=>{
+      V.listening=false;
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){V.srFail=true;V.err="This browser won't give the page its mic, so talk through your keyboard instead: tap the box, tap the 🎤 key, and speak. Each product is entered on its own when you pause — no buttons to press."}
+      else if(e.error!=="aborted")V.err="Didn't catch that. Tap Speak and try again, or use the box below.";
+      renderVoice();
+    };
+    r.onend=()=>{if(V.listening){V.listening=false;renderVoice()}};
+    V.err="";V.heard="";V.saved=null;V.sel=null;V.results=[];V.listening=true;renderVoice();
+    r.start();
+  }catch(e){V.listening=false;V.srFail=true;V.err="Talk through your keyboard here: tap the box, tap the 🎤 key, and speak. Each product is entered on its own when you pause.";renderVoice()}
+}
+function vresHtml(){
+  if(V.saved){const s=V.saved;
+    return `<div class="vcard ok"><span><b>✓ ${esc(s.n)}</b> — added ${fmt(s.q)}, total here now <b>${fmt(s.total)}</b></span>
+      <div class="vacts"><button type="button" id="vundo">Undo</button>${vsrok()&&!V.listening?`<button type="button" id="vnext" class="go">🎤 Next product</button>`:""}</div>
+      ${V.results.length?`<div class="valt"><span>Wrong one? Move it to:</span>${V.results.slice(0,3).map(r=>`<button type="button" data-vmove="${r.it.id}">${esc(r.it.n)}</button>`).join("")}</div>`:""}</div>`}
+  if(V.sel){const it=V.sel;
+    return `<div class="vcard"><span><b>${esc(it.n)}</b> — how many ${UNIT[it.u]}?</span>
+      <div class="vacts"><input id="vq" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="vqadd" class="go">Add</button><button type="button" id="vq1">+1</button><button type="button" id="vqback">Back</button></div></div>`}
+  if(V.results.length)
+    return `<div class="vpick"><div class="vhint">${V.qty!==null?`Adding <b>${fmt(V.qty)}</b> — tap the right product:`:"Tap the product, then type the amount:"}</div>${V.results.map(r=>`<button type="button" class="vopt" data-vpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc((r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,"")))}</small></button>`).join("")}</div>`;
+  if(V.heard)return `<div class="vhint">Nothing on the list sounds like "${esc(V.heard)}". Say it again using the name on the label, or type it.</div>`;
+  return "";
+}
+function renderVoice(){
+  const sh=$("vsheet");
+  document.body.classList.toggle("hasvoice",V.open);
+  if(!V.open){sh.hidden=true;sh.innerHTML="";V.skel=false;clearTimeout(V.autoTimer);if(DICT&&V.listening){try{DICT.stop()}catch(e){}}if(V.sr){try{V.sr.stop()}catch(e){}V.sr=null}V.listening=false;return}
+  sh.hidden=false;
+  const srOk=vsrok();
+  // the input must survive re-renders: iPhone keyboard dictation dies if its field is replaced
+  if(!V.skel||V.skelSr!==srOk){
+    V.skel=true;V.skelSr=srOk;
+    sh.innerHTML=`<div class="vhead"><b>Count by voice</b><span id="varea"></span><button type="button" id="vclose" aria-label="Close voice entry">✕</button></div>
+    <div class="vrow">${srOk?`<button type="button" class="vspeak" id="vspeak">🎤 Speak</button>`:""}
+      <input id="vin" autocomplete="off" enterkeyhint="go" placeholder="${srOk?"or type it here":"Tap the 🎤 key on your keyboard, then talk"}" value="${esc(V.text)}" aria-label="Product and amount"><button type="button" id="vgo">Go</button></div>
+    <div class="vhint err" id="verr" hidden></div>
+    <div class="vhint" id="vstate" hidden></div>
+    <div id="vres"></div>`;
+    if(!srOk){const i=$("vin");if(i)i.focus()}
+  }
+  const area=AREAS.find(a=>a.id===S.area);const va=document.getElementById("varea");if(va)va.textContent=area?area.n:"";
+  const sp=$("vspeak");if(sp){sp.textContent=V.listening?"■ Stop":"🎤 Speak";sp.classList.toggle("on",V.listening)}
+  const er=document.getElementById("verr");er.hidden=!V.err;er.textContent=V.err;
+  const st=document.getElementById("vstate");
+  if(V.listening){st.hidden=false;st.textContent='Listening… say the product, then the amount: "Ocho Blanco two and a half". Pause, and it goes in — keep going, product after product.'}
+  else if(V.heard){st.hidden=false;st.textContent='Heard: "'+V.heard+'"'}
+  else{st.hidden=true;st.textContent=""}
+  document.getElementById("vres").innerHTML=vresHtml();
+  if(V.sel){const q=$("vq");if(q)q.focus()}
+}
+$("vbtn").addEventListener("click",()=>{
+  V.open=true;V.saved=null;V.sel=null;V.results=[];V.heard="";V.err="";V.text="";
+  if(vsrok())vstartSR();else renderVoice();
+});
+$("vsheet").addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="vclose"){V.open=false;renderVoice();return}
+  if(id==="vspeak"){if(V.listening){V.listening=false;if(DICT){try{DICT.stop()}catch(x){}}if(V.sr){try{V.sr.stop()}catch(x){}}renderVoice()}else vstartSR();return}
+  if(id==="vgo"){const inp=$("vin");const t=inp?inp.value.trim():"";if(!t)return;if(vauto()&&inp){inp.value="";V.text=""}else V.text=inp.value;vrun(t);return}
+  if(id==="vundo"){vundo();renderVoice();return}
+  if(id==="vnext"){V.saved=null;V.heard="";vstartSR();return}
+  if(id==="vqback"){V.sel=null;renderVoice();return}
+  if(id==="vqadd"||id==="vq1"){
+    if(!V.sel)return;
+    const n=id==="vq1"?1:Number(String(($("vq")||{}).value||"").replace(",",".").trim());
+    if(!isFinite(n)||n<0||($("vq")&&$("vq").value.trim()===""&&id==="vqadd")){const q=$("vq");if(q)q.focus();return}
+    vsave(V.sel,n);return}
+  const pick=e.target.closest("[data-vpick]");
+  if(pick){const it=itemById(pick.dataset.vpick);if(!it)return;
+    if(V.qty!==null)vsave(it,V.qty);else{V.sel=it;renderVoice()}return}
+  const mv=e.target.closest("[data-vmove]");
+  if(mv){const it=itemById(mv.dataset.vmove);if(!it)return;const prev=vundo();vsave(it,prev?prev.q:(V.qty||1));return}
+});
+$("vsheet").addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  if(e.target.id==="vin"){e.preventDefault();const t=e.target.value.trim();if(!t)return;if(vauto()){e.target.value="";V.text=""}else V.text=e.target.value;vrun(t)}
+  if(e.target.id==="vq"){e.preventDefault();const b=$("vqadd");if(b)b.click()}
+});
+$("vsheet").addEventListener("input",e=>{
+  if(e.target.id!=="vin")return;
+  V.text=e.target.value;
+  if(!vauto())return;
+  // hands-free: while dictating with the keyboard mic, a 1.6s pause enters the product on its own
+  clearTimeout(V.autoTimer);
+  const val=e.target.value;
+  if(!val.trim())return;
+  V.autoTimer=setTimeout(()=>{
+    const inp=$("vin");
+    if(!inp||inp.value!==val||!val.trim())return;
+    inp.value="";V.text="";
+    vrun(val.trim());
+  },1600);
+});
+
+(function start(){
+  try{$("showq").checked=true}catch(e){}
+  // the catalog ships inside the app, so the list is there even with no signal
+  S.catalog=window.CATALOG||null;
+  if(API.u){S.db=true;S.uid=API.name}
+  render();
+  if(!API.u){openSetup()}
+  else{sync()}
+  if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+  window.addEventListener("online",()=>syncSoon(300));
+  const cfail=()=>{$("cmsg").textContent="Couldn't change the count — that needs the admin code."};
+  $("countsel").addEventListener("change",e=>{const c=S.current;if(!c)return;const pick=(c.counts||[]).find(x=>x.id===e.target.value);if(!pick)return;
+    S.current={...c,countId:pick.id,label:pick.label,includeQuarterly:pick.includeQuarterly!==false};
+    QUEUE.push({t:"open",countId:pick.id,label:pick.label,includeQuarterly:pick.includeQuarterly!==false});ls("cc-q",JSON.stringify(QUEUE));
+    $("cmsg").textContent="Now open: "+pick.label;applyServerLocal();syncSoon(300)});
+  try{const t=new Date();$("cdate").value=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}catch(e){}
+  $("copen").addEventListener("click",()=>{
+    const d=$("cdate").value,k=$("ckind").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$("cmsg").textContent="Pick a date first.";return}
+    const dt=new Date(d+"T12:00:00");const nice=dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).replace(",","");
+    const id=d+"-"+k,label=(k==="full"?"Month-end count":"Weekly count")+" · "+nice;
+    const c=S.current||{counts:[]};const counts=(c.counts||[]).filter(x=>x.id!==id).concat([{id,label,includeQuarterly:true}]).sort((a,b)=>a.id<b.id?-1:1);
+    S.current={...c,counts,countId:id,label,includeQuarterly:true};
+    QUEUE.push({t:"open",countId:id,label,includeQuarterly:true});ls("cc-q",JSON.stringify(QUEUE));
+    $("cmsg").textContent="Now open: "+label+". Everyone counting sees this.";applyServerLocal();syncSoon(300)});
+  function applyServerLocal(){
+    $("countname").innerHTML=S.current?`<b>${esc(S.current.label)}</b>`:"No count open";
+    if(S.current&&Array.isArray(S.current.counts)){$("countsel").innerHTML=S.current.counts.map(x=>`<option value="${esc(x.id)}" ${x.id===S.current.countId?"selected":""}>${esc(x.label)}</option>`).join("")}
+    S.lines={};S.local={};S.status={};S.draft={};render();
+  }
+})();
+</script>
