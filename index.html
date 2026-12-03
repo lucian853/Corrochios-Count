@@ -341,9 +341,9 @@ function rowHtml(i){
   const key=i.id+"~"+S.area;const l=lineFor(i.id,S.area);const parts=partsOf(l);
   const counted=parts!==null;const total=counted?sum(parts):0;
   const oth=otherAreas(i.id);const st=S.status[key]||(counted?"saved":"");
-  const dbs=S.sizes[i.id];const size=sizeTxt(i.s||(dbs&&dbs.ml));
-  const canSize=S.canWrite&&!i.s&&(i.u==="b"||i.u==="s");
-  const szBtn=canSize?(dbs&&dbs.ml?`<button type="button" class="szb set" data-act="sz" aria-label="Change size of ${esc(i.n)}">${esc(size)} ✎</button>`:`<button type="button" class="szb" data-act="sz">+ add size</button>`):"";
+  const dbs=S.sizes[i.id];const size=sizeTxt((dbs&&dbs.ml)||i.s);
+  const canSize=S.canWrite&&(i.u==="b"||i.u==="s");
+  const szBtn=canSize?(size?`<button type="button" class="szb set" data-act="sz" aria-label="Change size of ${esc(i.n)}">${esc(size)} ✎</button>`:`<button type="button" class="szb" data-act="sz">+ add size</button>`):"";
   const szPick=canSize&&S.sizeOpen===i.id?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-act="szset" data-ml="${m}">${m}</button>`).join("")}<input class="szin" id="sz-${i.id}" inputmode="numeric" placeholder="other" value="${esc(S.sizeDraft)}" aria-label="Other size in ml"><button type="button" data-act="szset">Save</button><button type="button" data-act="sz">Cancel</button></div>`:"";
   const tnOpen=S.canWrite&&S.tenthOpen===i.id&&i.u==="b";
   const tn=tnOpen?`<div class="tenths"><span class="lbl">Tap how full the open bottle is — it adds that much</span><div class="tbar">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-act="tn" data-v="0.${x}" aria-label="Add 0.${x} of a bottle"><i style="height:${x*10}%"></i><span>.${x}</span></button>`).join("")}</div></div>`:"";
@@ -749,7 +749,7 @@ $("vsheet").addEventListener("input",e=>{
 
 /* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
 let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
-const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null};
+const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:""};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
 function scPickHtml(opts){
@@ -763,7 +763,11 @@ function scResHtml(){
       <div class="vacts"><button type="button" id="scundo">Undo</button></div>
       <div class="vhint">Keep scanning — point it at the next bottle.</div></div>`}
   if(SC.item){const it=SC.item;
-    return `<div class="vcard"><span><b>${esc(it.n)}</b> — how many ${UNIT[it.u]}?</span>
+    const dbs=S.sizes[it.id];const ml=(dbs&&dbs.ml)||it.s;
+    const szb=(it.u==="b"||it.u==="s")?` <button type="button" class="szb${ml?" set":""}" id="scsz" aria-label="Change size of ${esc(it.n)}">${ml?esc(sizeTxt(ml))+" ✎":"+ add size"}</button>`:"";
+    const szp=SC.szOpen?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-scml="${m}">${m}</button>`).join("")}<input class="szin" id="scszin" inputmode="numeric" placeholder="other" value="${esc(SC.szDraft)}" aria-label="Other size in ml"><button type="button" id="scszsave">Save</button><button type="button" id="scszx">Cancel</button></div>`:"";
+    return `<div class="vcard"><span><b>${esc(it.n)}</b>${szb} — how many ${UNIT[it.u]}?</span>
+      ${szp}
       <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
   if(SC.code){
     const lk=SC.lookup;
@@ -795,7 +799,7 @@ function renderScan(){
   document.getElementById("scres").innerHTML=scResHtml();
   const st=document.getElementById("scst");
   st.textContent=SC.item?"Scanned. Put in the amount below.":SC.code?"Pick the product for this barcode below.":"Point the camera at the barcode on the bottle.";
-  if(SC.item&&!SC.saved){const n=document.getElementById("scn");if(n)n.focus()}
+  if(SC.item&&!SC.saved&&!SC.szOpen){const n=document.getElementById("scn");if(n)n.focus()}
 }
 function bcFound(code){
   if(!SC.open)return;
@@ -806,7 +810,7 @@ function bcFound(code){
   scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   SC.saved=null;SC.err="";
   const pid=BC[code];const it=pid?itemById(pid):null;
-  if(it){SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null}
+  if(it){SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft=""}
   else{SC.item=null;SC.code=code;SC.q="";SC.lookup=null;SC.lookupRes=null;offLookup(code)}
   renderScan();
 }
@@ -863,7 +867,7 @@ function scStop(){
 }
 $("scbtn").addEventListener("click",()=>{
   if(V.open){V.open=false;renderVoice()}
-  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;
+  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";
   renderScan();scStart();
 });
 $("scsheet").addEventListener("click",e=>{
@@ -878,6 +882,17 @@ $("scsheet").addEventListener("click",e=>{
     S.form={v:Date.now(),n:nm,type:"",u:"b",s:"",err:""};render();
     const n=$("fn");if(n){n.focus();n.scrollIntoView({block:"center"})}
     return}
+  if(id==="scsz"){SC.szOpen=!SC.szOpen;SC.szDraft="";renderScan();return}
+  if(id==="scszx"){SC.szOpen=false;SC.szDraft="";renderScan();return}
+  const mlb=e.target.closest("[data-scml]");
+  if((id==="scszsave"||mlb)&&SC.item){
+    const inp=document.getElementById("scszin");
+    const ml=Number(mlb?mlb.dataset.scml:String(inp?inp.value:"").replace(",",".").trim());
+    if(!isFinite(ml)||ml<=0){if(inp)inp.focus();return}
+    const at=new Date().toISOString();
+    S.sizes[SC.item.id]={ml:Math.round(ml)};
+    QUEUE.push({t:"size",pid:SC.item.id,ml:Math.round(ml),by:API.name||"",at});ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
+    SC.szOpen=false;SC.szDraft="";renderScan();render();return}
   if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null)}SC.saved=null;renderScan();return}
   if(id==="scadd"||id==="sc1"){
     if(!SC.item)return;
@@ -895,9 +910,9 @@ $("scsheet").addEventListener("click",e=>{
     BC[SC.code]=it.id;ls("cc-bc",JSON.stringify(BC));
     QUEUE.push({t:"barcode",code:SC.code,pid:it.id,by:API.name||"",at:new Date().toISOString()});
     ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
-    SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;renderScan();return}
+    SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";renderScan();return}
 });
-$("scsheet").addEventListener("input",e=>{if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(vmatch(vtokens(SC.q)))}});
+$("scsheet").addEventListener("input",e=>{if(e.target.id==="scszin"){SC.szDraft=e.target.value;return}if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(vmatch(vtokens(SC.q)))}});
 $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
 
 (function start(){
