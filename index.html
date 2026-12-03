@@ -199,6 +199,7 @@ body:not(.picking) .here b{font-size:17px}
     <div class="chips" id="chips" role="group" aria-label="Count groups"></div>
     <div class="tools">
       <input type="search" id="q" placeholder="Find a product" aria-label="Find a product">
+      <button type="button" id="qx" class="vbtn" hidden aria-label="Clear the search">✕</button>
       <button type="button" id="vbtn" class="vbtn" hidden>🎤 Voice</button>
       <button type="button" id="scbtn" class="vbtn" hidden>📷 Scan</button>
       <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
@@ -276,6 +277,7 @@ $("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.vi
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view="all";render();window.scrollTo({top:0})});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.group=b.dataset.g;ls("bc-group",S.group);render();window.scrollTo({top:0})});
 $("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();render()});
+$("qx").addEventListener("click",()=>{$("q").value="";S.q="";render();window.scrollTo({top:0})});
 $("showq").addEventListener("change",e=>{S.showQ=e.target.checked;render()});
 $("views").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render();window.scrollTo({top:0})});
 
@@ -308,6 +310,7 @@ function render(){
   $("addopen").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!!S.form;
   $("vbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite);
   $("scbtn").hidden=$("vbtn").hidden||!scok();
+  $("qx").hidden=!S.q;
   if(!S.area&&SC.open){SC.open=false;renderScan()}
   if(!S.area&&V.open){V.open=false;renderVoice()}
   if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
