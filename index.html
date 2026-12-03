@@ -12,31 +12,31 @@
 <script src="catalog.js"></script>
 <script src="scanner.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,520;9..144,640&display=swap">
 <style>
 /* Layout: one narrow column built for a phone held in one hand; sticky header with area + progress, chips for the 10 count groups, then one row per product. */
 :root{
-  --bg:#f6efe6; --surface:#fffdf9; --fg:#241a16; --muted:#6f6158; --line:#e8dccd;
-  --accent:#9e2a2b; --accent-soft:#f6e6e5; --good:#2e6b3f; --good-soft:#e3f0e6; --warn:#a46a12;
-  --display:"Space Grotesk",Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#f2ece0; --surface:#fbf7ee; --fg:#2a221c; --muted:#73655a; --line:#d8ccb8;
+  --accent:#9e2a2b; --accent-soft:#f0e0da; --good:#1e5b3c; --good-soft:#e4ede1; --warn:#8a6a1c;
+  --display:"Fraunces",Georgia,"Times New Roman",serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#171313; --surface:#211c1b; --fg:#f1ecea; --muted:#a99f9c; --line:#3a3230;
-  --accent:#e0716f; --accent-soft:#3b2322; --good:#6cbf83; --good-soft:#1f3326; --warn:#e2a54a; color-scheme:dark}}
+  --bg:#191511; --surface:#231d17; --fg:#ede3d3; --muted:#a4927e; --line:#4a3e31;
+  --accent:#e0716f; --accent-soft:#3b2322; --good:#79bd93; --good-soft:#243227; --warn:#e2a54a; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#171313; --surface:#211c1b; --fg:#f1ecea; --muted:#a99f9c; --line:#3a3230;
-  --accent:#e0716f; --accent-soft:#3b2322; --good:#6cbf83; --good-soft:#1f3326; --warn:#e2a54a; color-scheme:dark}
+  --bg:#191511; --surface:#231d17; --fg:#ede3d3; --muted:#a4927e; --line:#4a3e31;
+  --accent:#e0716f; --accent-soft:#3b2322; --good:#79bd93; --good-soft:#243227; --warn:#e2a54a; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;background-image:radial-gradient(rgba(120,95,65,.06) 1px,transparent 1.3px);background-size:6px 6px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:2px solid var(--accent)}
 header .wrap{padding-block:12px 10px;display:grid;gap:10px}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--display);font-size:21px;margin:0;letter-spacing:-.01em;color:var(--accent)}
+h1{font-family:var(--display);font-weight:640;font-size:22px;margin:0;color:var(--accent)}
 .countname{font-size:13px;color:var(--muted)}
 .countname b{color:var(--fg);font-weight:600}
-.here{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--accent);color:#fff}
+.here{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:var(--accent);color:#fff;box-shadow:3px 3px 0 var(--line)}
 .here b{font-family:var(--display);font-size:19px;letter-spacing:-.01em}
 .here button{font:600 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
 .pick{display:grid;gap:10px;padding:8px 0 24px}
@@ -47,33 +47,34 @@ h1{font-family:var(--display);font-size:21px;margin:0;letter-spacing:-.01em;colo
 .pick button:active{background:var(--accent-soft)}
 body.picking .progress,body.picking .chips,body.picking .tools,body.picking .views{display:none}
 .progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar{flex:1;height:8px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar{flex:1;height:8px;background:transparent;border:1.5px solid var(--muted);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips{display:flex;gap:16px;overflow-x:auto;padding-bottom:0;scrollbar-width:none;border-bottom:2px solid var(--line)}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:600 14px var(--body);padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip{flex:none;font:600 15px var(--body);padding:9px 2px 7px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-2px}
+.chip[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .chip small{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools input[type=search]{flex:1 1 160px;min-width:0;font:16px var(--body);padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.tools input[type=search]{flex:1 1 160px;min-width:0;font:16px var(--body);padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
-.views{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.views button{font:600 14px var(--body);padding:11px 4px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--fg);border-radius:6px;overflow:hidden;box-shadow:2px 2px 0 var(--line)}
+.views button{font:600 14px var(--body);padding:11px 4px;border:0;border-left:2px solid var(--fg);background:var(--surface);color:var(--fg);cursor:pointer}
 .views button:first-child{border-left:0}
-.views button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.views button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .views small{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
-.ghead.sub{background:var(--surface)}
+.ghead.sub{font:600 13px var(--body);border-bottom:1px solid var(--line);color:var(--muted);padding-block:8px}
 main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .note{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14px}
 .note b{display:block;margin-bottom:2px}
 .note.ok{background:var(--good-soft)}
 .empty{padding:40px 8px;text-align:center;color:var(--muted)}
 .empty h2{font-family:var(--display);color:var(--fg);font-size:18px;margin:0 0 6px}
-.list{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ghead{padding:10px 14px;font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+.list{display:grid;background:var(--surface);border:2px solid var(--fg);border-radius:10px;overflow:hidden;box-shadow:3px 3px 0 var(--line)}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 14px;font:600 17px var(--display);font-weight:640;color:var(--fg);background:var(--surface);border-bottom:3px double var(--fg)}
+.ghead small{font:500 13px var(--body);color:var(--muted)}
 .row{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.tot{flex:none;font:600 13px var(--body);padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{flex:none;font:600 13px var(--body);padding:4px 10px;border-radius:6px;background:transparent;color:var(--muted);border:1.5px dashed var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row.done .tot{background:var(--good);border-color:var(--good);color:#fff}
 .row.zero .tot{background:var(--surface);color:var(--fg);border-color:var(--fg)}
 .parts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums;margin-top:6px}
@@ -81,7 +82,7 @@ main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .pt span{color:var(--muted);margin-left:2px}
 .plus{color:var(--muted)} .eq{font-weight:600}
 .row:last-child{border-bottom:0}
-.row.done,.row.zero{background:var(--good-soft)}
+.row.done,.row.zero{background:var(--good-soft);box-shadow:inset 4px 0 0 var(--good)}
 .pname{font-weight:600;font-size:16px;min-width:0;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:2px}
 .meta .q{color:var(--warn)}
@@ -90,7 +91,7 @@ main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .entry button{height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 15px var(--body);cursor:pointer;white-space:nowrap}
 .entry button.add{background:var(--accent);border-color:var(--accent);color:#fff}
 .entry button:disabled{opacity:.4;cursor:default}
-.entry input{width:0;flex:1 1 92px;max-width:110px;height:44px;text-align:center;font:600 18px var(--body);font-variant-numeric:tabular-nums;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.entry input{width:0;flex:1 1 92px;max-width:110px;height:44px;text-align:center;font:600 18px var(--body);font-variant-numeric:tabular-nums;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
 .entry .sp{flex:1}
 .entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .st{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
@@ -101,7 +102,7 @@ main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .admin button{font-weight:600;cursor:pointer;background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .admin select{font:13px var(--body);padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .help{font-size:13px;color:var(--muted);display:grid;gap:4px}
-.addbtn{width:100%;font:600 15px var(--body);padding:12px;border-radius:10px;border:1px dashed var(--muted);background:transparent;color:var(--fg);cursor:pointer}
+.addbtn{width:100%;font:600 15px var(--body);padding:13px;border-radius:8px;border:2px dashed var(--muted);background:transparent;color:var(--fg);cursor:pointer}
 .addp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
 .addp h2{font-family:var(--display);font-size:17px;margin:0}
 .addp label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
@@ -127,12 +128,12 @@ main .wrap{padding-block:12px 40px;display:grid;gap:14px}
 .setup h2{font-family:var(--display);font-size:22px;margin:6px 0 0}
 .setup p{margin:0;color:var(--muted);font-size:14px}
 .setup label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.setup input{font:16px var(--body);padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%}
+.setup input{font:16px var(--body);padding:11px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--fg);width:100%}
 .setup button{font:600 16px var(--body);padding:13px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
 .setup .err{color:var(--accent);font-size:13px}
 .vbtn{flex:none;font:600 14px var(--body);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap}
 body.hasvoice main .wrap{padding-bottom:360px}
-.vsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:12px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-height:72vh;overflow:auto}
+.vsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:2px solid var(--fg);box-shadow:0 -12px 30px rgba(42,30,20,.25);padding:12px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-height:72vh;overflow:auto}
 .vsheet[hidden]{display:none}
 .vhead{display:flex;align-items:center;gap:10px}
 .vhead b{font-family:var(--display);font-size:16px}
@@ -173,6 +174,16 @@ body:not(.picking) header h1{font-size:15px}
 body:not(.picking) header .wrap{padding-block:8px 8px;gap:8px}
 body:not(.picking) .here{padding:8px 12px}
 body:not(.picking) .here b{font-size:17px}
+.pickart{width:min(44vw,200px);margin:6px auto 0;display:block;border:2px solid var(--fg);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:top;box-shadow:3px 3px 0 var(--line);background:#faf9f6}
+/* every pressable control is an inked stamp that physically presses down */
+.entry button,.pick button,#vgo,.vspeak,.vacts button,.szp button,.tbar button,.addp .acts button,.setup button,.vhead button,.admin button,.vlangb,.here button{border:2px solid var(--fg);border-radius:6px;background:var(--surface);color:var(--fg);box-shadow:2px 2px 0 var(--line)}
+.pick button{border-radius:8px;box-shadow:3px 3px 0 var(--line)}
+.here button{border-color:rgba(255,255,255,.85);background:transparent;color:#fff;box-shadow:none}
+.entry button:active,.pick button:active,#vgo:active,.vspeak:active,.vacts button:active,.szp button:active,.tbar button:active,.addp .acts button:active,.setup button:active,.vhead button:active,.admin button:active,.vlangb:active{transform:translate(2px,2px);box-shadow:none}
+.entry button.add,.setup button,.vacts button.go,.addp .acts button.go,.admin button{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.vspeak{background:var(--fg);color:var(--bg)}
+.vspeak.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.entry button:disabled{box-shadow:none}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
@@ -301,7 +312,7 @@ function render(){
   if(!S.area&&V.open){V.open=false;renderVoice()}
   if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
   if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
-  if(!S.area){list.innerHTML=`<div class="pick"><h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":"not started"}</small></button>`}).join("")}</div>`;return}
+  if(!S.area){list.innerHTML=`<div class="pick"><img class="pickart" src="sketch.jpg" alt="">`+`<h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":"not started"}</small></button>`}).join("")}</div>`;return}
   if(!S.canWrite)msg.innerHTML=`<div class="note"><b>View only</b>You can see the count but not type into it. Ask Lucian to share the page with you as a Contributor.</div>`;
   document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.view)));
   $("donen").textContent=S.area?`(${items.filter(i=>lineFor(i.id,S.area)).length})`:"";
@@ -312,14 +323,14 @@ function render(){
     rows=items.filter(i=>lineFor(i.id,S.area)&&(!S.q||match(i)));
     if(!rows.length){list.innerHTML=`<div class="empty"><h2>Nothing counted here yet</h2>Lines you count in ${esc(AREAS.find(a=>a.id===S.area).n)} will show up here, all groups together.</div>`;return}
     const gs=[...new Set(rows.map(i=>i.g))];
-    list.innerHTML=`<div class="list"><div class="ghead">Counted in ${esc(AREAS.find(a=>a.id===S.area).n)} · ${rows.length} lines</div>${gs.map(g=>`<div class="ghead sub">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}</div>`+rows.filter(i=>i.g===g).map(rowHtml).join("")).join("")}</div>`;
+    list.innerHTML=`<div class="list"><div class="ghead"><span>Counted in ${esc(AREAS.find(a=>a.id===S.area).n)}</span><small>${rows.length} lines</small></div>${gs.map(g=>`<div class="ghead sub">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}</div>`+rows.filter(i=>i.g===g).map(rowHtml).join("")).join("")}</div>`;
     return;
   }
   rows=items.filter(i=>S.q?match(i):i.g===S.group);
   if(S.view==="todo")rows=rows.filter(i=>!lineFor(i.id,S.area));
   if(!rows.length){list.innerHTML=`<div class="empty"><h2>${S.view==="todo"?"All counted here":"Nothing matches"}</h2>${S.view==="todo"?"Every line in this group has a number for this area.":"Try another word, or add it with the button below if it isn't on the list."}</div>`;return}
-  const head=S.q?`Search results`:`${S.group.replace(/^\d+\s/,"")} · A to Z`;
-  list.innerHTML=`<div class="list"><div class="ghead">${esc(head)}</div>${rows.map(rowHtml).join("")}</div>`;
+  const headName=S.q?"Search results":S.group.replace(/^\d+\s/,"");
+  list.innerHTML=`<div class="list"><div class="ghead"><span>${esc(headName)}</span>${S.q?"":`<small>A to Z</small>`}</div>${rows.map(rowHtml).join("")}</div>`;
 }
 function partsOf(l){if(!l)return null;if(Array.isArray(l.parts))return l.parts.slice();if(typeof l.qty==="number")return[l.qty];return null}
 function sum(p){return Math.round(p.reduce((t,x)=>t+x,0)*100)/100}
@@ -782,15 +793,40 @@ function bcFound(code){
   else{SC.item=null;SC.code=code;SC.q=""}
   renderScan();
 }
-function scStart(){
-  SC.err="";
+const SC_CAM={audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}};
+async function scStartNative(){
+  const fmts=await window.BarcodeDetector.getSupportedFormats();
+  const want=["ean_13","ean_8","upc_a","upc_e","code_128"].filter(f=>fmts.includes(f));
+  if(!want.includes("ean_13"))throw new Error("no ean");
+  const det=new window.BarcodeDetector({formats:want});
+  const stream=await navigator.mediaDevices.getUserMedia(SC_CAM);
+  const v=document.getElementById("scv");v.srcObject=stream;await v.play();
+  SC.native={stream,on:true};
+  const loop=async()=>{
+    if(!SC.native||!SC.native.on)return;
+    try{const codes=await det.detect(v);if(codes&&codes.length)bcFound(codes[0].rawValue)}catch(e){}
+    setTimeout(loop,90);
+  };
+  loop();
+}
+function scStartZX(){
   try{
-    SC.reader=new ZXing.BrowserMultiFormatReader();
-    SC.reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:"environment"}}},"scv",(res,err)=>{if(res)bcFound(res.getText())})
+    const hints=new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128]);
+    SC.reader=new ZXing.BrowserMultiFormatReader(hints,80);
+    SC.reader.decodeFromConstraints(SC_CAM,"scv",(res,err)=>{if(res)bcFound(res.getText())})
       .catch(e=>{SC.err="The camera didn't open. In Safari: aA → Website Settings → Camera → Allow, then try again.";renderScan()});
   }catch(e){SC.err="Scanning doesn't work in this browser.";renderScan()}
 }
-function scStop(){if(SC.reader){try{SC.reader.reset()}catch(e){}SC.reader=null}}
+function scStart(){
+  SC.err="";
+  if(window.BarcodeDetector){scStartNative().catch(()=>scStartZX());return}
+  scStartZX();
+}
+function scStop(){
+  if(SC.native){SC.native.on=false;try{SC.native.stream.getTracks().forEach(t=>t.stop())}catch(e){}SC.native=null}
+  if(SC.reader){try{SC.reader.reset()}catch(e){}SC.reader=null}
+}
 $("scbtn").addEventListener("click",()=>{
   if(V.open){V.open=false;renderVoice()}
   SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";
