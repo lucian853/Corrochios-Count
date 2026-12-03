@@ -752,6 +752,11 @@ let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
 const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
+function scPickHtml(opts){
+  const lk=SC.lookup;
+  const offchip=(lk&&lk!=="busy"&&lk.label)?`<button type="button" class="vopt" data-scaddoff="1"><span>＋ ${esc(lk.label.replace(/\s*\d+(\.\d+)?\s*(ml|cl|l)\b.*$/i,"").trim()||lk.label)}</span><small>New — tap to add it</small></button>`:"";
+  return `<div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}${offchip}</div>`;
+}
 function scResHtml(){
   if(SC.saved){const s=SC.saved;
     return `<div class="vcard ok"><span><b>✓ ${esc(s.n)}</b> — added ${fmt(s.q)}, total here now <b>${fmt(s.total)}</b></span>
@@ -764,11 +769,11 @@ function scResHtml(){
     const lk=SC.lookup;
     const opts=SC.q?vmatch(vtokens(SC.q)):(SC.lookupRes||[]);
     const hint=lk==="busy"?"Reading the barcode…"
-      :(lk&&lk.label?(opts.length&&!SC.q?`The barcode says <b>${esc(lk.label)}</b> — tap the right one:`:`The barcode says <b>${esc(lk.label)}</b>. Type the name if it isn't below:`)
+      :(lk&&lk.label?(opts.length&&!SC.q?`The barcode says <b>${esc(lk.label)}</b> — tap the right one:`:`The barcode says <b>${esc(lk.label)}</b>. Tap it below to add it, or type another name:`)
       :`<b>New barcode.</b> Which product is this? Tell it once — every scan after this knows it.`);
     return `<div class="vcard"><span>${hint}</span>
       <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
-      <div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div>
+      ${scPickHtml(opts)}
       <div class="vacts"><button type="button" id="scaddnew">+ Not on the list — add it as a new product</button></div></div>`}
   return "";
 }
@@ -815,7 +820,8 @@ async function offLookup(code){
     const d=await r.json();
     if(SC.code!==code)return;
     const p=d&&d.product;
-    const label=p?[p.brands,p.product_name,p.quantity].filter(Boolean).join(" "):"";
+    const dupe=p&&p.product_name&&p.brands&&p.product_name.toLowerCase().includes(p.brands.toLowerCase());
+    const label=p?[dupe?"":p.brands,p.product_name,p.quantity].filter(Boolean).join(" "):"";
     if(label){SC.lookup={label};SC.lookupRes=vmatch(vtokens(label)).slice(0,3)}
     else SC.lookup=null;
   }catch(e){if(SC.code===code)SC.lookup=null}
@@ -864,7 +870,7 @@ $("scsheet").addEventListener("click",e=>{
   const id=e.target.id;
   if(id==="scclose"){SC.open=false;renderScan();return}
   if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";SC.lookup=null;SC.lookupRes=null;if(SC.code)offLookup(SC.code);renderScan();return}
-  if(id==="scaddnew"){
+  if(id==="scaddnew"||e.target.closest("[data-scaddoff]")){
     if(!SC.code)return;
     const nm=(SC.q||(SC.lookup&&SC.lookup.label)||"").replace(/\s*\d+\s*(ml|cl|l)\b.*$/i,"").trim();
     S.pendingBC=SC.code;
@@ -891,7 +897,7 @@ $("scsheet").addEventListener("click",e=>{
     ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
     SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;renderScan();return}
 });
-$("scsheet").addEventListener("input",e=>{if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=`<div class="vpick">${vmatch(vtokens(SC.q)).map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div>`}});
+$("scsheet").addEventListener("input",e=>{if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(vmatch(vtokens(SC.q)))}});
 $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
 
 (function start(){
