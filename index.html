@@ -364,8 +364,12 @@ function rowHtml(i){
       ${counted?`<button type="button" data-act="undo" aria-label="Undo last number for ${esc(i.n)}" ${dis}>${total>0?"Undo "+fmt(parts[parts.length-1]):"Undo"}</button>`:`<button type="button" data-act="none" ${dis}>None here</button>`}
     </div></div>`;
 }
+let RECENT={};try{RECENT=JSON.parse(ls("cc-recent")||"{}")||{}}catch(e){RECENT={}}
+function markRecent(pid){RECENT[pid]=Date.now();try{const c={},now=Date.now();for(const k in RECENT)if(now-RECENT[k]<86400000)c[k]=RECENT[k];RECENT=c;ls("cc-recent",JSON.stringify(RECENT))}catch(e){}}
+function recAge(pid){const t=RECENT[pid];return t?Math.floor((Date.now()-t)/60000):null}
 function commit(pid,parts){
   const area=S.area,key=pid+"~"+area;
+  if(parts!==null)markRecent(pid);
   const item=itemById(pid);
   // show it straight away; the write goes into the queue and is sent (or kept until there's signal)
   const lo=S.local[key]||(S.local[key]={n:0});lo.line=parts===null?null:{pid,area,qty:sum(parts),parts,unit:item?item.u:""};lo.n=1;lo.done=false;
@@ -763,11 +767,15 @@ function scResHtml(){
       <div class="vacts"><button type="button" id="scundo">Undo</button></div>
       <div class="vhint">Keep scanning — point it at the next bottle.</div></div>`}
   if(SC.item){const it=SC.item;
+    const pr=partsOf(lineFor(it.id,S.area));const tot=pr?sum(pr):null;
+    const age=recAge(it.id);const oth=otherAreas(it.id);
+    const fresh=age!==null&&age<=5;
+    const warn=(tot!==null||fresh||oth!==null)?`<div class="vhint${fresh?" err":""}">${fresh?`<b>Careful — you counted this ${age<1?"under a minute":age+" min"} ago.</b> `:""}${tot!==null?`Already counted in this area: <b>${fmt(tot)}</b>. `:""}${oth!==null?`Other areas: ${fmt(oth)}. `:""}Adding puts it on top — it won't overwrite.</div>`:"";
     const dbs=S.sizes[it.id];const ml=(dbs&&dbs.ml)||it.s;
     const szb=(it.u==="b"||it.u==="s")?` <button type="button" class="szb${ml?" set":""}" id="scsz" aria-label="Change size of ${esc(it.n)}">${ml?esc(sizeTxt(ml))+" ✎":"+ add size"}</button>`:"";
     const szp=SC.szOpen?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-scml="${m}">${m}</button>`).join("")}<input class="szin" id="scszin" inputmode="numeric" placeholder="other" value="${esc(SC.szDraft)}" aria-label="Other size in ml"><button type="button" id="scszsave">Save</button><button type="button" id="scszx">Cancel</button></div>`:"";
     return `<div class="vcard"><span><b>${esc(it.n)}</b>${szb} — how many ${UNIT[it.u]}?</span>
-      ${szp}
+      ${warn}${szp}
       <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
   if(SC.code){
     const lk=SC.lookup;
