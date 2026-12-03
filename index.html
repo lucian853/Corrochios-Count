@@ -421,7 +421,7 @@ $("addwrap").addEventListener("click",async e=>{
   const f=S.form;if(!f)return;
   const t=e.target.closest("[data-t]");
   if(t){f.type=t.dataset.t;f.err="";f.u=(TYPES.find(x=>x[0]===f.type)||[0,"b"])[1];redrawForm();return}
-  if(e.target.id==="fcancel"){S.form=null;render();return}
+  if(e.target.id==="fcancel"){S.form=null;S.pendingBC=null;render();return}
   if(e.target.id==="fsave"){
     const n=f.n.trim().replace(/\s+/g," ");const sz=f.s.trim()===""?null:Number(f.s.replace(",","."));
     if(n.length<2){f.err="Type the product's name.";redrawForm();return}
@@ -431,7 +431,9 @@ $("addwrap").addEventListener("click",async e=>{
     if(same){f.err=`"${same.n}" is already on the list. Search for it instead.`;redrawForm();return}
     const id="A"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const doc={n,type:f.type,u:f.u,s:sz?Math.round(sz):null,by:API.name||null,at:new Date().toISOString(),countId:S.current?S.current.countId:null,area:S.area};
-    QUEUE.push({t:"added",id,...doc});ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
+    QUEUE.push({t:"added",id,...doc});
+    if(S.pendingBC){BC[S.pendingBC]=id;try{ls("cc-bc",JSON.stringify(BC))}catch(e){}QUEUE.push({t:"barcode",code:S.pendingBC,pid:id,by:API.name||"",at:new Date().toISOString()});S.pendingBC=null}
+    ls("cc-q",JSON.stringify(QUEUE));syncSoon(700);
     S.added=S.added.filter(a=>a.id!==id).concat([{id,...doc}]);S.form=null;
     $("q").value=n;S.q=n.toLowerCase();render();
     const inp=$("in-"+id);if(inp){inp.focus();inp.scrollIntoView({block:"center"})}
@@ -766,7 +768,8 @@ function scResHtml(){
       :`<b>New barcode.</b> Which product is this? Tell it once — every scan after this knows it.`);
     return `<div class="vcard"><span>${hint}</span>
       <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
-      <div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div></div>`}
+      <div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}</div>
+      <div class="vacts"><button type="button" id="scaddnew">+ Not on the list — add it as a new product</button></div></div>`}
   return "";
 }
 function renderScan(){
@@ -861,6 +864,14 @@ $("scsheet").addEventListener("click",e=>{
   const id=e.target.id;
   if(id==="scclose"){SC.open=false;renderScan();return}
   if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";SC.lookup=null;SC.lookupRes=null;if(SC.code)offLookup(SC.code);renderScan();return}
+  if(id==="scaddnew"){
+    if(!SC.code)return;
+    const nm=(SC.q||(SC.lookup&&SC.lookup.label)||"").replace(/\s*\d+\s*(ml|cl|l)\b.*$/i,"").trim();
+    S.pendingBC=SC.code;
+    SC.open=false;renderScan();
+    S.form={v:Date.now(),n:nm,type:"",u:"b",s:"",err:""};render();
+    const n=$("fn");if(n){n.focus();n.scrollIntoView({block:"center"})}
+    return}
   if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null)}SC.saved=null;renderScan();return}
   if(id==="scadd"||id==="sc1"){
     if(!SC.item)return;
