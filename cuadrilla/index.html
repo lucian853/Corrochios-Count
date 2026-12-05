@@ -276,19 +276,26 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
     <div class="card">
       <label for="s-url">Backend link (from Lucian)</label>
       <input type="url" id="s-url" placeholder="https://script.google.com/macros/s/…/exec">
-      <label for="s-code">Access code</label>
-      <input type="text" id="s-code" autocapitalize="none" placeholder="cuadrilla-…">
-      <label for="s-name">I am</label>
+      <label for="s-code">Your personal code</label>
+      <input type="text" id="s-code" autocapitalize="none" placeholder="name-0000">
+      <label for="s-name" id="s-name-l">I am</label>
       <select id="s-name"><option value="">— pick your name —</option></select>
+      <label for="s-prev" id="s-prev-l">Preview a role (demo only)</label>
+      <select id="s-prev">
+        <option value="mgr">Manager — rota, holidays & money</option>
+        <option value="super">Supervisor — rota & holidays</option>
+        <option value="staff">Staff — the rota & my shifts</option>
+      </select>
       <div style="display:flex;gap:8px;margin-top:4px">
         <button class="btn gold" id="s-save">Save & connect</button>
         <button class="btn" id="s-demo">Use demo data</button>
       </div>
-      <p class="note" style="text-align:left;margin:14px 2px 0">The code only unlocks reading the rota. Money numbers need the admin code. Nothing secret is stored in this app.</p>
+      <p class="note" id="s-whoami" style="text-align:left;margin:14px 2px 0"></p>
+      <p class="note" style="text-align:left;margin:10px 2px 0">Your code decides what you see — staff get the rota and their own shifts, supervisors also see holiday requests, managers also see sales and labour. Everything is read-only: Deputy stays the system of record.</p>
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.5 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.6 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -303,10 +310,20 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
   set(v){try{localStorage.setItem('cuadrilla',JSON.stringify(v))}catch(e){}}};
-let CFG=LS.k;                 // {url, code, name}
+let CFG=LS.k;                 // {url, code, name, theme, who, role, demoRole}
 let WEEK={};                  // dateStr -> [shift]
 let LIVE=false;
 let SELECTED=null;            // selected date in rota tab
+
+/* leveled access: the code decides the role, the backend enforces it —
+   this only decides what the interface shows */
+const RLVL={staff:1,super:2,mgr:3};
+const ROLE_NAME={staff:"staff",super:"supervisor",mgr:"manager"};
+const role=()=>LIVE?(CFG.role||"staff"):(CFG.demoRole||"mgr");
+const atLeast=r=>(RLVL[role()]||1)>=RLVL[r];
+const myName=()=>CFG.who||CFG.name||"";
+function isMe(n){const me=myName();if(!me||!n)return false;
+  return n===me||first(n).toLowerCase()===first(me).toLowerCase();}
 
 const VENUES=[["Cocina","#F4C430"],["Cantina","#FF6B81"],["Cinco","#3DDC97"],["Kitchen","#9BB8FF"]];
 function venueOf(s){
@@ -371,11 +388,13 @@ async function api(params){
 }
 async function loadLive(){
   toast("Connecting to the rota…");
+  const info=await api({fn:"ping"});
+  CFG.who=info.who||"";CFG.role=info.role||"staff";LS.set(CFG);
   const mon=monday(today());
   WEEK=await api({fn:"week",start:mon});
   LIVE=true;SELECTED=today();
   renderAll(today());
-  toast("Live — this is the real rota");
+  toast(CFG.who?("Hola "+first(CFG.who)+" — signed in as "+ROLE_NAME[role()]):"Live — this is the real rota");
 }
 
 /* ================= rendering ================= */
@@ -397,7 +416,7 @@ let MONEY={};
 function loadWeekMoney(){
   const el=document.getElementById("weekmoney");
   if(!el)return;
-  if(!LIVE){el.innerHTML="";return;}
+  if(!LIVE||!atLeast("mgr")){el.innerHTML="";return;}
   const days=Object.keys(WEEK).sort();
   const dw=d=>DOW[(new Date(d+"T12:00:00Z").getUTCDay()+6)%7];
   el.innerHTML=days.map(d=>`<i data-d="${d}">${dw(d)} …</i>`).join("");
@@ -418,13 +437,20 @@ function renderTonight(date){
   const counts=VENUES.filter(([v])=>g[v]).map(([v])=>v+" "+g[v].filter(s=>!s.open).length).join(" · ");
   const hour=new Date().getHours();
   const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
-  const who=CFG.name?first(CFG.name):"equipo";
+  const who=myName()?first(myName()):"equipo";
+  const subByRole={mgr:"Corrochio's Dalston · tonight at a glance",
+    super:"Corrochio's Dalston · your floor tonight",
+    staff:"Corrochio's Dalston · your rota"};
   document.getElementById("greet").innerHTML=
-    `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">Corrochio's Dalston · tonight at a glance</div>`;
+    `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">${subByRole[role()]}</div>`;
+  const mine=list.filter(s=>!s.open&&isMe(s.emp));
+  const heroSub=role()==="staff"&&mine.length
+    ?`you're on ${fmtT(mine[0].start)}–${fmtT(mine[0].end)} · ${venueOf(mine[0])}`
+    :(open?open+" still need cover":"fully covered — buena noche");
   const pct=list.length?Math.round(onCount/list.length*100):0;
   document.getElementById("hero").innerHTML=
     `<div><div class="hk">Tonight</div><div class="hv">${onCount} <em>on shift</em></div>
-      <div class="hs">${open?open+" still need cover":"fully covered — buena noche"}</div></div>
+      <div class="hs">${heroSub}</div></div>
      <div class="ring"><svg viewBox="0 0 80 80"><circle class="bgc" cx="40" cy="40" r="34"/>
       <circle class="fgc" id="ringfg" cx="40" cy="40" r="34"/></svg><div class="pct" id="ringpct">0%</div></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -436,12 +462,27 @@ function renderTonight(date){
   const vb=VENUES.map(([v])=>g[v]?g[v].filter(s=>!s.open).length:0);
   const vmax=Math.max(1,...vb);
   const bars=VENUES.map(([v],i)=>`<i style="height:${Math.max(14,vb[i]/vmax*100)}%;animation-delay:${.3+i*.06}s"${vb[i]?"":' class="dm"'}></i>`).join("");
-  document.getElementById("tiles").innerHTML=
-    `<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>
-     <div class="tile"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>
-     <div class="tile"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
-     <div class="tile"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
-  if(LIVE){api({fn:"money",date:date}).then(m=>{
+  const tOn=`<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>`;
+  const tOpen=`<div class="tile"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>`;
+  let tilesHtml;
+  if(atLeast("mgr")){
+    tilesHtml=tOn+tOpen+
+     `<div class="tile"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
+      <div class="tile"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
+  }else if(atLeast("super")){
+    const hrs=list.reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
+    tilesHtml=tOn+tOpen+
+     `<div class="tile"><div class="k">Holidays waiting</div><div class="v" id="cu-leave">${LIVE?"…":"—"}</div><div class="s">${LIVE?"to approve in Deputy":"live after connect"}</div></div>
+      <div class="tile"><div class="k">Hours today</div><div class="v">${hrs.toFixed(0)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">rostered across the building</div></div>`;
+  }else{
+    let wkH=0,wkN=0;Object.keys(WEEK).forEach(d=>(WEEK[d]||[]).forEach(s=>{if(!s.open&&isMe(s.emp)){wkH+=hourOf(s.end,d)-hourOf(s.start,d);wkN++;}}));
+    const my=mine[0];
+    tilesHtml=
+     `<div class="tile"><div class="k">My shift today</div><div class="v">${my?fmtT(my.start)+"–"+fmtT(my.end):"Off"}</div><div class="s">${my?venueOf(my)+(my.area?" · "+my.area:""):(myName()?"enjoy it, "+first(myName()):"pick your name in Settings")}</div></div>
+      <div class="tile"><div class="k">My week</div><div class="v">${wkH.toFixed(1).replace(/\.0$/,"")}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wkN} shift${wkN===1?"":"s"} this week</div></div>`+tOn+tOpen;
+  }
+  document.getElementById("tiles").innerHTML=tilesHtml;
+  if(LIVE&&atLeast("mgr")){api({fn:"money",date:date}).then(m=>{
     const se=document.getElementById("cu-sales"),le=document.getElementById("cu-lab");
     if(!se||!le)return;
     if(m.sales!=null){se.textContent="£"+m.sales.toLocaleString("en-GB");
@@ -455,9 +496,10 @@ function renderTonight(date){
   }).catch(()=>{ /* team code: money stays admin-only */ });}
   const al=[];
   if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
-  al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1" id="leavebox"><div class="t">${LIVE?"Checking holiday requests…":"Holiday requests appear here the minute they're made"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
+  if(atLeast("super"))al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1" id="leavebox"><div class="t">${LIVE?"Checking holiday requests…":"Holiday requests appear here the minute they're made"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
+  else if(!open)al.push(`<div class="alert"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you — buena noche</div><div class="w">Time off and shift swaps land here in Phase 2</div></div></div>`);
   document.getElementById("alerts").innerHTML=al.join("");
-  if(LIVE){api({fn:"leave"}).then(ls=>{
+  if(LIVE&&atLeast("super")){api({fn:"leave"}).then(ls=>{
     const el=document.getElementById("leavebox");if(!el)return;
     const t=today();
     const lim=(()=>{const z=new Date(t+"T12:00:00Z");z.setUTCDate(z.getUTCDate()+14);return z.toISOString().slice(0,10)})();
@@ -470,9 +512,12 @@ function renderTonight(date){
       :`<div class="t">No holiday requests waiting</div>`;
     if(soon.length)h+=`<div class="w" style="margin-top:3px">Off soon: ${soon.map(l=>first(l.emp)+" "+span(l)).join(" · ")}</div>`;
     el.innerHTML=h;
+    const lt=document.getElementById("cu-leave");
+    if(lt){lt.textContent=pend.length;if(pend.length)lt.style.color="var(--warn)";}
   }).catch(()=>{
     const el=document.getElementById("leavebox");
-    if(el)el.innerHTML='<div class="t">Holiday requests appear here the minute they\'re made</div><div class="w">Visible with the admin code</div>';
+    if(el)el.innerHTML='<div class="t">Holiday requests appear here the minute they\'re made</div><div class="w">Visible to supervisors and managers</div>';
+    const lt=document.getElementById("cu-leave");if(lt)lt.textContent="—";
   });}
   let h="";
   for(const [vn,col] of VENUES){
@@ -531,9 +576,9 @@ function renderDay(date){
   document.getElementById("rotaday").innerHTML=h||'<p class="note">Nothing rostered.</p>';
 }
 function renderMe(){
-  const me=CFG.name||"";
+  const me=myName();
   const mine=[];
-  Object.keys(WEEK).sort().forEach(d=>(WEEK[d]||[]).forEach(s=>{if(s.emp===me)mine.push(Object.assign({date:d},s));}));
+  Object.keys(WEEK).sort().forEach(d=>(WEEK[d]||[]).forEach(s=>{if(!s.open&&isMe(s.emp))mine.push(Object.assign({date:d},s));}));
   const next=mine.find(s=>s.date>=today());
   const hero=document.getElementById("me-hero");
   if(!me){hero.innerHTML=`<div class="sub">Pick your name in Settings and this page becomes yours</div>
@@ -553,6 +598,15 @@ function renderMe(){
   const sel=document.getElementById("s-name");
   const names=new Set();Object.values(WEEK).forEach(l=>l.forEach(s=>{if(s.emp)names.add(s.emp);}));
   sel.innerHTML='<option value="">— pick your name —</option>'+[...names].sort().map(n=>`<option${n===me?" selected":""}>${n}</option>`).join("");
+  // a personal code already knows who you are — hide the picker, show who's signed in
+  const known=!!CFG.who&&LIVE;
+  document.getElementById("s-name-l").style.display=known?"none":"";
+  sel.style.display=known?"none":"";
+  document.getElementById("s-whoami").textContent=known?`Signed in as ${CFG.who} · ${ROLE_NAME[role()]}`:"";
+  // role preview only makes sense on demo data
+  document.getElementById("s-prev-l").style.display=LIVE?"none":"";
+  document.getElementById("s-prev").style.display=LIVE?"none":"";
+  document.getElementById("s-prev").value=CFG.demoRole||"mgr";
 }
 
 /* ================= tabs, settings, toasts ================= */
@@ -596,7 +650,11 @@ document.getElementById("s-save").onclick=async()=>{
   if(CFG.url&&CFG.code){try{await loadLive();show("tonight");}catch(err){toast("Couldn't connect: "+err.message);}}
   else{renderMe();toast("Saved");}
 };
-document.getElementById("s-demo").onclick=()=>{demoWeek();show("tonight");toast("Demo data — the real 14–20 Dec week");};
+document.getElementById("s-demo").onclick=()=>{CFG.who="";CFG.role="";LS.set(CFG);demoWeek();show("tonight");toast("Demo data — the real 14–20 Dec week");};
+document.getElementById("s-prev").onchange=e=>{
+  CFG.demoRole=e.target.value;LS.set(CFG);
+  if(!LIVE){renderAll(SELECTED||today());toast("Previewing as "+ROLE_NAME[CFG.demoRole]);}
+};
 
 /* ================= boot ================= */
 document.getElementById("s-url").value=CFG.url||"";
