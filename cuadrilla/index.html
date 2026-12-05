@@ -133,6 +133,14 @@ button{font-family:var(--disp)}
 .day .dn{font-size:16.5px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
 .day[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#17130a;animation:pop .3s var(--eo)}
 @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.wkm{display:flex;gap:6px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
+.wkm::-webkit-scrollbar{display:none}
+.wkm i{font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;
+  background:var(--field);color:var(--dim);font-variant-numeric:tabular-nums}
+.wkm i.g{background:rgba(61,220,151,.14);color:#8CEFC6}
+.wkm i.r{background:rgba(255,107,129,.16);color:#FFA5B4}
+html[data-theme=day] .wkm i.g{background:rgba(61,220,151,.22);color:#0b6e46}
+html[data-theme=day] .wkm i.r{background:rgba(255,107,129,.2);color:#b02a42}
 .bar-scale{display:flex;justify-content:space-between;color:var(--faint);font-size:10px;font-weight:600;margin:2px 2px 6px;font-variant-numeric:tabular-nums}
 .sh{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:5px 0}
 .sh .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -245,6 +253,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 
   <section class="view" id="v-rota">
     <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+    <div class="wkm" id="weekmoney"></div>
     <div class="sum" id="daysum"></div>
     <div id="rotaday"></div>
   </section>
@@ -382,7 +391,24 @@ function renderAll(focusDate){
   document.getElementById("srcbadge").className="badge"+(LIVE?" live":"");
   const d=new Date((focusDate||today())+"T12:00:00Z");
   document.getElementById("daytag").textContent=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
-  renderTonight(focusDate);renderDays(focusDate);renderDay(SELECTED||focusDate);renderMe();
+  renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
+}
+let MONEY={};
+function loadWeekMoney(){
+  const el=document.getElementById("weekmoney");
+  if(!el)return;
+  if(!LIVE){el.innerHTML="";return;}
+  const days=Object.keys(WEEK).sort();
+  const dw=d=>DOW[(new Date(d+"T12:00:00Z").getUTCDay()+6)%7];
+  el.innerHTML=days.map(d=>`<i data-d="${d}">${dw(d)} …</i>`).join("");
+  days.forEach(d=>{
+    (MONEY[d]?Promise.resolve(MONEY[d]):api({fn:"money",date:d})).then(m=>{
+      if(d<today())MONEY[d]=m;
+      const i=el.querySelector(`i[data-d="${d}"]`);if(!i)return;
+      if(m.pct!=null&&m.sales>=m.labour){i.textContent=dw(d)+" "+m.pct+"%";i.className=m.pct<=m.target?"g":"r";}
+      else i.textContent=dw(d)+" £"+m.labour.toLocaleString("en-GB");
+    }).catch(()=>{el.innerHTML="";});
+  });
 }
 function renderTonight(date){
   const list=WEEK[date]||[];
@@ -429,8 +455,25 @@ function renderTonight(date){
   }).catch(()=>{ /* team code: money stays admin-only */ });}
   const al=[];
   if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
-  al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1"><div class="t">Holiday requests appear here the minute they're made</div><div class="w">Phase 2 — with one-tap approve</div></div></div>`);
+  al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1" id="leavebox"><div class="t">${LIVE?"Checking holiday requests…":"Holiday requests appear here the minute they're made"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
   document.getElementById("alerts").innerHTML=al.join("");
+  if(LIVE){api({fn:"leave"}).then(ls=>{
+    const el=document.getElementById("leavebox");if(!el)return;
+    const t=today();
+    const lim=(()=>{const z=new Date(t+"T12:00:00Z");z.setUTCDate(z.getUTCDate()+14);return z.toISOString().slice(0,10)})();
+    const fD=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})};
+    const span=l=>fD(l.start)+(l.end>l.start?"–"+fD(l.end):"");
+    const pend=ls.filter(l=>l.status===0&&l.end>=t);
+    const soon=ls.filter(l=>l.status===1&&l.start>=t&&l.start<=lim);
+    let h=pend.length
+      ?`<div class="t" style="color:var(--warn)">${pend.length} holiday request${pend.length>1?"s":""} waiting for you</div><div class="w">${pend.map(l=>l.emp+" · "+span(l)).join(" · ")} — approve in Deputy</div>`
+      :`<div class="t">No holiday requests waiting</div>`;
+    if(soon.length)h+=`<div class="w" style="margin-top:3px">Off soon: ${soon.map(l=>first(l.emp)+" "+span(l)).join(" · ")}</div>`;
+    el.innerHTML=h;
+  }).catch(()=>{
+    const el=document.getElementById("leavebox");
+    if(el)el.innerHTML='<div class="t">Holiday requests appear here the minute they\'re made</div><div class="w">Visible with the admin code</div>';
+  });}
   let h="";
   for(const [vn,col] of VENUES){
     if(!g[vn])continue;
