@@ -192,6 +192,43 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .note{color:var(--faint);font-size:11.5px;font-weight:500;text-align:center;margin:26px 12px 0;line-height:1.5}
 .view{display:none}.view.on{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}}
+/* ===== rota builder ===== */
+.bbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 2px 12px}
+.bbar input[type=date]{width:auto;margin:0;padding:8px 10px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px}
+#b-status{color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto}
+.bwrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--glass);max-height:72vh}
+table.bt{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}
+.bt th{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;
+  font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.bt td{border-bottom:1px solid var(--sep);border-left:1px solid var(--sep);padding:4px;vertical-align:top;min-width:116px}
+.bt td:first-child,.bt th:first-child{position:sticky;left:0;background:var(--nav);z-index:2;border-left:0;min-width:118px}
+.bt th:first-child{z-index:4}
+.bt .pn{font-weight:600;font-size:12.5px;white-space:nowrap}
+.bt .ph{color:var(--faint);font-size:10.5px;font-variant-numeric:tabular-nums}
+.bsh{display:block;width:100%;text-align:left;border:0;cursor:pointer;border-radius:9px;padding:4px 7px;margin:2px 0;
+  background:var(--field);color:var(--txt);font-family:var(--disp);font-size:11px;line-height:1.35;
+  border-left:3px solid var(--gold);transition:background-color .15s ease,transform .12s var(--eo)}
+.bsh:active{transform:scale(.97)}
+.bsh .sg{display:block;font-variant-numeric:tabular-nums;font-weight:600}
+.bsh .nt{display:block;color:var(--faint);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.bsh.v-Cantina{border-left-color:#FF6B81}.bsh.v-Cinco{border-left-color:#3DDC97}.bsh.v-Kitchen{border-left-color:#9BB8FF}
+.bsh.open{border-left-style:dashed;color:var(--warn)}
+.badd{display:block;width:100%;border:0;background:none;color:var(--faint);font-size:14px;cursor:pointer;padding:1px;border-radius:8px}
+.bfoot td{color:var(--dim);font-size:10.5px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){
+  .bsh:hover{background:var(--glass-2)}
+  .badd:hover{background:var(--field);color:var(--txt)}
+}
+#bmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#bmodal.on{display:flex}
+#bmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
+  max-height:88vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s var(--eo)}
+@media(min-width:900px){#bmodal{align-items:center}#bmodal .sheet{border-radius:22px}}
+.segrow{display:grid;grid-template-columns:1fr 96px 96px 34px;gap:6px;align-items:center;margin-bottom:6px}
+.segrow input{margin:0}
+input[type=time]{background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px;padding:9px 8px}
+.bx{border:0;background:var(--field);color:var(--dim);border-radius:9px;cursor:pointer;height:38px;font-size:15px}
 .view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.view.on .greet,.view.on .herocard{animation:rise .45s var(--eo) backwards}
 .view.on .herocard{animation-delay:.06s}
 .view.on .tile{animation-delay:.12s}
@@ -273,6 +310,17 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
     <div id="rotaday"></div>
   </section>
 
+  <section class="view" id="v-build">
+    <div class="bbar">
+      <input type="date" id="b-mon" aria-label="Week starting">
+      <button class="btn" id="b-open">Open week</button>
+      <button class="btn" id="b-live">Start from live rota</button>
+      <span id="b-status"></span>
+    </div>
+    <div class="bwrap"><table class="bt" id="btable"></table></div>
+    <p class="note" style="text-align:left;margin-top:10px">Click a shift to edit it, or a + to add one. “+ Split” breaks a shift into parts — e.g. Flor: Host 11:00–17:00, then Waiter to close. Drafts live only in La Cuadrilla; Deputy is never changed from here, and publishing still happens in Deputy as now. To add someone new, use any + and type their name.</p>
+  </section>
+
   <section class="view" id="v-me">
     <div class="card hero" id="me-hero"></div>
     <h2>Your week</h2>
@@ -312,16 +360,38 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.7 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.8 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
   <span id="tabind" aria-hidden="true"></span>
   <button class="tab" data-v="tonight" aria-pressed="true">✦ Today</button>
   <button class="tab" data-v="rota" aria-pressed="false">Rota</button>
+  <button class="tab" data-v="build" id="tab-build" aria-pressed="false" style="display:none">Builder</button>
   <button class="tab" data-v="me" aria-pressed="false">Me</button>
 </div></nav>
 <div id="toast" role="status"></div>
+
+<div id="bmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <h2 style="margin:0 0 12px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--txt)" id="bm-title">Shift</h2>
+  <label for="bm-emp">Person — leave empty for an open shift</label>
+  <input type="text" id="bm-emp" list="bm-names" autocapitalize="words" placeholder="Open shift">
+  <datalist id="bm-names"></datalist>
+  <label for="bm-venue">Venue</label>
+  <select id="bm-venue"><option>Cocina</option><option>Cantina</option><option>Cinco</option><option>Kitchen</option></select>
+  <label>Times &amp; roles</label>
+  <div id="bm-segs" style="margin:4px 0 8px"></div>
+  <button class="btn" id="bm-addseg">+ Split — add another part</button>
+  <label for="bm-note" style="display:block;margin-top:12px">Note on the shift</label>
+  <input type="text" id="bm-note" placeholder="Section 2 · covers breaks">
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn gold" id="bm-save" style="flex:1">Save shift</button>
+    <button class="btn" id="bm-del">Delete</button>
+    <button class="btn" id="bm-cancel">Cancel</button>
+  </div>
+ </div>
+</div>
 
 <script>
 /* ================= config & state ================= */
@@ -425,6 +495,8 @@ function groupByVenue(list){
 function renderAll(focusDate){
   document.getElementById("srcbadge").textContent=LIVE?"LIVE":"DEMO";
   document.getElementById("srcbadge").className="badge"+(LIVE?" live":"");
+  const tb=document.getElementById("tab-build");
+  if(tb){tb.style.display=atLeast("mgr")?"":"none";requestAnimationFrame(moveInd);}
   const d=new Date((focusDate||today())+"T12:00:00Z");
   document.getElementById("daytag").textContent=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
   renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
@@ -661,6 +733,142 @@ function renderMyLeave(me){
   api({fn:"myleave"}).then(ls=>{MYLV=ls;draw(ls);}).catch(()=>{el.innerHTML='<p class="note" style="margin:6px;text-align:left">Couldn\'t load your time off just now.</p>';});
 }
 
+/* ================= rota builder (managers) ================= */
+let DRAFT=null,BSEL=null,BTIMERS={};
+const BV=["Cocina","Cantina","Cinco","Kitchen"];
+const addDays=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?(+m[1]*60)+(+m[2]):null;};
+const segH=g=>{const a=toMin(g.s),b=toMin(g.e);if(a==null||b==null)return 0;return((b-a+1440)%1440)/60;};
+const shH=s=>(s.segs||[]).reduce((t,g)=>t+segH(g),0);
+const fH=n=>n.toFixed(1).replace(/\.0$/,"");
+const bdw=d=>DOW[(new Date(d+"T12:00:00Z").getUTCDay()+6)%7]+" "+ +d.slice(8);
+function bstatus(m){document.getElementById("b-status").textContent=m||"";}
+function bPersist(date){
+  try{localStorage.setItem("cuadrilla-draft",JSON.stringify(DRAFT))}catch(e){}
+  if(!LIVE){bstatus("Draft saved on this device (demo)");return;}
+  bstatus("Saving…");
+  clearTimeout(BTIMERS[date]);
+  BTIMERS[date]=setTimeout(()=>{
+    fetch(CFG.url,{method:"POST",redirect:"follow",
+      body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[]})})
+      .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);
+        bstatus("Saved ✓ "+new Date().toTimeString().slice(0,5));})
+      .catch(()=>bstatus("Save failed — kept on this device"));
+  },1200);
+}
+async function bOpen(){
+  const mon=monday(document.getElementById("b-mon").value||today());
+  document.getElementById("b-mon").value=mon;
+  bstatus("Opening…");
+  let d=null;
+  if(LIVE){try{d=await api({fn:"draft",mon:mon});}catch(e){}}
+  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
+  else{
+    let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
+    if(loc&&loc.mon===mon){DRAFT=loc;bstatus("Draft from this device");}
+    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]]))};bstatus("Empty week — add shifts, or start from the live rota");}
+  }
+  bRender();
+}
+async function bFromLive(){
+  const mon=monday(document.getElementById("b-mon").value||today());
+  document.getElementById("b-mon").value=mon;
+  bstatus("Reading the rota…");
+  let wk=null;
+  if(LIVE){try{wk=await api({fn:"week",start:mon});}catch(e){}}
+  if(!wk)wk=WEEK;
+  DRAFT={mon:mon,days:{}};
+  for(let i=0;i<7;i++){const d=addDays(mon,i);
+    DRAFT.days[d]=((wk&&wk[d])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
+      segs:[{a:s.area||"",s:fmtT(s.start),e:fmtT(s.end)}]}));
+  }
+  bRender();
+  Object.keys(DRAFT.days).forEach(d=>bPersist(d));
+  toast("Copied the rota into a draft — edits stay here, Deputy is untouched");
+}
+function bRender(){
+  const el=document.getElementById("btable");
+  if(!DRAFT){el.innerHTML="";return;}
+  const days=Object.keys(DRAFT.days).sort();
+  const pv={};
+  days.forEach(d=>(DRAFT.days[d]||[]).forEach(s=>{if(!s.emp)return;(pv[s.emp]=pv[s.emp]||{})[s.venue]=(pv[s.emp][s.venue]||0)+1;}));
+  const mainV=c=>Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";
+  const people=Object.keys(pv).sort((a,b)=>(BV.indexOf(mainV(pv[a]))-BV.indexOf(mainV(pv[b])))||a.localeCompare(b));
+  const chip=(d,i,s)=>{
+    const sg=(s.segs||[]).map(g=>`${g.s}–${g.e}${g.a?" "+g.a:""}`).join(" · ");
+    return `<button class="bsh v-${s.venue}${s.emp?"":" open"}" data-d="${d}" data-i="${i}"><span class="sg">${sg||"—"}</span>${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
+  const cell=(d,who)=>{
+    const list=(DRAFT.days[d]||[]).map((s,i)=>({s,i})).filter(x=>who===null?!x.s.emp:x.s.emp===who);
+    return `<td>${list.map(x=>chip(d,x.i,x.s)).join("")}<button class="badd" data-d="${d}" data-p="${who==null?"":who}" aria-label="Add shift ${bdw(d)}">+</button></td>`;};
+  let h="<thead><tr><th>Who</th>"+days.map(d=>`<th>${bdw(d)}</th>`).join("")+"<th>Week</th></tr></thead><tbody>";
+  for(const p of people){
+    const wk=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((u,s)=>u+shH(s),0),0);
+    h+=`<tr><td><div class="pn">${p}</div><div class="ph">${mainV(pv[p])}</div></td>`+days.map(d=>cell(d,p)).join("")+`<td class="ph" style="font-weight:700;color:var(--txt)">${fH(wk)} h</td></tr>`;
+  }
+  h+=`<tr><td><div class="pn" style="color:var(--warn)">Open shifts</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
+  h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} shifts</td>`;}).join("")+`<td></td></tr>`;
+  el.innerHTML=h+"</tbody>";
+}
+function bNames(){
+  const names=new Set();
+  Object.values(WEEK).forEach(l=>l.forEach(s=>{if(s.emp)names.add(s.emp);}));
+  if(DRAFT)Object.values(DRAFT.days).forEach(l=>l.forEach(s=>{if(s.emp)names.add(s.emp);}));
+  document.getElementById("bm-names").innerHTML=[...names].sort().map(n=>`<option>${n}</option>`).join("");
+}
+function bSegRow(g){
+  const w=document.createElement("div");w.className="segrow";
+  w.innerHTML=`<input type="text" class="sa" placeholder="Role / area" value="${(g.a||"").replace(/"/g,"&quot;")}">
+    <input type="time" class="ss" value="${g.s||""}"><input type="time" class="se" value="${g.e||""}">
+    <button class="bx" type="button" aria-label="Remove this part">×</button>`;
+  w.querySelector(".bx").onclick=()=>{if(document.querySelectorAll("#bm-segs .segrow").length>1)w.remove();};
+  return w;
+}
+function bShow(d,i,pre){
+  BSEL={d:d,i:i};
+  const s=i==null?{emp:pre||"",venue:"Cocina",note:"",segs:[{a:"",s:"17:00",e:"23:00"}]}:DRAFT.days[d][i];
+  document.getElementById("bm-title").textContent=(i==null?"New shift · ":"")+bdw(d);
+  document.getElementById("bm-emp").value=s.emp||"";
+  document.getElementById("bm-venue").value=BV.includes(s.venue)?s.venue:"Cocina";
+  document.getElementById("bm-note").value=s.note||"";
+  const seg=document.getElementById("bm-segs");seg.innerHTML="";
+  (s.segs&&s.segs.length?s.segs:[{a:"",s:"",e:""}]).forEach(g=>seg.appendChild(bSegRow(g)));
+  document.getElementById("bm-del").style.display=i==null?"none":"";
+  bNames();
+  document.getElementById("bmodal").classList.add("on");
+}
+function bHide(){document.getElementById("bmodal").classList.remove("on");BSEL=null;}
+document.getElementById("btable").addEventListener("click",e=>{
+  const sh=e.target.closest(".bsh");if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
+  const ad=e.target.closest(".badd");if(ad)bShow(ad.dataset.d,null,ad.dataset.p);
+});
+document.getElementById("bm-addseg").onclick=()=>{
+  const rows=document.querySelectorAll("#bm-segs .segrow");
+  if(rows.length>=4)return toast("Four parts is the most one shift can hold");
+  const last=rows[rows.length-1];
+  document.getElementById("bm-segs").appendChild(bSegRow({a:"",s:last?last.querySelector(".se").value:"",e:""}));
+};
+document.getElementById("bm-cancel").onclick=bHide;
+document.getElementById("bmodal").addEventListener("click",e=>{if(e.target.id==="bmodal")bHide();});
+document.getElementById("bm-del").onclick=()=>{
+  if(!BSEL||BSEL.i==null)return;
+  DRAFT.days[BSEL.d].splice(BSEL.i,1);
+  bRender();bPersist(BSEL.d);bHide();
+};
+document.getElementById("bm-save").onclick=()=>{
+  if(!BSEL)return;
+  const segs=[...document.querySelectorAll("#bm-segs .segrow")].map(w=>({
+    a:w.querySelector(".sa").value.trim(),s:w.querySelector(".ss").value,e:w.querySelector(".se").value}))
+    .filter(g=>g.s&&g.e);
+  if(!segs.length)return toast("Give the shift at least one start and end time");
+  const s={emp:document.getElementById("bm-emp").value.trim()||null,
+    venue:document.getElementById("bm-venue").value,
+    note:document.getElementById("bm-note").value.trim(),segs:segs};
+  if(BSEL.i==null)DRAFT.days[BSEL.d].push(s);else DRAFT.days[BSEL.d][BSEL.i]=s;
+  bRender();bPersist(BSEL.d);bHide();
+};
+document.getElementById("b-open").onclick=bOpen;
+document.getElementById("b-live").onclick=bFromLive;
+
 /* ================= tabs, settings, toasts ================= */
 const tabs=document.querySelectorAll(".tab");
 const tabind=document.getElementById("tabind");
@@ -673,7 +881,8 @@ function moveInd(){
   tabind.style.transform="translateX("+a.offsetLeft+"px)";
 }
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.v===v)));moveInd();}
+  tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.v===v)));moveInd();
+  if(v==="build"&&!DRAFT){document.getElementById("b-mon").value=monday(today());bOpen();}}
 addEventListener("resize",moveInd);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
@@ -690,7 +899,7 @@ themebtn.onclick=()=>{CFG.theme=(CFG.theme==="day")?"dusk":"day";LS.set(CFG);app
   toast(CFG.theme==="day"?"Day mode — glassy and bright":"Dusk mode — service hours");};
 applyTheme();
 document.addEventListener("click",e=>{if(e.target.id==="goto-settings")show("settings");});
-function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v))show(v);}
+function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v)||(v==="build"&&atLeast("mgr")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
