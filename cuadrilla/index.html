@@ -189,6 +189,27 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
   transition:opacity .25s var(--eo),transform .25s var(--eo);white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes fadein{from{opacity:0}}
+/* ===== desktop / web version ===== */
+@media (min-width:900px){
+  .wrap{max-width:1140px;margin:0 auto 0 244px;padding:30px 40px 60px}
+  nav{left:0;top:0;bottom:0;right:auto;width:224px;flex-direction:column;
+    justify-content:flex-start;align-items:stretch;padding:24px 14px}
+  .tabbar{flex-direction:column;border-radius:22px;padding:8px;gap:4px;height:100%}
+  #toast{left:calc(50% + 112px)}
+  .tab{justify-content:flex-start;padding:13px 16px;border-radius:14px;font-size:14px}
+  .tab[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+  #tabind{display:none}
+  .greet .hi{font-size:40px}
+  .herocard{padding:26px 30px}
+  .herocard .hv{font-size:36px}
+  .ring{width:104px;height:104px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:12px}
+  .tile .v{font-size:30px}
+  #tonight{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}
+  #rotaday{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .day{width:54px}
+  #v-me,#v-settings{max-width:560px}
+}
 @media (prefers-reduced-motion:reduce){
   .view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.view.on .greet,.view.on .herocard,.lane i,.mini i,.day[aria-pressed="true"]{animation-name:fadein;animation-duration:.2s;animation-delay:0s}
   .ring .fgc{transition:none}
@@ -483,6 +504,7 @@ function renderMe(){
 const tabs=document.querySelectorAll(".tab");
 const tabind=document.getElementById("tabind");
 function moveInd(){
+  if(matchMedia("(min-width:900px)").matches)return;
   const a=document.querySelector('.tab[aria-pressed="true"]');
   if(!a){tabind.style.opacity="0";return;}
   tabind.style.opacity="1";
