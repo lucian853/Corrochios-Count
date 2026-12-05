@@ -8,15 +8,24 @@
 <meta name="theme-color" content="#0A0A10">
 <title>La Cuadrilla</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Fraunces:ital,opsz,wght@1,9..144,560&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0A0A10; --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.085);
   --line:rgba(255,255,255,.11); --txt:#F5F3EE; --dim:rgba(245,243,238,.56);
   --faint:rgba(245,243,238,.34); --gold:#F4C430; --good:#3DDC97; --warn:#FF6B81;
-  --disp:'Outfit',-apple-system,'Helvetica Neue',sans-serif; color-scheme:dark;
+  --disp:'Outfit',-apple-system,'Helvetica Neue',sans-serif;
+  --serif:'Fraunces',Georgia,serif; color-scheme:dark;
+  --sep:rgba(255,255,255,.06); --field:rgba(255,255,255,.07);
+  --nav:rgba(20,20,26,.72); --ink:#17130a;
   --eo:cubic-bezier(.23,1,.32,1); /* strong ease-out — entrances, presses */
   --eio:cubic-bezier(.77,0,.175,1); /* strong ease-in-out — on-screen movement */
+}
+html[data-theme=day]{
+  --bg:#EFE8DC; --glass:rgba(255,255,255,.55); --glass-2:rgba(255,255,255,.8);
+  --line:rgba(28,27,34,.09); --txt:#1C1B22; --dim:rgba(28,27,34,.62);
+  --faint:rgba(28,27,34,.42); --sep:rgba(28,27,34,.08); --field:rgba(28,27,34,.05);
+  --nav:rgba(255,255,255,.72); color-scheme:light;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
@@ -26,7 +35,36 @@ body{background:var(--bg);color:var(--txt);font-family:var(--disp);font-weight:4
   radial-gradient(42rem 30rem at 85% -5%, rgba(244,196,48,.13), transparent 60%),
   radial-gradient(38rem 30rem at -10% 55%, rgba(255,107,129,.09), transparent 60%),
   radial-gradient(30rem 24rem at 70% 105%, rgba(61,220,151,.07), transparent 60%)}
+html[data-theme=day] .glow{background:
+  radial-gradient(42rem 30rem at 85% -5%, rgba(244,196,48,.22), transparent 60%),
+  radial-gradient(38rem 30rem at -10% 55%, rgba(255,107,129,.12), transparent 60%),
+  radial-gradient(30rem 24rem at 70% 105%, rgba(61,220,151,.1), transparent 60%)}
+html[data-theme=day] .card,html[data-theme=day] .tile{box-shadow:0 14px 34px rgba(80,60,20,.12), inset 0 1px 0 rgba(255,255,255,.9)}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 110px}
+.greet{margin:4px 2px 16px}
+.greet .hi{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1.12}
+.greet .hi em{font-family:var(--serif);font-style:italic;font-weight:560;color:var(--gold);letter-spacing:0}
+.greet .sub{color:var(--dim);font-size:13.5px;font-weight:500;margin-top:4px}
+.herocard{position:relative;overflow:hidden;border-radius:24px;padding:18px;margin-bottom:12px;
+  background:linear-gradient(135deg,#F7D45C,#E8A33D 55%,#D98E2B);color:#241a05;
+  box-shadow:0 16px 40px rgba(244,196,48,.22), inset 0 1px 0 rgba(255,255,255,.45);
+  display:flex;align-items:center;gap:14px}
+.herocard .hk{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+.herocard .hv{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.herocard .hv em{font-family:var(--serif);font-style:italic;font-weight:560}
+.herocard .hs{font-size:12.5px;font-weight:600;opacity:.75}
+.ring{position:relative;width:86px;height:86px;flex:none;margin-left:auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .bgc{stroke:rgba(36,26,5,.18)}
+.ring .fgc{stroke:#241a05;stroke-dasharray:213.6;stroke-dashoffset:213.6;
+  transition:stroke-dashoffset 1s var(--eio)}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini{display:flex;gap:3px;align-items:flex-end;height:22px;margin-top:8px}
+.mini i{flex:1;border-radius:3px;background:var(--gold);opacity:.85;transform-origin:bottom;animation:growy .6s var(--eo) backwards}
+.mini i.dm{background:var(--dim);opacity:.3}
+@keyframes growy{from{transform:scaleY(0)}}
 header{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 18px}
 .brand{font-weight:800;font-size:21px;letter-spacing:.4px}
 .brand em{font-style:normal;color:var(--gold)}
@@ -51,29 +89,29 @@ h2{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercas
 .vh .nm{font-weight:600;font-size:15px}
 .vh .ct{color:var(--faint);font-size:12px;font-weight:500;margin-left:auto}
 .dot{width:7px;height:7px;border-radius:50%}
-.row{display:flex;align-items:center;gap:11px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.06)}
+.row{display:flex;align-items:center;gap:11px;padding:9px 2px;border-top:1px solid var(--sep)}
 .row:first-of-type{border-top:0}
 .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:600;color:#14140f;background:linear-gradient(135deg,#F4C430,#E8A33D)}
 .av.m{background:linear-gradient(135deg,#FF8FA3,#FF6B81);color:#2a0f14}
 .av.b{background:linear-gradient(135deg,#7BE8C1,#3DDC97);color:#0d2a1e}
-.av.o{background:rgba(255,255,255,.08);color:var(--warn);border:1px dashed rgba(255,107,129,.6)}
+.av.o{background:var(--field);color:var(--warn);border:1px dashed rgba(255,107,129,.6)}
 .who{min-width:0;flex:1}
 .who .n{font-weight:600;font-size:14.5px}
 .who .d{color:var(--faint);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;font-weight:500;white-space:nowrap}
 .chip{font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:99px;flex:none;
-  background:rgba(255,255,255,.08);color:var(--dim)}
+  background:var(--field);color:var(--dim)}
 .chip.mgr{background:rgba(255,107,129,.16);color:#FFA5B4}
 .chip.bar{background:rgba(61,220,151,.14);color:#8CEFC6}
 .chip.open{background:rgba(255,107,129,.16);color:#FFA5B4;border:1px dashed rgba(255,107,129,.5)}
-.alert{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-top:1px solid rgba(255,255,255,.06)}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-top:1px solid var(--sep)}
 .alert:first-child{border-top:0}
-.ic{width:34px;height:34px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,255,255,.07)}
+.ic{width:34px;height:34px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--field)}
 .alert .t{font-size:14px;font-weight:500;line-height:1.35}
 .alert .w{color:var(--faint);font-size:12px;margin-top:2px;font-weight:500}
 button{font-family:var(--disp)}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);
+.btn{border:1px solid var(--line);background:var(--field);color:var(--txt);
   font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;cursor:pointer}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#17130a}
 .btn:focus-visible,.gear:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -98,7 +136,7 @@ button{font-family:var(--disp)}
 .bar-scale{display:flex;justify-content:space-between;color:var(--faint);font-size:10px;font-weight:600;margin:2px 2px 6px;font-variant-numeric:tabular-nums}
 .sh{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:5px 0}
 .sh .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lane{position:relative;height:20px;border-radius:7px;background:rgba(255,255,255,.05)}
+.lane{position:relative;height:20px;border-radius:7px;background:var(--field)}
 .lane i{position:absolute;top:0;height:100%;border-radius:7px;display:flex;align-items:center;padding:0 7px;
   font-size:9.5px;font-weight:600;color:#17130a;white-space:nowrap;overflow:hidden;
   animation:growclip .55s var(--eo) backwards;
@@ -111,15 +149,15 @@ button{font-family:var(--disp)}
 .sum b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
 .hero .big{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:2px 0 4px}
 .hero .sub{color:var(--dim);font-size:13.5px;font-weight:500}
-.mrow{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:14px;font-weight:500}
+.mrow{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--sep);font-size:14px;font-weight:500}
 .mrow:first-of-type{border-top:0}
 .mrow .r{color:var(--dim);font-variant-numeric:tabular-nums}
-select,input[type=text],input[type=url]{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);
+select,input[type=text],input[type=url]{width:100%;background:var(--field);border:1px solid var(--line);
   border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:14px;padding:11px 12px;margin:4px 0 12px}
 label{font-size:12px;color:var(--dim);font-weight:600}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
   padding:0 16px calc(14px + env(safe-area-inset-bottom))}
-.tabbar{position:relative;display:flex;gap:4px;background:rgba(20,20,26,.72);border:1px solid var(--line);border-radius:24px;
+.tabbar{position:relative;display:flex;gap:4px;background:var(--nav);border:1px solid var(--line);border-radius:24px;
   padding:6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
 #tabind{position:absolute;top:6px;bottom:6px;left:0;width:0;background:var(--gold);border-radius:18px;
   transition:transform .35s var(--eo),width .35s var(--eo),opacity .2s ease;will-change:transform;
@@ -131,12 +169,14 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .note{color:var(--faint);font-size:11.5px;font-weight:500;text-align:center;margin:26px 12px 0;line-height:1.5}
 .view{display:none}.view.on{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}}
-.view.on .tile,.view.on .card,.view.on .days,.view.on .sum{animation:rise .45s var(--eo) backwards}
-.view.on .tile:nth-child(2){animation-delay:.05s}
-.view.on .tile:nth-child(3){animation-delay:.1s}
-.view.on .tile:nth-child(4){animation-delay:.15s}
-.view.on #alerts{animation-delay:.1s}
-.view.on #tonight{animation-delay:.18s}
+.view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.view.on .greet,.view.on .herocard{animation:rise .45s var(--eo) backwards}
+.view.on .herocard{animation-delay:.06s}
+.view.on .tile{animation-delay:.12s}
+.view.on .tile:nth-child(2){animation-delay:.17s}
+.view.on .tile:nth-child(3){animation-delay:.22s}
+.view.on .tile:nth-child(4){animation-delay:.27s}
+.view.on #alerts{animation-delay:.2s}
+.view.on #tonight{animation-delay:.28s}
 #rotaday .card:nth-child(2){animation-delay:.07s}
 #rotaday .card:nth-child(3){animation-delay:.14s}
 #rotaday .card:nth-child(4){animation-delay:.21s}
@@ -144,13 +184,14 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .view.on #me-week{animation-delay:.08s}
 @keyframes drift{to{transform:translate3d(0,46px,0) scale(1.07)}}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(8px);z-index:9;
-  background:rgba(30,30,38,.95);border:1px solid var(--line);color:var(--txt);
+  background:var(--nav);border:1px solid var(--line);color:var(--txt);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   font-size:13px;font-weight:500;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;
   transition:opacity .25s var(--eo),transform .25s var(--eo);white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes fadein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  .view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.lane i,.day[aria-pressed="true"]{animation-name:fadein;animation-duration:.2s;animation-delay:0s}
+  .view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.view.on .greet,.view.on .herocard,.lane i,.mini i,.day[aria-pressed="true"]{animation-name:fadein;animation-duration:.2s;animation-delay:0s}
+  .ring .fgc{transition:none}
   .glow{animation:none}
   #tabind{transition:opacity .2s ease}
   #toast{transform:translateX(-50%);transition:opacity .25s ease}
@@ -166,11 +207,14 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
     <div class="hr">
       <span class="badge" id="srcbadge">DEMO</span>
       <span class="daytag" id="daytag"></span>
+      <button class="gear" id="themebtn" aria-label="Switch light or dark">☾</button>
       <button class="gear" id="gear" aria-label="Settings">⚙︎</button>
     </div>
   </header>
 
   <section class="view on" id="v-tonight">
+    <div class="greet" id="greet"></div>
+    <div class="herocard" id="hero"></div>
     <div class="tiles" id="tiles"></div>
     <h2 id="alerts-h">Needs you</h2>
     <div class="card" id="alerts"></div>
@@ -214,7 +258,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.4 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.5 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -325,8 +369,28 @@ function renderTonight(date){
   const open=list.filter(s=>s.open).length;
   const onCount=list.filter(s=>!s.open).length;
   const counts=VENUES.filter(([v])=>g[v]).map(([v])=>v+" "+g[v].filter(s=>!s.open).length).join(" · ");
+  const hour=new Date().getHours();
+  const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
+  const who=CFG.name?first(CFG.name):"equipo";
+  document.getElementById("greet").innerHTML=
+    `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">Corrochio's Dalston · tonight at a glance</div>`;
+  const pct=list.length?Math.round(onCount/list.length*100):0;
+  document.getElementById("hero").innerHTML=
+    `<div><div class="hk">Tonight</div><div class="hv">${onCount} <em>on shift</em></div>
+      <div class="hs">${open?open+" still need cover":"fully covered — buena noche"}</div></div>
+     <div class="ring"><svg viewBox="0 0 80 80"><circle class="bgc" cx="40" cy="40" r="34"/>
+      <circle class="fgc" id="ringfg" cx="40" cy="40" r="34"/></svg><div class="pct" id="ringpct">0%</div></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const f=document.getElementById("ringfg");
+    if(f)f.style.strokeDashoffset=(213.6*(1-pct/100)).toFixed(1);
+    const pe=document.getElementById("ringpct");
+    if(pe)countUp(pe,pct,"%");
+  }));
+  const vb=VENUES.map(([v])=>g[v]?g[v].filter(s=>!s.open).length:0);
+  const vmax=Math.max(1,...vb);
+  const bars=VENUES.map(([v],i)=>`<i style="height:${Math.max(14,vb[i]/vmax*100)}%;animation-delay:${.3+i*.06}s"${vb[i]?"":' class="dm"'}></i>`).join("");
   document.getElementById("tiles").innerHTML=
-    `<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="s">${counts||"nobody rostered"}</div></div>
+    `<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>
      <div class="tile"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>
      <div class="tile"><div class="k">Sales today</div><div class="v">—</div><div class="s">Square wiring — next step</div></div>
      <div class="tile"><div class="k">Labour today</div><div class="v">—</div><div class="s">true cost, after Square</div></div>`;
@@ -349,12 +413,13 @@ function renderTonight(date){
   countUp(document.getElementById("cu-on"),onCount);
   countUp(document.getElementById("cu-open"),open);
 }
-function countUp(el,to){
+function countUp(el,to,suf){
+  suf=suf||"";
   if(!el)return;
-  if(!to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to;return;}
-  const t0=performance.now(),dur=650;
+  if(!to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to+suf;return;}
+  const t0=performance.now(),dur=suf?950:650;
   (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
-    el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f);})(t0);
+    el.textContent=Math.round(to*e)+suf;if(p<1)requestAnimationFrame(f);})(t0);
 }
 function renderDays(focusDate){
   const el=document.getElementById("days");el.innerHTML="";
@@ -430,6 +495,17 @@ addEventListener("resize",moveInd);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
 document.getElementById("gear").onclick=()=>show("settings");
+const themebtn=document.getElementById("themebtn");
+function applyTheme(){
+  const t=CFG.theme||"dusk";
+  document.documentElement.setAttribute("data-theme",t);
+  themebtn.textContent=t==="day"?"☀︎":"☾";
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute("content",t==="day"?"#EFE8DC":"#0A0A10");
+}
+themebtn.onclick=()=>{CFG.theme=(CFG.theme==="day")?"dusk":"day";LS.set(CFG);applyTheme();
+  toast(CFG.theme==="day"?"Day mode — glassy and bright":"Dusk mode — service hours");};
+applyTheme();
 document.addEventListener("click",e=>{if(e.target.id==="goto-settings")show("settings");});
 function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v))show(v);}
 addEventListener("hashchange",fromHash);
