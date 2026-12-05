@@ -423,9 +423,9 @@ function renderTonight(date){
     else document.getElementById("s-sales").textContent="add the Square key to unlock";
     le.textContent="£"+m.labour.toLocaleString("en-GB");
     const sl=document.getElementById("s-lab");
-    if(m.pct!=null){sl.textContent=m.pct+"% of sales · target "+m.target+"%";
+    if(m.pct!=null&&m.sales>=m.labour){sl.textContent=m.pct+"% of sales · target "+m.target+"%";
       le.style.color=m.pct<=m.target?"var(--good)":"var(--warn)";}
-    else sl.textContent=m.hours+" h rostered · true rates";
+    else sl.textContent=m.hours+" h rostered · % shows as sales build";
   }).catch(()=>{ /* team code: money stays admin-only */ });}
   const al=[];
   if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
