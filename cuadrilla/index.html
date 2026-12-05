@@ -413,8 +413,20 @@ function renderTonight(date){
   document.getElementById("tiles").innerHTML=
     `<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>
      <div class="tile"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>
-     <div class="tile"><div class="k">Sales today</div><div class="v">—</div><div class="s">Square wiring — next step</div></div>
-     <div class="tile"><div class="k">Labour today</div><div class="v">—</div><div class="s">true cost, after Square</div></div>`;
+     <div class="tile"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
+     <div class="tile"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
+  if(LIVE){api({fn:"money",date:date}).then(m=>{
+    const se=document.getElementById("cu-sales"),le=document.getElementById("cu-lab");
+    if(!se||!le)return;
+    if(m.sales!=null){se.textContent="£"+m.sales.toLocaleString("en-GB");
+      document.getElementById("s-sales").textContent="takings so far, excl. tips";}
+    else document.getElementById("s-sales").textContent="add the Square key to unlock";
+    le.textContent="£"+m.labour.toLocaleString("en-GB");
+    const sl=document.getElementById("s-lab");
+    if(m.pct!=null){sl.textContent=m.pct+"% of sales · target "+m.target+"%";
+      le.style.color=m.pct<=m.target?"var(--good)":"var(--warn)";}
+    else sl.textContent=m.hours+" h rostered · true rates";
+  }).catch(()=>{ /* team code: money stays admin-only */ });}
   const al=[];
   if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
   al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1"><div class="t">Holiday requests appear here the minute they're made</div><div class="w">Phase 2 — with one-tap approve</div></div></div>`);
