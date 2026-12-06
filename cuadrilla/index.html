@@ -692,7 +692,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.20 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.21 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -817,7 +817,7 @@ function venueOf(s){
   const v=((s.venue||"")+" "+(s.area||"")).toLowerCase();
   if(v.includes("cantina"))return "Cantina";
   if(v.includes("cinco"))return "Cinco";
-  if(v.includes("kitchen"))return "Kitchen";
+  if(/\b(kitchen|kp|porter|chef)\b/.test(v))return "Kitchen";
   return "Cocina";
 }
 function roleOf(s){
@@ -1948,12 +1948,20 @@ function liveAsDraft(){
   return {mon:mon,days:days,covers:(DRAFT&&DRAFT.mon===mon&&DRAFT.covers)||{}};
 }
 const bData=()=>BMODE==="draft"&&DRAFT?DRAFT:liveAsDraft();
+/* drafts copied before v0.20 hold Deputy's raw names ("Corrochio's Cantina") — map them to our 4 venues */
+function bNorm(dr){
+  if(!dr||!dr.days)return dr;
+  Object.values(dr.days).forEach(l=>(l||[]).forEach(s=>{
+    if(!BV.includes(s.venue))s.venue=venueOf({venue:s.venue||"",area:((s.segs||[])[0]||{}).a||""});}));
+  return dr;
+}
 async function bLoadDraft(mon){
   let d=null;
   if(LIVE){try{d=await api({fn:"draft",mon:mon});}catch(e){}}
   if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days,covers:d.covers||{}};DRAFT.saved=d.saved;}
   else{let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
     DRAFT=(loc&&loc.mon===mon&&Object.values(loc.days||{}).some(l=>l.length))?loc:null;}
+  bNorm(DRAFT);
 }
 async function bSync(){
   const mon=ROTAMON||monday(today());
@@ -1964,7 +1972,7 @@ async function bSync(){
     if(BLOADING!==mon){BLOADING=mon;bRender();await bLoadDraft(mon);BLOADING=null;}
     if(ROTAMON&&ROTAMON!==mon)return;
   }
-  if(BMODEW[mon])BMODE=BMODEW[mon];else BMODE=DRAFT?"draft":"live";
+  BMODE=BMODEW[mon]||"live";
   bRender();
   if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
     api({fn:"avail"}).then(a=>{BAVAIL=a||{};bRender();}).catch(()=>{});
@@ -2019,6 +2027,7 @@ function bRender(){
   const D=bData();
   const live=!(BMODE==="draft"&&DRAFT);
   document.querySelectorAll("#b-mode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===(live?"live":"draft"))));
+  const dbtn=document.querySelector('#b-mode button[data-m="draft"]');if(dbtn)dbtn.textContent=DRAFT?"My draft ●":"My draft";
   const mn=document.getElementById("b-modenote");
   if(mn)mn.textContent=BLOADING?"opening…":live?"exactly what Deputy holds — click any shift to plan changes in a draft":"your plan — Deputy never changes from here";
   if(live)bstatus(LIVE?"Read from Deputy":"Demo week");
@@ -2026,7 +2035,7 @@ function bRender(){
   const days=Object.keys(D.days).sort();
   const pv={};
   days.forEach(d=>(D.days[d]||[]).forEach(s=>{if(!s.emp)return;(pv[s.emp]=pv[s.emp]||{})[s.venue]=(pv[s.emp][s.venue]||0)+1;}));
-  const mainV=c=>Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";
+  const mainV=c=>{const v=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";return BV.includes(v)?v:"Cocina";};
   const chip=(d,i,s)=>{
     const sg=(s.segs||[]).map(g=>`<span class="sg">${g.s}–${g.e}${g.a?` <b>${g.a}</b>`:""}</span>`).join("");
     const na=s.emp&&(BAVAIL[s.emp]||[]).includes(d)?" noav":"";
