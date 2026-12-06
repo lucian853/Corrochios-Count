@@ -211,11 +211,30 @@ table.bt{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}
   border-left:3px solid var(--gold);transition:background-color .15s ease,transform .12s var(--eo)}
 .bsh:active{transform:scale(.97)}
 .bsh .sg{display:block;font-variant-numeric:tabular-nums;font-weight:600}
-.bsh .nt{display:block;color:var(--faint);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.bsh .nt{display:block;color:var(--faint);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bsh .sg b{font-weight:600;color:var(--dim)}
+.bsh .sg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bsh.v-Cantina{border-left-color:#FF6B81}.bsh.v-Cinco{border-left-color:#3DDC97}.bsh.v-Kitchen{border-left-color:#9BB8FF}
 .bsh.open{border-left-style:dashed;color:var(--warn)}
 .badd{display:block;width:100%;border:0;background:none;color:var(--faint);font-size:14px;cursor:pointer;padding:1px;border-radius:8px}
 .bfoot td{color:var(--dim);font-size:10.5px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+/* collapsible sections — the glassy "open a panel" pattern */
+.bsec td{background:var(--field);cursor:pointer;padding:0;border-left:0}
+.bsec .bsl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:11.5px;letter-spacing:.03em;padding:8px 10px;user-select:none}
+.bsec .ct2{color:var(--faint);font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
+.chev{font-style:normal;display:inline-block;transition:transform .35s var(--eo);color:var(--faint)}
+.bsec.closed .chev{transform:rotate(-90deg)}
+tr.hidden{display:none}
+@keyframes rowin{from{opacity:0;transform:translateY(-6px)}}
+tr.bp{animation:rowin .35s var(--eo) backwards}
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s var(--eio)}
+.fold.closed{grid-template-rows:0fr}
+.fold>div{overflow:hidden;min-height:0}
+h2.sec{cursor:pointer;display:flex;align-items:center;user-select:none}
+h2.sec .chev{margin-left:auto;font-size:14px}
+h2.sec.closed .chev{transform:rotate(-90deg)}
+.ngroup{display:none}
+#navprof{display:none}
 @media (hover:hover) and (pointer:fine){
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
@@ -269,6 +288,22 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   #rotaday{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   .day{width:54px}
   #v-me,#v-settings{max-width:560px}
+  /* builder: the whole week fits the panel — no side-scrolling */
+  table.bt{table-layout:fixed;min-width:0}
+  .bwrap{overflow-x:hidden;max-height:none}
+  .bt td{min-width:0}
+  .bt td:first-child,.bt th:first-child{min-width:0}
+  .bt .cwho{width:128px}
+  .bt .cwk{width:58px}
+  /* sidebar groups + signed-in card, V24 style */
+  .ngroup{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:14px 16px 5px}
+  #navprof{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid var(--sep)}
+  #navprof .av{width:32px;height:32px;font-size:12px}
+  #navprof .n{font-size:13px;font-weight:600;line-height:1.2}
+  #navprof .r{font-size:11px;color:var(--faint);font-weight:500}
+}
+@media (min-width:1280px){
+  .wrap{max-width:1460px}
 }
 @media (prefers-reduced-motion:reduce){
   .view.on .tile,.view.on .card,.view.on .days,.view.on .sum,.view.on .greet,.view.on .herocard,.lane i,.mini i,.day[aria-pressed="true"]{animation-name:fadein;animation-duration:.2s;animation-delay:0s}
@@ -297,10 +332,10 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <div class="greet" id="greet"></div>
     <div class="herocard" id="hero"></div>
     <div class="tiles" id="tiles"></div>
-    <h2 id="alerts-h">Needs you</h2>
-    <div class="card" id="alerts"></div>
-    <h2 id="tonight-h">Who's in today</h2>
-    <div class="card" id="tonight"></div>
+    <h2 id="alerts-h" class="sec" data-f="alerts">Needs you <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-alerts"><div><div class="card" id="alerts"></div></div></div>
+    <h2 id="tonight-h" class="sec" data-f="tonight">Who's in today <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-tonight"><div><div class="card" id="tonight"></div></div></div>
   </section>
 
   <section class="view" id="v-rota">
@@ -323,17 +358,19 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
 
   <section class="view" id="v-me">
     <div class="card hero" id="me-hero"></div>
-    <h2>Your week</h2>
-    <div class="card" id="me-week"></div>
-    <h2>Your time off</h2>
-    <div class="card" id="me-leave"></div>
-    <h2>Requests</h2>
+    <h2 class="sec" data-f="meweek">Your week <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-meweek"><div><div class="card" id="me-week"></div></div></div>
+    <h2 class="sec" data-f="meleave">Your time off <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-meleave"><div><div class="card" id="me-leave"></div></div></div>
+    <h2 class="sec" data-f="mereq">Requests <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-mereq"><div>
     <div class="card">
       <div style="display:flex;gap:8px">
         <button class="btn gold" data-toast="Time-off requests arrive in Phase 2">Request time off</button>
         <button class="btn" data-toast="Shift swaps arrive in Phase 2">Swap a shift</button>
       </div>
     </div>
+    </div></div>
   </section>
 
   <section class="view" id="v-settings">
@@ -360,15 +397,19 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.8 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.9 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
   <span id="tabind" aria-hidden="true"></span>
+  <span class="ngroup">Overview</span>
   <button class="tab" data-v="tonight" aria-pressed="true">✦ Today</button>
   <button class="tab" data-v="rota" aria-pressed="false">Rota</button>
+  <span class="ngroup" id="ng-manage" style="display:none">Manage</span>
   <button class="tab" data-v="build" id="tab-build" aria-pressed="false" style="display:none">Builder</button>
+  <span class="ngroup">You</span>
   <button class="tab" data-v="me" aria-pressed="false">Me</button>
+  <div id="navprof"></div>
 </div></nav>
 <div id="toast" role="status"></div>
 
@@ -497,6 +538,11 @@ function renderAll(focusDate){
   document.getElementById("srcbadge").className="badge"+(LIVE?" live":"");
   const tb=document.getElementById("tab-build");
   if(tb){tb.style.display=atLeast("mgr")?"":"none";requestAnimationFrame(moveInd);}
+  const mg=document.getElementById("ng-manage");
+  if(mg)mg.style.display=atLeast("mgr")?"":"none";
+  const np=document.getElementById("navprof");
+  if(np){const nm=myName()||"Equipo";
+    np.innerHTML=`<div class="av">${ini(nm)}</div><div><div class="n">${first(nm)}</div><div class="r">${ROLE_NAME[role()]}${LIVE?"":" · demo"}</div></div>`;}
   const d=new Date((focusDate||today())+"T12:00:00Z");
   document.getElementById("daytag").textContent=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
   renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
@@ -786,6 +832,17 @@ async function bFromLive(){
   Object.keys(DRAFT.days).forEach(d=>bPersist(d));
   toast("Copied the rota into a draft — edits stay here, Deputy is untouched");
 }
+let BSECC={};try{BSECC=JSON.parse(localStorage.getItem("cuadrilla-bsec")||"{}")}catch(e){}
+function bToggleSec(name,row){
+  BSECC[name]=!BSECC[name];
+  try{localStorage.setItem("cuadrilla-bsec",JSON.stringify(BSECC))}catch(e){}
+  row.classList.toggle("closed",!!BSECC[name]);
+  document.querySelectorAll(`#btable tr[data-sec="${name}"]`).forEach(r=>{
+    r.classList.toggle("hidden",!!BSECC[name]);
+    r.classList.remove("bp");
+    if(!BSECC[name])requestAnimationFrame(()=>r.classList.add("bp"));
+  });
+}
 function bRender(){
   const el=document.getElementById("btable");
   if(!DRAFT){el.innerHTML="";return;}
@@ -793,20 +850,32 @@ function bRender(){
   const pv={};
   days.forEach(d=>(DRAFT.days[d]||[]).forEach(s=>{if(!s.emp)return;(pv[s.emp]=pv[s.emp]||{})[s.venue]=(pv[s.emp][s.venue]||0)+1;}));
   const mainV=c=>Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";
-  const people=Object.keys(pv).sort((a,b)=>(BV.indexOf(mainV(pv[a]))-BV.indexOf(mainV(pv[b])))||a.localeCompare(b));
   const chip=(d,i,s)=>{
-    const sg=(s.segs||[]).map(g=>`${g.s}–${g.e}${g.a?" "+g.a:""}`).join(" · ");
-    return `<button class="bsh v-${s.venue}${s.emp?"":" open"}" data-d="${d}" data-i="${i}"><span class="sg">${sg||"—"}</span>${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
+    const sg=(s.segs||[]).map(g=>`<span class="sg">${g.s}–${g.e}${g.a?` <b>${g.a}</b>`:""}</span>`).join("");
+    return `<button class="bsh v-${s.venue}${s.emp?"":" open"}" data-d="${d}" data-i="${i}">${sg||"—"}${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
   const cell=(d,who)=>{
     const list=(DRAFT.days[d]||[]).map((s,i)=>({s,i})).filter(x=>who===null?!x.s.emp:x.s.emp===who);
     return `<td>${list.map(x=>chip(d,x.i,x.s)).join("")}<button class="badd" data-d="${d}" data-p="${who==null?"":who}" aria-label="Add shift ${bdw(d)}">+</button></td>`;};
-  let h="<thead><tr><th>Who</th>"+days.map(d=>`<th>${bdw(d)}</th>`).join("")+"<th>Week</th></tr></thead><tbody>";
-  for(const p of people){
-    const wk=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((u,s)=>u+shH(s),0),0);
-    h+=`<tr><td><div class="pn">${p}</div><div class="ph">${mainV(pv[p])}</div></td>`+days.map(d=>cell(d,p)).join("")+`<td class="ph" style="font-weight:700;color:var(--txt)">${fH(wk)} h</td></tr>`;
+  const span=days.length+2;
+  const vcol=Object.fromEntries(VENUES);
+  let h=`<colgroup><col class="cwho">${days.map(()=>"<col>").join("")}<col class="cwk"></colgroup>`;
+  h+="<thead><tr><th>Who</th>"+days.map(d=>`<th>${bdw(d)}</th>`).join("")+"<th>Week</th></tr></thead><tbody>";
+  for(const vn of BV){
+    const people=Object.keys(pv).filter(p=>mainV(pv[p])===vn).sort((a,b)=>a.localeCompare(b));
+    if(!people.length)continue;
+    const vh=people.reduce((t,p)=>t+days.reduce((u,d)=>u+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((w,s)=>w+shH(s),0),0),0);
+    const closed=!!BSECC[vn];
+    h+=`<tr class="bsec${closed?" closed":""}" data-v="${vn}"><td colspan="${span}"><span class="bsl"><span class="dot" style="background:${vcol[vn]||"var(--gold)"}"></span>${vn}<span class="ct2">${people.length} people · ${fH(vh)} h</span><i class="chev">⌄</i></span></td></tr>`;
+    for(const p of people){
+      const wk=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((u,s)=>u+shH(s),0),0);
+      h+=`<tr data-sec="${vn}"${closed?' class="hidden"':''}><td><div class="pn">${p}</div><div class="ph">${vn}</div></td>`+days.map(d=>cell(d,p)).join("")+`<td class="ph" style="font-weight:700;color:var(--txt)">${fH(wk)} h</td></tr>`;
+    }
   }
-  h+=`<tr><td><div class="pn" style="color:var(--warn)">Open shifts</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
-  h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} shifts</td>`;}).join("")+`<td></td></tr>`;
+  const nOpen=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>!s.emp).length,0);
+  const oc=!!BSECC.Open;
+  h+=`<tr class="bsec${oc?" closed":""}" data-v="Open"><td colspan="${span}"><span class="bsl" style="color:var(--warn)">Open shifts<span class="ct2">${nOpen} to cover</span><i class="chev">⌄</i></span></td></tr>`;
+  h+=`<tr data-sec="Open"${oc?' class="hidden"':''}><td><div class="pn" style="color:var(--warn)">Unassigned</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
+  h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
   el.innerHTML=h+"</tbody>";
 }
 function bNames(){
@@ -838,8 +907,21 @@ function bShow(d,i,pre){
 }
 function bHide(){document.getElementById("bmodal").classList.remove("on");BSEL=null;}
 document.getElementById("btable").addEventListener("click",e=>{
+  const sec=e.target.closest(".bsec");if(sec){bToggleSec(sec.dataset.v,sec);return;}
   const sh=e.target.closest(".bsh");if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
   const ad=e.target.closest(".badd");if(ad)bShow(ad.dataset.d,null,ad.dataset.p);
+});
+/* app-wide collapsible sections */
+let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem("cuadrilla-folds")||"{}")}catch(e){}
+Object.keys(FOLDS).forEach(k=>{if(!FOLDS[k])return;
+  const f=document.getElementById("f-"+k),hh=document.querySelector(`h2.sec[data-f="${k}"]`);
+  if(f)f.classList.add("closed");if(hh)hh.classList.add("closed");});
+document.addEventListener("click",e=>{
+  const hh=e.target.closest("h2.sec");if(!hh)return;
+  const f=document.getElementById("f-"+hh.dataset.f);if(!f)return;
+  const c=f.classList.toggle("closed");hh.classList.toggle("closed",c);
+  FOLDS[hh.dataset.f]=c;
+  try{localStorage.setItem("cuadrilla-folds",JSON.stringify(FOLDS))}catch(e){}
 });
 document.getElementById("bm-addseg").onclick=()=>{
   const rows=document.querySelectorAll("#bm-segs .segrow");
