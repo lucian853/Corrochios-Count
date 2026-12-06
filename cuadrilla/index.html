@@ -145,6 +145,8 @@ button{font-family:var(--disp)}
 .btn:focus-visible,.gear:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .btn,.tab,.day,.gear{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s var(--eo)}
 .btn:active,.day:active{transform:scale(.95)}
+.tile[data-go]{cursor:pointer}
+.tile[data-go]:active{transform:scale(.98)}
 .tab:active{transform:scale(.94)}
 @media (hover:hover) and (pointer:fine){
   .btn:hover{background:rgba(255,255,255,.11)}
@@ -163,7 +165,7 @@ button{font-family:var(--disp)}
 @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
 .wkm{display:flex;gap:6px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
 .wkm::-webkit-scrollbar{display:none}
-.wkm i{font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;
+.wkm i{cursor:pointer;font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;
   background:var(--field);color:var(--dim);font-variant-numeric:tabular-nums}
 .wkm i.g{background:rgba(61,220,151,.14);color:#8CEFC6}
 .wkm i.r{background:rgba(255,107,129,.16);color:#FFA5B4}
@@ -440,7 +442,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.11 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.12 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -650,24 +652,24 @@ function renderTonight(date){
   const vb=VENUES.map(([v])=>g[v]?g[v].filter(s=>!s.open).length:0);
   const vmax=Math.max(1,...vb);
   const bars=VENUES.map(([v],i)=>`<i style="height:${Math.max(14,vb[i]/vmax*100)}%;animation-delay:${.3+i*.06}s"${vb[i]?"":' class="dm"'}></i>`).join("");
-  const tOn=`<div class="tile"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>`;
-  const tOpen=`<div class="tile"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>`;
+  const tOn=`<div class="tile" data-go="rota"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>`;
+  const tOpen=`<div class="tile" data-go="rota"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>`;
   let tilesHtml;
   if(atLeast("mgr")){
     tilesHtml=tOn+tOpen+
-     `<div class="tile"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
-      <div class="tile"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
+     `<div class="tile" data-go="rota"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
+      <div class="tile" data-go="times"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
   }else if(atLeast("super")){
     const hrs=list.reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
     tilesHtml=tOn+tOpen+
-     `<div class="tile"><div class="k">Holidays waiting</div><div class="v" id="cu-leave">${LIVE?"…":"—"}</div><div class="s">${LIVE?"to approve in Deputy":"live after connect"}</div></div>
-      <div class="tile"><div class="k">Hours today</div><div class="v">${hrs.toFixed(0)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">rostered across the building</div></div>`;
+     `<div class="tile" data-go="alerts"><div class="k">Holidays waiting</div><div class="v" id="cu-leave">${LIVE?"…":"—"}</div><div class="s">${LIVE?"to approve in Deputy":"live after connect"}</div></div>
+      <div class="tile" data-go="times"><div class="k">Hours today</div><div class="v">${hrs.toFixed(0)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">rostered across the building</div></div>`;
   }else{
     let wkH=0,wkN=0;Object.keys(WEEK).forEach(d=>(WEEK[d]||[]).forEach(s=>{if(!s.open&&isMe(s.emp)){wkH+=hourOf(s.end,d)-hourOf(s.start,d);wkN++;}}));
     const my=mine[0];
     tilesHtml=
-     `<div class="tile"><div class="k">My shift today</div><div class="v">${my?fmtT(my.start)+"–"+fmtT(my.end):"Off"}</div><div class="s">${my?venueOf(my)+(my.area?" · "+my.area:""):(myName()?"enjoy it, "+first(myName()):"pick your name in Settings")}</div></div>
-      <div class="tile"><div class="k">My week</div><div class="v">${wkH.toFixed(1).replace(/\.0$/,"")}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wkN} shift${wkN===1?"":"s"} this week</div></div>`+tOn+tOpen;
+     `<div class="tile" data-go="me"><div class="k">My shift today</div><div class="v">${my?fmtT(my.start)+"–"+fmtT(my.end):"Off"}</div><div class="s">${my?venueOf(my)+(my.area?" · "+my.area:""):(myName()?"enjoy it, "+first(myName()):"pick your name in Settings")}</div></div>
+      <div class="tile" data-go="me"><div class="k">My week</div><div class="v">${wkH.toFixed(1).replace(/\.0$/,"")}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wkN} shift${wkN===1?"":"s"} this week</div></div>`+tOn+tOpen;
   }
   document.getElementById("tiles").innerHTML=tilesHtml;
   if(LIVE&&atLeast("mgr")){api({fn:"money",date:date}).then(m=>{
@@ -1113,6 +1115,24 @@ themebtn.onclick=()=>{const cur=document.documentElement.getAttribute("data-them
   toast(CFG.theme==="day"?"Day mode — glassy and bright":"Dusk mode — service hours");};
 applyTheme();
 document.addEventListener("click",e=>{if(e.target.id==="goto-settings")show("settings");});
+// date fields: the whole field opens the calendar, not just the little icon
+document.querySelectorAll('input[type="date"]').forEach(i=>i.addEventListener("click",()=>{try{if(i.showPicker)i.showPicker()}catch(e){}}));
+// Today tiles go somewhere when tapped
+document.getElementById("tiles").addEventListener("click",e=>{
+  const t=e.target.closest(".tile[data-go]");if(!t)return;
+  const go=t.dataset.go;
+  if(go==="alerts"){const a=document.getElementById("alerts");if(a)a.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(go==="times"&&!atLeast("super"))return;
+  show(go);try{location.hash=go}catch(e){}
+});
+// week % chips select that day on the rota
+document.getElementById("weekmoney").addEventListener("click",e=>{
+  const i=e.target.closest("i[data-d]");if(!i)return;
+  const d=i.dataset.d;SELECTED=d;
+  const days=Object.keys(WEEK).sort();
+  document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));
+  renderDay(d);
+});
 function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v)||(v==="build"&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
