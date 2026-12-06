@@ -247,6 +247,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .pool .who .d{font-size:11px}
 .dec{display:flex;gap:6px;margin-top:6px}
 .dec .btn{padding:6px 11px;font-size:11.5px;font-weight:800;border-radius:9px}
+.cov{width:62px;background:var(--field);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:4px 6px;font:600 12px var(--disp)}
 .bwrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--glass);max-height:72vh}
 table.bt{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}
 .bt th{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;
@@ -406,6 +407,8 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
       <input type="date" id="b-mon" aria-label="Week starting">
       <button class="btn" id="b-open">Open week</button>
       <button class="btn" id="b-live">Start from live rota</button>
+      <input type="date" id="b-src" aria-label="A day in the week to copy from" style="max-width:150px">
+      <button class="btn" id="b-copy">Copy that week in</button>
       <span id="b-status"></span>
     </div>
     <div id="b-warn"></div>
@@ -481,7 +484,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.15 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.16 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -567,7 +570,16 @@ const myName=()=>CFG.who||CFG.name||"";
 function isMe(n){const me=myName();if(!me||!n)return false;
   return n===me||first(n).toLowerCase()===first(me).toLowerCase();}
 
-const VENUES=[["Cocina","#F4C430"],["Cantina","#FF6B81"],["Cinco","#3DDC97"],["Kitchen","#9BB8FF"]];
+/* ===== site config — everything site-specific lives here, so a second
+   Corrochio's is this one object (plus its own backend + codes), not a rebuild.
+   A `site` object returned by the backend's ping overrides these defaults. */
+const SITE_DEFAULT={
+  name:"Corrochio's Dalston",
+  venues:[["Cocina","#F4C430"],["Cantina","#FF6B81"],["Cinco","#3DDC97"],["Kitchen","#9BB8FF"]],
+  coversPerFloor:14,            // the Builder's rough staffing guide
+};
+let SITE=Object.assign({},SITE_DEFAULT,(()=>{try{return JSON.parse(localStorage.getItem("cuadrilla-site")||"{}")}catch(e){return{}}})());
+const VENUES=SITE.venues;
 function venueOf(s){
   const v=((s.venue||"")+" "+(s.area||"")).toLowerCase();
   if(v.includes("cantina"))return "Cantina";
@@ -639,6 +651,7 @@ async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
   CFG.who=info.who||"";CFG.role=info.role||"staff";LS.set(CFG);
+  if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   const mon=monday(today());
   WEEK=await api({fn:"week",start:mon});
   LIVE=true;SELECTED=today();
@@ -698,9 +711,9 @@ function renderTonight(date){
   const hour=new Date().getHours();
   const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
   const who=myName()?first(myName()):"equipo";
-  const subByRole={mgr:"Corrochio's Dalston · tonight at a glance",
-    super:"Corrochio's Dalston · your floor tonight",
-    staff:"Corrochio's Dalston · your rota"};
+  const subByRole={mgr:SITE.name+" · tonight at a glance",
+    super:SITE.name+" · your floor tonight",
+    staff:SITE.name+" · your rota"};
   document.getElementById("greet").innerHTML=
     `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">${subByRole[role()]}</div>`;
   const mine=list.filter(s=>!s.open&&isMe(s.emp));
@@ -1270,7 +1283,7 @@ function bPersist(date){
   clearTimeout(BTIMERS[date]);
   BTIMERS[date]=setTimeout(()=>{
     fetch(CFG.url,{method:"POST",redirect:"follow",
-      body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[]})})
+      body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[],covers:(DRAFT.covers&&DRAFT.covers[date]!=null)?DRAFT.covers[date]:""})})
       .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);
         bstatus("Saved ✓ "+new Date().toTimeString().slice(0,5));})
       .catch(()=>bstatus("Save failed — kept on this device"));
@@ -1282,32 +1295,40 @@ async function bOpen(){
   bstatus("Opening…");
   let d=null;
   if(LIVE){try{d=await api({fn:"draft",mon:mon});}catch(e){}}
-  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
+  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days,covers:d.covers||{}};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
   else{
     let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
     if(loc&&loc.mon===mon){DRAFT=loc;bstatus("Draft from this device");}
-    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]]))};bstatus("Empty week — add shifts, or start from the live rota");}
+    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]])),covers:{}};bstatus("Empty week — add shifts, or start from the live rota");}
   }
   bRender();
   if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
     api({fn:"avail"}).then(a=>{BAVAIL=a||{};bRender();}).catch(()=>{});
 }
-async function bFromLive(){
+async function bFromLive(srcMonArg){
   const mon=monday(document.getElementById("b-mon").value||today());
   document.getElementById("b-mon").value=mon;
-  bstatus("Reading the rota…");
+  const srcMon=srcMonArg?monday(srcMonArg):mon;
+  bstatus(srcMon===mon?"Reading the rota…":"Copying the week of "+srcMon+"…");
   let wk=null;
-  if(LIVE){try{wk=await api({fn:"week",start:mon});}catch(e){}}
+  if(LIVE){try{wk=await api({fn:"week",start:srcMon});}catch(e){}}
   if(!wk)wk=WEEK;
-  DRAFT={mon:mon,days:{}};
-  for(let i=0;i<7;i++){const d=addDays(mon,i);
-    DRAFT.days[d]=((wk&&wk[d])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
+  const demoDays=wk===WEEK?Object.keys(WEEK).sort():null;
+  DRAFT={mon:mon,days:{},covers:(DRAFT&&DRAFT.mon===mon&&DRAFT.covers)||{}};
+  for(let i=0;i<7;i++){const d=addDays(mon,i),sd=demoDays?demoDays[i]:addDays(srcMon,i);
+    DRAFT.days[d]=((wk&&wk[sd])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
       segs:[{a:s.area||"",s:fmtT(s.start),e:fmtT(s.end)}]}));
   }
   bRender();
   Object.keys(DRAFT.days).forEach(d=>bPersist(d));
-  toast("Copied the rota into a draft — edits stay here, Deputy is untouched");
+  toast(srcMon===mon?"Copied the rota into a draft — edits stay here, Deputy is untouched"
+    :"Copied the week of "+srcMon+" as this week's draft — same pattern, new dates");
 }
+document.getElementById("b-copy").onclick=()=>{
+  const v=document.getElementById("b-src").value;
+  if(!v){toast("Pick any day in the week you want to copy");return;}
+  bFromLive(v);
+};
 let BSECC={};try{BSECC=JSON.parse(localStorage.getItem("cuadrilla-bsec")||"{}")}catch(e){}
 function bToggleSec(name,row){
   BSECC[name]=!BSECC[name];
@@ -1353,6 +1374,12 @@ function bRender(){
   h+=`<tr class="bsec${oc?" closed":""}" data-v="Open"><td colspan="${span}"><span class="bsl" style="color:var(--warn)">Open shifts<span class="ct2">${nOpen} to cover</span><i class="chev">⌄</i></span></td></tr>`;
   h+=`<tr data-sec="Open"${oc?' class="hidden"':''}><td><div class="pn" style="color:var(--warn)">Unassigned</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
   h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
+  h+=`<tr class="bfoot"><td>Covers that day</td>`+days.map(d=>{
+    const cov=DRAFT.covers?DRAFT.covers[d]:null;
+    const ppl=new Set((DRAFT.days[d]||[]).filter(s=>s.emp).map(s=>s.emp)).size;
+    const need=cov?Math.max(2,Math.ceil(cov/(SITE.coversPerFloor||14))):null;
+    return `<td><input class="cov" data-d="${d}" type="number" min="0" max="999" inputmode="numeric" placeholder="—" value="${cov!=null?cov:""}">${need?`<div class="ph"${ppl<need?' style="color:var(--warn);font-weight:700"':""}>≈${need} on the floor · ${ppl} drafted</div>`:""}</td>`;
+  }).join("")+`<td class="ph">guide: 1 per ~${SITE.coversPerFloor||14} covers</td></tr>`;
   el.innerHTML=h+"</tbody>";
   bGuards(days);
 }
@@ -1417,9 +1444,17 @@ function bShow(d,i,pre){
 }
 function bHide(){document.getElementById("bmodal").classList.remove("on");BSEL=null;}
 document.getElementById("btable").addEventListener("click",e=>{
+  if(e.target.closest(".cov"))return; // typing covers, not opening a shift
   const sec=e.target.closest(".bsec");if(sec){bToggleSec(sec.dataset.v,sec);return;}
   const sh=e.target.closest(".bsh");if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
   const ad=e.target.closest(".badd");if(ad)bShow(ad.dataset.d,null,ad.dataset.p);
+});
+document.getElementById("btable").addEventListener("change",e=>{
+  const c=e.target.closest(".cov");if(!c||!DRAFT)return;
+  DRAFT.covers=DRAFT.covers||{};
+  const v=c.value===""?null:Math.max(0,Math.min(999,Math.round(+c.value)));
+  if(v==null)delete DRAFT.covers[c.dataset.d];else DRAFT.covers[c.dataset.d]=v;
+  bPersist(c.dataset.d);bRender();
 });
 /* app-wide collapsible sections */
 let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem("cuadrilla-folds")||"{}")}catch(e){}
