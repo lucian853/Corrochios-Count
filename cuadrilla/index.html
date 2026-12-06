@@ -266,6 +266,8 @@ h2.sec.closed .chev{transform:rotate(-90deg)}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none;
   box-shadow:0 0 0 0 rgba(61,220,151,.5);animation:pulse 1.6s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.tappr{padding:7px 12px;font-size:11.5px;font-weight:800;border-radius:9px;flex:none}
+.tundo{padding:5px 9px;font-size:12px;border-radius:9px;flex:none;margin-left:6px;opacity:.75}
 @media (hover:hover) and (pointer:fine){
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
@@ -394,7 +396,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
     <div class="tiles" id="t-sum" style="margin-bottom:14px"></div>
     <div class="card" id="t-list"></div>
-    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock. Approving sheets and clocking in/out from here are the next build — they write to Deputy, so they wait for the go-ahead.</p>
+    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock. Approve writes the sheet into Deputy as approved — ⟲ undoes it. Deputy prices a sheet only once it's approved.</p>
   </section>
 
   <section class="view" id="v-me">
@@ -438,7 +440,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.10 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.11 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -552,6 +554,13 @@ async function api(params){
   const u=new URL(CFG.url);
   Object.entries(Object.assign({code:CFG.code},params)).forEach(([k,v])=>u.searchParams.set(k,v));
   const r=await fetch(u,{redirect:"follow"});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"backend error");
+  return j.data;
+}
+async function apiPost(body){
+  const r=await fetch(CFG.url,{method:"POST",redirect:"follow",
+    body:JSON.stringify(Object.assign({code:CFG.code},body))});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||"backend error");
   return j.data;
@@ -765,6 +774,35 @@ function untilTxt(iso){
 }
 const VCOL=Object.fromEntries(VENUES);
 let MYLV=null;
+/* clock in/out — the person's own sheet only (Lucian's 6 Dec go-ahead) */
+let MYCLOCK=null;
+async function wireClock(){
+  const b=document.getElementById("clockbtn");if(!b)return;
+  if(!(LIVE&&CFG.who)){ // demo: fake toggle so the flow can be felt
+    b.disabled=false;b.style.display="";
+    b.textContent=MYCLOCK&&MYCLOCK.onClock?"Clock out":"Clock in";
+    b.onclick=()=>{MYCLOCK={onClock:!(MYCLOCK&&MYCLOCK.onClock)};
+      toast(MYCLOCK.onClock?"Demo: on the clock":"Demo: clocked out");wireClock();};
+    return;}
+  b.textContent="Checking the clock…";
+  try{MYCLOCK=await api({fn:"myclock"});}
+  catch(e){b.textContent="Clock in";b.title=e.message;return;}
+  paintClock(b);
+}
+function paintClock(b){
+  b.disabled=false;
+  if(MYCLOCK.onClock){b.style.display="";b.textContent="Clock out · on since "+fmtT(MYCLOCK.since||"");}
+  else b.textContent="Clock in";
+  b.onclick=async()=>{
+    b.disabled=true;b.textContent=MYCLOCK.onClock?"Clocking out…":"Clocking in…";
+    try{
+      const d=await apiPost({fn:MYCLOCK.onClock?"clockout":"clockin"});
+      MYCLOCK={onClock:!!d.onClock,since:d.since||null};
+      toast(MYCLOCK.onClock?"On the clock — buen servicio ✦":"Clocked out"+(d.hours!=null?" · "+fH(d.hours)+" h on the sheet":""));
+    }catch(e){toast("Couldn't: "+e.message);}
+    paintClock(b);
+  };
+}
 function renderMe(){
   const me=myName();
   const mine=[];
@@ -779,8 +817,10 @@ function renderMe(){
       <div class="big">${DOW[(dt.getUTCDay()+6)%7]} ${dt.getUTCDate()} · ${fmtT(next.start)} – ${fmtT(next.end)}</div>
       <div class="sub">${venueOf(next)}${next.comment||next.area?" · "+(next.comment||next.area):""}</div>
       <span class="soon">${untilTxt(next.start)}</span>
-      <button class="btn gold" style="width:100%;margin-top:14px;padding:14px;font-size:15px;font-weight:800" data-toast="Clock-in lands in Phase 3">Clock in</button>`;
-  } else hero.innerHTML=`<div class="sub">Hola ${first(me)}</div><div class="big">No shifts this week</div><div class="sub">rest up — the next rota appears when it's published</div>`;
+      <button class="btn gold" style="width:100%;margin-top:14px;padding:14px;font-size:15px;font-weight:800" id="clockbtn" disabled>Clock in</button>`;
+  } else hero.innerHTML=`<div class="sub">Hola ${first(me)}</div><div class="big">No shifts this week</div><div class="sub">rest up — the next rota appears when it's published</div>
+      <button class="btn gold" style="width:100%;margin-top:14px;padding:14px;font-size:15px;font-weight:800;display:none" id="clockbtn" disabled>Clock in</button>`;
+  wireClock();
   const wk=document.getElementById("me-week");
   const tot=mine.reduce((t,s)=>t+(hourOf(s.end,s.date)-hourOf(s.start,s.date)),0);
   wk.innerHTML=(mine.map(s=>{const dt=new Date(s.date+"T12:00:00Z");
@@ -834,10 +874,10 @@ async function renderTimes(){
     catch(e){document.getElementById("t-status").textContent="";
       el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read the timesheets: '+e.message+'</p>';sum.innerHTML="";return;}
   }else{
-    ts=[{emp:"Jack Anderson",start:date+"T16:02:00",end:null,onClock:true,approved:false,comment:""},
-        {emp:"Emma Spencer",start:date+"T17:48:00",end:null,onClock:true,approved:false,comment:""},
-        {emp:"Flor",start:date+"T10:58:00",end:date+"T17:06:00",onClock:false,hours:5.9,approved:true,comment:""},
-        {emp:"Jorge Luque",start:date+"T17:01:00",end:date+"T23:12:00",onClock:false,hours:5.95,approved:false,comment:"Stayed for the last table"}];
+    ts=[{id:1,emp:"Jack Anderson",start:date+"T16:02:00",end:null,onClock:true,approved:false,comment:""},
+        {id:2,emp:"Emma Spencer",start:date+"T17:48:00",end:null,onClock:true,approved:false,comment:""},
+        {id:3,emp:"Flor",start:date+"T10:58:00",end:date+"T17:06:00",onClock:false,hours:5.9,approved:true,comment:""},
+        {id:4,emp:"Jorge Luque",start:date+"T17:01:00",end:date+"T23:12:00",onClock:false,hours:5.95,approved:false,comment:"Stayed for the last table"}];
   }
   const on=ts.filter(t=>t.onClock).length;
   const toA=ts.filter(t=>!t.onClock&&!t.approved).length;
@@ -846,16 +886,28 @@ async function renderTimes(){
   sum.innerHTML=
    `<div class="tile"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
     <div class="tile"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}</div></div>
-    <div class="tile"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">${toA?"approve in Deputy for now":"all approved"}</div></div>`
+    <div class="tile"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">${toA?"tap Approve on a row":"all approved"}</div></div>`
    +(atLeast("mgr")?`<div class="tile"><div class="k">Clocked cost</div><div class="v">${cost?"£"+Math.round(cost).toLocaleString("en-GB"):"—"}</div><div class="s">what the day really cost</div></div>`:"");
   el.innerHTML=ts.length?ts.map(t=>{
     const chip=t.onClock
       ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON THE CLOCK</span>'
-      :t.approved?'<span class="chip bar">APPROVED</span>':'<span class="chip mgr">TO APPROVE</span>';
+      :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">⟲</button>`:""}`
+      :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
     return `<div class="row"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div><div class="who"><div class="n">${t.emp}</div><div class="d">${t.comment||""}</div></div>${chip}<div class="tm">${fmtT(t.start||"")}–${t.onClock?"…":fmtT(t.end||"")}${t.hours!=null?" · "+fH(t.hours)+" h":""}</div></div>`;
   }).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
 }
 document.getElementById("t-date").onchange=renderTimes;
+document.getElementById("t-list").addEventListener("click",async e=>{
+  const ap=e.target.closest("button[data-ap]"),un=e.target.closest("button[data-un]");
+  const b=ap||un;if(!b)return;
+  if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
+  b.disabled=true;if(ap)b.textContent="…";
+  try{
+    await apiPost({fn:ap?"approve":"unapprove",id:+(ap?b.dataset.ap:b.dataset.un)});
+    toast(ap?"Approved — it's in Deputy now":"Approval undone");
+    renderTimes();
+  }catch(err){toast("Couldn't: "+err.message);b.disabled=false;if(ap)b.textContent="Approve";}
+});
 
 /* ================= rota builder (managers) ================= */
 let DRAFT=null,BSEL=null,BTIMERS={};
