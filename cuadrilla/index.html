@@ -263,6 +263,9 @@ h2.sec .chev{margin-left:auto;font-size:14px}
 h2.sec.closed .chev{transform:rotate(-90deg)}
 .ngroup{display:none}
 #navprof{display:none}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none;
+  box-shadow:0 0 0 0 rgba(61,220,151,.5);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
 @media (hover:hover) and (pointer:fine){
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
@@ -384,6 +387,16 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <p class="note" style="text-align:left;margin-top:10px">Click a shift to edit it, or a + to add one. “+ Split” breaks a shift into parts — e.g. Flor: Host 11:00–17:00, then Waiter to close. Drafts live only in La Cuadrilla; Deputy is never changed from here, and publishing still happens in Deputy as now. To add someone new, use any + and type their name.</p>
   </section>
 
+  <section class="view" id="v-times">
+    <div class="bbar">
+      <input type="date" id="t-date" aria-label="Day">
+      <span id="t-status" style="color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto"></span>
+    </div>
+    <div class="tiles" id="t-sum" style="margin-bottom:14px"></div>
+    <div class="card" id="t-list"></div>
+    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock. Approving sheets and clocking in/out from here are the next build — they write to Deputy, so they wait for the go-ahead.</p>
+  </section>
+
   <section class="view" id="v-me">
     <div class="card hero" id="me-hero"></div>
     <h2 class="sec" data-f="meweek">Your week <i class="chev">⌄</i></h2>
@@ -425,7 +438,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.9 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.10 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -435,6 +448,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   <button class="tab" data-v="rota" aria-pressed="false">Rota</button>
   <span class="ngroup" id="ng-manage" style="display:none">Manage</span>
   <button class="tab" data-v="build" id="tab-build" aria-pressed="false" style="display:none">Builder</button>
+  <button class="tab" data-v="times" id="tab-times" aria-pressed="false" style="display:none">Times</button>
   <span class="ngroup">You</span>
   <button class="tab" data-v="me" aria-pressed="false">Me</button>
   <div id="navprof"></div>
@@ -566,8 +580,10 @@ function renderAll(focusDate){
   document.getElementById("srcbadge").className="badge"+(LIVE?" live":"");
   const tb=document.getElementById("tab-build");
   if(tb){tb.style.display=atLeast("mgr")?"":"none";requestAnimationFrame(moveInd);}
+  const tt=document.getElementById("tab-times");
+  if(tt)tt.style.display=atLeast("super")?"":"none";
   const mg=document.getElementById("ng-manage");
-  if(mg)mg.style.display=atLeast("mgr")?"":"none";
+  if(mg)mg.style.display=atLeast("super")?"":"none";
   const np=document.getElementById("navprof");
   if(np){const nm=myName()||"Equipo";
     np.innerHTML=`<div class="av">${ini(nm)}</div><div><div class="n">${first(nm)}</div><div class="r">${ROLE_NAME[role()]}${LIVE?"":" · demo"}</div></div>`;}
@@ -807,6 +823,40 @@ function renderMyLeave(me){
   api({fn:"myleave"}).then(ls=>{MYLV=ls;draw(ls);}).catch(()=>{el.innerHTML='<p class="note" style="margin:6px;text-align:left">Couldn\'t load your time off just now.</p>';});
 }
 
+/* ================= timesheets (supervisors & managers, read-only) ================= */
+async function renderTimes(){
+  const el=document.getElementById("t-list"),sum=document.getElementById("t-sum");
+  const date=document.getElementById("t-date").value||today();
+  let ts=null;
+  if(LIVE&&atLeast("super")){
+    document.getElementById("t-status").textContent="Reading the clock…";
+    try{ts=await api({fn:"timesheets",date:date});document.getElementById("t-status").textContent="";}
+    catch(e){document.getElementById("t-status").textContent="";
+      el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read the timesheets: '+e.message+'</p>';sum.innerHTML="";return;}
+  }else{
+    ts=[{emp:"Jack Anderson",start:date+"T16:02:00",end:null,onClock:true,approved:false,comment:""},
+        {emp:"Emma Spencer",start:date+"T17:48:00",end:null,onClock:true,approved:false,comment:""},
+        {emp:"Flor",start:date+"T10:58:00",end:date+"T17:06:00",onClock:false,hours:5.9,approved:true,comment:""},
+        {emp:"Jorge Luque",start:date+"T17:01:00",end:date+"T23:12:00",onClock:false,hours:5.95,approved:false,comment:"Stayed for the last table"}];
+  }
+  const on=ts.filter(t=>t.onClock).length;
+  const toA=ts.filter(t=>!t.onClock&&!t.approved).length;
+  const hrs=ts.reduce((u,t)=>u+(t.hours||0),0);
+  const cost=ts.reduce((u,t)=>u+(t.cost||0),0);
+  sum.innerHTML=
+   `<div class="tile"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
+    <div class="tile"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}</div></div>
+    <div class="tile"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">${toA?"approve in Deputy for now":"all approved"}</div></div>`
+   +(atLeast("mgr")?`<div class="tile"><div class="k">Clocked cost</div><div class="v">${cost?"£"+Math.round(cost).toLocaleString("en-GB"):"—"}</div><div class="s">what the day really cost</div></div>`:"");
+  el.innerHTML=ts.length?ts.map(t=>{
+    const chip=t.onClock
+      ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON THE CLOCK</span>'
+      :t.approved?'<span class="chip bar">APPROVED</span>':'<span class="chip mgr">TO APPROVE</span>';
+    return `<div class="row"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div><div class="who"><div class="n">${t.emp}</div><div class="d">${t.comment||""}</div></div>${chip}<div class="tm">${fmtT(t.start||"")}–${t.onClock?"…":fmtT(t.end||"")}${t.hours!=null?" · "+fH(t.hours)+" h":""}</div></div>`;
+  }).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
+}
+document.getElementById("t-date").onchange=renderTimes;
+
 /* ================= rota builder (managers) ================= */
 let DRAFT=null,BSEL=null,BTIMERS={};
 const BV=["Cocina","Cantina","Cinco","Kitchen"];
@@ -992,7 +1042,8 @@ function moveInd(){
 }
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.v===v)));moveInd();
-  if(v==="build"&&!DRAFT){document.getElementById("b-mon").value=monday(today());bOpen();}}
+  if(v==="build"&&!DRAFT){document.getElementById("b-mon").value=monday(today());bOpen();}
+  if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}}
 addEventListener("resize",moveInd);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
@@ -1010,7 +1061,7 @@ themebtn.onclick=()=>{const cur=document.documentElement.getAttribute("data-them
   toast(CFG.theme==="day"?"Day mode — glassy and bright":"Dusk mode — service hours");};
 applyTheme();
 document.addEventListener("click",e=>{if(e.target.id==="goto-settings")show("settings");});
-function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v)||(v==="build"&&atLeast("mgr")))show(v);}
+function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v)||(v==="build"&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
