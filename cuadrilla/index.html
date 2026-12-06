@@ -68,7 +68,7 @@ html[data-theme=day] .chip.mgr{background:rgba(200,72,54,.16);color:#A6321F}
 html[data-theme=day] .badge.live{background:rgba(16,185,129,.18);color:#0B6E46;border-color:rgba(16,185,129,.4)}
 html[data-theme=day] .badge{background:rgba(200,72,54,.14);color:#A6321F;border-color:rgba(200,72,54,.35)}
 html[data-theme=day] .btn.gold{background:#D7604D;border-color:#D7604D;color:#FFF6F2}
-html[data-theme=day] #bmodal .sheet,html[data-theme=day] #nmodal .sheet,html[data-theme=day] #rmodal .sheet{background:#E9D4C4}
+html[data-theme=day] #bmodal .sheet,html[data-theme=day] #nmodal .sheet,html[data-theme=day] #rmodal .sheet,html[data-theme=day] #pmodal .sheet{background:#E9D4C4}
 @media (hover:hover) and (pointer:fine){html[data-theme=day] .btn.gold:hover{background:#E0745F;border-color:#E0745F}}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 110px}
 .greet{margin:4px 2px 16px}
@@ -296,11 +296,11 @@ h2.sec.closed .chev{transform:rotate(-90deg)}
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
 }
-#bmodal,#nmodal,#rmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
-#bmodal.on,#nmodal.on,#rmodal.on{display:flex}
-#bmodal .sheet,#nmodal .sheet,#rmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
+#bmodal,#nmodal,#rmodal,#pmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#bmodal.on,#nmodal.on,#rmodal.on,#pmodal.on{display:flex}
+#bmodal .sheet,#nmodal .sheet,#rmodal .sheet,#pmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
   max-height:88vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s var(--eo)}
-@media(min-width:900px){#bmodal,#nmodal{align-items:center}#bmodal .sheet,#nmodal .sheet,#rmodal .sheet{border-radius:22px}}
+@media(min-width:900px){#bmodal,#nmodal,#pmodal{align-items:center}#bmodal .sheet,#nmodal .sheet,#rmodal .sheet,#pmodal .sheet{border-radius:22px}}
 .segrow{display:grid;grid-template-columns:1fr 96px 96px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .segrow input{margin:0}
 input[type=time]{background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px;padding:9px 8px}
@@ -458,6 +458,16 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
       <div class="avdays" id="av-days"></div>
       <p class="note" style="text-align:left;margin:10px 2px 0">Tap the days you can't work in the next two weeks — whoever builds the rota sees them shaded. Not a day off request; use Request time off for holidays.</p>
     </div></div></div>
+    <div id="push-sec" style="display:none">
+    <h2 class="sec" data-f="mepush">Notifications <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-mepush"><div><div class="card" id="pushcard">
+      <p class="note" id="push-note" style="text-align:left;margin:2px 2px 10px"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn gold" id="push-btn">Turn on notifications</button>
+        <button class="btn" id="push-test" style="display:none">Send a test ping</button>
+      </div>
+    </div></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-settings">
@@ -484,7 +494,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.16 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.18 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -527,6 +537,20 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <button class="btn gold" id="nm-copy">Copy it</button>
     <button class="btn" id="nm-close">Close</button>
   </div>
+ </div>
+</div>
+
+<div id="pmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+    <div class="av" id="pm-av" style="width:44px;height:44px;font-size:16px">·</div>
+    <div style="flex:1;min-width:0">
+      <h2 id="pm-name" style="margin:0;font-size:17px;letter-spacing:.01em;text-transform:none;color:var(--txt)">—</h2>
+      <p class="note" id="pm-sub" style="text-align:left;margin:2px 0 0"></p>
+    </div>
+    <button class="btn" id="pm-close" style="flex:0 0 auto">Close</button>
+  </div>
+  <div id="pm-body"><p class="note" style="text-align:left;margin:6px 2px">Reading their file…</p></div>
  </div>
 </div>
 
@@ -650,13 +674,14 @@ async function apiPost(body){
 async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
-  CFG.who=info.who||"";CFG.role=info.role||"staff";LS.set(CFG);
+  CFG.who=info.who||"";CFG.role=info.role||"staff";if(info.vapid)CFG.vapid=info.vapid;LS.set(CFG);
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   const mon=monday(today());
   WEEK=await api({fn:"week",start:mon});
   LIVE=true;SELECTED=today();
   renderAll(today());
   toast(CFG.who?("Hola "+first(CFG.who)+" — signed in as "+ROLE_NAME[role()]):"Live — this is the real rota");
+  paintPush();
 }
 
 /* ================= rendering ================= */
@@ -1262,8 +1287,57 @@ async function renderTeam(){
     const d=bdayIn(p.dob);
     const bchip=d!=null&&d<=30?`<span class="chip mgr">🎂 ${d===0?"TODAY":"in "+d+"d"}</span>`:"";
     const tel=p.mobile?`<a href="tel:${String(p.mobile).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${p.mobile}</a>`:'<span style="color:var(--faint)">no number</span>';
-    return `<div class="row"><div class="av">${ini(p.name)}</div><div class="who"><div class="n">${p.name}</div><div class="d">${tenure(p.start)||""}</div></div>${bchip}<div class="tm">${tel}</div></div>`;
+    return `<div class="row prow" data-pid="${p.id||""}" data-pname="${p.name}" style="cursor:pointer"><div class="av">${ini(p.name)}</div><div class="who"><div class="n">${p.name}</div><div class="d">${tenure(p.start)||""}</div></div>${bchip}<div class="tm">${tel}</div></div>`;
   }).join("")||'<p class="note" style="text-align:left;margin:6px">Nobody yet.</p>';
+}
+
+/* ===== one person's file (managers; mirrored read-only from Deputy) ===== */
+const PM=document.getElementById("pmodal");
+document.getElementById("pm-close").onclick=()=>PM.classList.remove("on");
+PM.addEventListener("click",e=>{if(e.target.id==="pmodal")PM.classList.remove("on");});
+document.getElementById("tm-list").addEventListener("click",e=>{
+  const r=e.target.closest(".prow");if(!r)return;
+  if(e.target.closest("a"))return;
+  openProfile(r.dataset.pid,r.dataset.pname);
+});
+const pESC=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pCard(title,inner){return `<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px"><div class="k" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:6px">${title}</div>${inner}</div>`;}
+function pLine(label,val){return `<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px"><span style="color:var(--faint)">${label}</span><span style="font-weight:700;text-align:right">${val}</span></div>`;}
+const pMoney=n=>"£"+Number(n).toLocaleString("en-GB",{maximumFractionDigits:2});
+async function openProfile(pid,pname){
+  document.getElementById("pm-av").textContent=ini(pname);
+  document.getElementById("pm-name").textContent=pname||"—";
+  document.getElementById("pm-sub").textContent="";
+  const body=document.getElementById("pm-body");
+  body.innerHTML='<p class="note" style="text-align:left;margin:6px 2px">Reading their file…</p>';
+  PM.classList.add("on");
+  let d=null;
+  if(LIVE&&atLeast("mgr")&&pid){
+    try{d=await api({fn:"profile",id:pid});}
+    catch(e){body.innerHTML='<p class="note" style="text-align:left;margin:6px 2px">Could not read the file — '+pESC(e.message)+'.</p>';return;}
+  }else{
+    d={name:pname,dob:"1996-05-14",start:"2024-03-02",mobile:"07700 900001",email:"demo@corrochios.com",
+       address:"12 Dalston Lane, London, E8 3AZ",emergency:{name:"Maria (sister)",phone:"07700 900099"},
+       pay:[{title:"Waiter",hourly:12.71,annual:null,since:"2024-03-02"}],
+       leave:{"UK Holiday Policy (Zero-Hour)":46.5},
+       recent:[{mon:"2026-11-09",hours:31},{mon:"2026-11-16",hours:36.5},{mon:"2026-11-23",hours:28},{mon:"2026-11-30",hours:38.25}]};
+  }
+  document.getElementById("pm-sub").textContent=[tenure(d.start),d.dob?"born "+d.dob.slice(8)+"/"+d.dob.slice(5,7)+"/"+d.dob.slice(0,4):null].filter(Boolean).join(" · ");
+  let h="";
+  const tel=d.mobile?`<a href="tel:${String(d.mobile).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.mobile)}</a>`:'<span style="color:var(--faint)">none on file</span>';
+  const mail=d.email?`<a href="mailto:${pESC(d.email)}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.email)}</a>`:'<span style="color:var(--faint)">none on file</span>';
+  h+=pCard("Contact",pLine("Mobile",tel)+pLine("Email",mail)+(d.address?pLine("Address",pESC(d.address)):""));
+  if(d.emergency)h+=pCard("Emergency contact",pLine(pESC(d.emergency.name||"On file"),d.emergency.phone?`<a href="tel:${String(d.emergency.phone).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.emergency.phone)}</a>`:"—"));
+  if(d.pay&&d.pay.length)h+=pCard("Pay — managers only",d.pay.map(p=>pLine(pESC(p.title||"Base"),(p.annual?pMoney(p.annual)+"/yr":p.hourly?pMoney(p.hourly)+"/h":"—")+(p.since?` <span style="color:var(--faint);font-weight:400">since ${p.since}</span>`:""))).join(""));
+  const bal=Object.entries(d.leave||{}).filter(([k,v])=>Math.abs(v)>=0.5);
+  if(bal.length)h+=pCard("Leave balance",bal.map(([k,v])=>pLine(pESC(k.replace("UK Holiday Policy","Holiday").replace(/\s*\(([^)]+)\)/," · $1")),fH(v)+" h"+(v>0?" ≈ "+Math.round(v/8*2)/2+" days":""))).join(""));
+  if(d.recent&&d.recent.length){
+    const mx=Math.max(...d.recent.map(w=>w.hours),1);
+    h+=pCard("Last weeks on the clock",`<div style="display:flex;gap:8px;align-items:flex-end;height:64px;padding-top:4px">`+
+      d.recent.map(w=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,Math.round(w.hours/mx*44))}px;background:linear-gradient(180deg,var(--gold),#b8860b);border-radius:5px 5px 2px 2px"></div><div style="font-size:10px;color:var(--faint);margin-top:4px">${+w.mon.slice(8)}/${+w.mon.slice(5,7)}</div><div style="font-size:11px;font-weight:700">${fH(w.hours)}h</div></div>`).join("")+`</div>`);
+  }
+  h+='<p class="note" style="text-align:left;margin:4px 2px 0">Mirrored read-only from Deputy — edits still happen there.</p>';
+  body.innerHTML=h;
 }
 
 /* ================= rota builder (managers) ================= */
@@ -1574,6 +1648,57 @@ if(CFG.url&&CFG.code)loadLive().catch(err=>toast("Live connection failed — sho
 fromHash();
 moveInd();
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ================= push notifications ================= */
+const PUSH_SUP="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&location.protocol==="https:";
+function b64ToU8(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const pad="=".repeat((4-s.length%4)%4);const b=atob(s+pad);const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+async function pushState(){
+  if(!PUSH_SUP){
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+    return ios&&!standalone?"install":"unsupported";
+  }
+  if(Notification.permission==="denied")return"blocked";
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?"on":"off";}catch(e){return"off";}
+}
+async function paintPush(){
+  const sec=document.getElementById("push-sec");if(!sec)return;
+  if(!LIVE||!CFG.who||!CFG.vapid){sec.style.display="none";return;}
+  sec.style.display="";
+  const st=await pushState();
+  const note=document.getElementById("push-note"),btn=document.getElementById("push-btn"),tbtn=document.getElementById("push-test");
+  btn.style.display="";tbtn.style.display="none";
+  if(st==="install"){note.textContent="On iPhone: Share → Add to Home Screen, then open the app from its gold icon and the switch appears here.";btn.style.display="none";}
+  else if(st==="unsupported"){note.textContent="This browser can't do notifications — use the home-screen app.";btn.style.display="none";}
+  else if(st==="blocked"){note.textContent="Notifications are blocked for La Cuadrilla in your phone's settings.";btn.style.display="none";}
+  else if(st==="on"){note.textContent="On ✓ — pings for the rota, your requests, and an hour before your shift.";btn.textContent="Turn off";btn.dataset.mode="off";tbtn.style.display="";}
+  else{note.textContent="Get a ping when the rota has news for you, your requests are decided, and an hour before your shift.";btn.textContent="Turn on notifications";btn.dataset.mode="on";}
+}
+const pushBtn=document.getElementById("push-btn");
+if(pushBtn)pushBtn.addEventListener("click",async()=>{
+  try{
+    if(pushBtn.dataset.mode==="off"){
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      if(sub){try{await apiPost({fn:"pushunsub",endpoint:sub.endpoint});}catch(e){}await sub.unsubscribe();}
+      toast("Notifications off");
+    }else{
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){toast("Not allowed — nothing was changed");paintPush();return;}
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.vapid)});
+      await apiPost({fn:"pushsub",sub:sub.toJSON()});
+      toast("On ✓ — send yourself the test ping");
+    }
+  }catch(e){toast("Couldn't switch notifications: "+e.message);}
+  paintPush();
+});
+const pushTest=document.getElementById("push-test");
+if(pushTest)pushTest.addEventListener("click",async()=>{
+  try{await apiPost({fn:"pushtest"});toast("Sent — it should pop up in a few seconds");}
+  catch(e){toast(e.message);}
+});
+paintPush();
 </script>
 </body>
 </html>
