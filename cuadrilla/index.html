@@ -68,7 +68,7 @@ html[data-theme=day] .chip.mgr{background:rgba(200,72,54,.16);color:#A6321F}
 html[data-theme=day] .badge.live{background:rgba(16,185,129,.18);color:#0B6E46;border-color:rgba(16,185,129,.4)}
 html[data-theme=day] .badge{background:rgba(200,72,54,.14);color:#A6321F;border-color:rgba(200,72,54,.35)}
 html[data-theme=day] .btn.gold{background:#D7604D;border-color:#D7604D;color:#FFF6F2}
-html[data-theme=day] #bmodal .sheet{background:#E9D4C4}
+html[data-theme=day] #bmodal .sheet,html[data-theme=day] #nmodal .sheet,html[data-theme=day] #rmodal .sheet{background:#E9D4C4}
 @media (hover:hover) and (pointer:fine){html[data-theme=day] .btn.gold:hover{background:#E0745F;border-color:#E0745F}}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 110px}
 .greet{margin:4px 2px 16px}
@@ -231,6 +231,23 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .bbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 2px 12px}
 .bbar input[type=date]{width:auto;margin:0;padding:8px 10px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px}
 #b-status{color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto}
+#b-warn{margin:10px 0 2px}
+.bwarns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--dim);font-weight:600}
+.wchip{display:inline-flex;gap:4px;background:rgba(255,107,129,.12);border:1px solid rgba(255,107,129,.38);color:var(--warn);border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700}
+.wchip.ok{background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.35);color:var(--good)}
+.swp{border:1px solid var(--line);background:var(--field);color:var(--dim);border-radius:9px;padding:4px 8px;font-size:12px;cursor:pointer;flex:none;margin-left:8px}
+.swp:hover{color:var(--txt)}
+.avdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.avd{border:1px solid var(--line);background:var(--field);border-radius:11px;padding:7px 0;text-align:center;cursor:pointer;color:var(--dim)}
+.avd .dw2{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.avd .dn2{font-size:14px;font-weight:700;color:var(--txt)}
+.avd[aria-pressed="true"]{background:rgba(255,107,129,.14);border-color:rgba(255,107,129,.5)}
+.avd[aria-pressed="true"] .dn2{color:var(--warn)}
+.bsh.noav{outline:2px solid rgba(255,107,129,.65);outline-offset:1px}
+.pool .who .d{font-size:11px}
+.dec{display:flex;gap:6px;margin-top:6px}
+.dec .btn{padding:6px 11px;font-size:11.5px;font-weight:800;border-radius:9px}
+.cov{width:62px;background:var(--field);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:4px 6px;font:600 12px var(--disp)}
 .bwrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--glass);max-height:72vh}
 table.bt{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}
 .bt th{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;
@@ -279,11 +296,11 @@ h2.sec.closed .chev{transform:rotate(-90deg)}
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
 }
-#bmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
-#bmodal.on{display:flex}
-#bmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
+#bmodal,#nmodal,#rmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#bmodal.on,#nmodal.on,#rmodal.on{display:flex}
+#bmodal .sheet,#nmodal .sheet,#rmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
   max-height:88vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s var(--eo)}
-@media(min-width:900px){#bmodal{align-items:center}#bmodal .sheet{border-radius:22px}}
+@media(min-width:900px){#bmodal,#nmodal{align-items:center}#bmodal .sheet,#nmodal .sheet,#rmodal .sheet{border-radius:22px}}
 .segrow{display:grid;grid-template-columns:1fr 96px 96px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .segrow input{margin:0}
 input[type=time]{background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px;padding:9px 8px}
@@ -390,8 +407,11 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
       <input type="date" id="b-mon" aria-label="Week starting">
       <button class="btn" id="b-open">Open week</button>
       <button class="btn" id="b-live">Start from live rota</button>
+      <input type="date" id="b-src" aria-label="A day in the week to copy from" style="max-width:150px">
+      <button class="btn" id="b-copy">Copy that week in</button>
       <span id="b-status"></span>
     </div>
+    <div id="b-warn"></div>
     <div class="bwrap"><table class="bt" id="btable"></table></div>
     <p class="note" style="text-align:left;margin-top:10px">Click a shift to edit it, or a + to add one. “+ Split” breaks a shift into parts — e.g. Flor: Host 11:00–17:00, then Waiter to close. Drafts live only in La Cuadrilla; Deputy is never changed from here, and publishing still happens in Deputy as now. To add someone new, use any + and type their name.</p>
   </section>
@@ -425,11 +445,19 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <div class="fold" id="f-mereq"><div>
     <div class="card">
       <div style="display:flex;gap:8px">
-        <button class="btn gold" data-toast="Time-off requests arrive in Phase 2">Request time off</button>
-        <button class="btn" data-toast="Shift swaps arrive in Phase 2">Swap a shift</button>
+        <button class="btn gold" id="req-btn">Request time off</button>
+        <button class="btn" data-toast="Tap ⇄ on a shift in Your week to put it up for grabs">Swap a shift</button>
       </div>
+      <div id="me-reqs"></div>
     </div>
     </div></div>
+    <h2 class="sec" data-f="mepool">Up for grabs <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-mepool"><div><div class="card" id="me-pool"></div></div></div>
+    <h2 class="sec" data-f="meavail">Days I can't do <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-meavail"><div><div class="card" id="me-avail">
+      <div class="avdays" id="av-days"></div>
+      <p class="note" style="text-align:left;margin:10px 2px 0">Tap the days you can't work in the next two weeks — whoever builds the rota sees them shaded. Not a day off request; use Request time off for holidays.</p>
+    </div></div></div>
   </section>
 
   <section class="view" id="v-settings">
@@ -456,7 +484,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.13 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.16 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -473,6 +501,34 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   <div id="navprof"></div>
 </div></nav>
 <div id="toast" role="status"></div>
+
+<div id="rmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <h2 style="margin:0 0 12px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--txt)">Request time off</h2>
+  <label for="rm-from">First day</label>
+  <input type="date" id="rm-from">
+  <label for="rm-to">Last day — leave as is for one day</label>
+  <input type="date" id="rm-to">
+  <label for="rm-note">Anything the managers should know</label>
+  <input type="text" id="rm-note" maxlength="160" placeholder="optional">
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn gold" id="rm-send">Send it</button>
+    <button class="btn" id="rm-close">Cancel</button>
+  </div>
+  <p class="note" style="text-align:left;margin:12px 2px 0">Goes straight to the managers' Today tab and emails Lucian. Holidays still get booked in Deputy once approved.</p>
+ </div>
+</div>
+
+<div id="nmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <h2 style="margin:0 0 10px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--txt)" id="nm-title">Night summary</h2>
+  <textarea id="nm-text" spellcheck="false" style="width:100%;min-height:300px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font:12px/1.55 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn gold" id="nm-copy">Copy it</button>
+    <button class="btn" id="nm-close">Close</button>
+  </div>
+ </div>
+</div>
 
 <div id="bmodal" role="dialog" aria-modal="true">
  <div class="sheet">
@@ -514,7 +570,16 @@ const myName=()=>CFG.who||CFG.name||"";
 function isMe(n){const me=myName();if(!me||!n)return false;
   return n===me||first(n).toLowerCase()===first(me).toLowerCase();}
 
-const VENUES=[["Cocina","#F4C430"],["Cantina","#FF6B81"],["Cinco","#3DDC97"],["Kitchen","#9BB8FF"]];
+/* ===== site config — everything site-specific lives here, so a second
+   Corrochio's is this one object (plus its own backend + codes), not a rebuild.
+   A `site` object returned by the backend's ping overrides these defaults. */
+const SITE_DEFAULT={
+  name:"Corrochio's Dalston",
+  venues:[["Cocina","#F4C430"],["Cantina","#FF6B81"],["Cinco","#3DDC97"],["Kitchen","#9BB8FF"]],
+  coversPerFloor:14,            // the Builder's rough staffing guide
+};
+let SITE=Object.assign({},SITE_DEFAULT,(()=>{try{return JSON.parse(localStorage.getItem("cuadrilla-site")||"{}")}catch(e){return{}}})());
+const VENUES=SITE.venues;
 function venueOf(s){
   const v=((s.venue||"")+" "+(s.area||"")).toLowerCase();
   if(v.includes("cantina"))return "Cantina";
@@ -586,6 +651,7 @@ async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
   CFG.who=info.who||"";CFG.role=info.role||"staff";LS.set(CFG);
+  if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   const mon=monday(today());
   WEEK=await api({fn:"week",start:mon});
   LIVE=true;SELECTED=today();
@@ -645,9 +711,9 @@ function renderTonight(date){
   const hour=new Date().getHours();
   const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
   const who=myName()?first(myName()):"equipo";
-  const subByRole={mgr:"Corrochio's Dalston · tonight at a glance",
-    super:"Corrochio's Dalston · your floor tonight",
-    staff:"Corrochio's Dalston · your rota"};
+  const subByRole={mgr:SITE.name+" · tonight at a glance",
+    super:SITE.name+" · your floor tonight",
+    staff:SITE.name+" · your rota"};
   document.getElementById("greet").innerHTML=
     `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">${subByRole[role()]}</div>`;
   const mine=list.filter(s=>!s.open&&isMe(s.emp));
@@ -704,8 +770,10 @@ function renderTonight(date){
   const al=[];
   if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
   if(atLeast("super"))al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1" id="leavebox"><div class="t">${LIVE?"Checking holiday requests…":"Holiday requests appear here the minute they're made"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
-  else if(!open)al.push(`<div class="alert"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you — buena noche</div><div class="w">Time off and shift swaps land here in Phase 2</div></div></div>`);
+  else if(!open)al.push(`<div class="alert"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you — buena noche</div><div class="w">Your requests and swaps show on the Me tab</div></div></div>`);
+  if(atLeast("super"))al.push(`<div class="alert"><div class="ic">📨</div><div style="flex:1" id="inboxbox"><div class="t">${LIVE?"Checking app requests…":"Time off, swaps and shift claims land here"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
   document.getElementById("alerts").innerHTML=al.join("");
+  if(LIVE&&atLeast("super"))paintInbox();
   if(LIVE&&atLeast("super")){api({fn:"leave"}).then(ls=>{
     const el=document.getElementById("leavebox");if(!el)return;
     const t=today();
@@ -780,8 +848,20 @@ function renderDay(date){
     }
     h+="</div>";
   }
+  const opens=list.filter(s=>s.open);
+  if(opens.length&&LIVE&&CFG.who){
+    h+=`<div class="card"><div class="vh"><span class="dot" style="background:var(--warn)"></span><span class="nm">Open shifts — want one?</span></div>`
+     +opens.map(s=>`<div class="row"><div class="av">+</div><div class="who"><div class="n">${venueOf(s)}${s.area?" · "+s.area:""}</div><div class="d">${fmtT(s.start)}–${fmtT(s.end)}</div></div><button class="btn gold tappr" data-claim="${date}" data-desc="${(venueOf(s)+" "+(s.area||"")).trim()} ${fmtT(s.start)}–${fmtT(s.end)}">I'll take it</button></div>`).join("")+"</div>";
+  }
   document.getElementById("rotaday").innerHTML=h||'<p class="note">Nothing rostered.</p>';
 }
+document.getElementById("rotaday").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-claim]");if(!b)return;
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="I'll take it";}},4000);return;}
+  b.disabled=true;b.textContent="Asking…";
+  try{await apiPost({fn:"claim",date:b.dataset.claim,desc:b.dataset.desc||""});toast("Asked — a supervisor confirms and you'll see it on the rota");b.textContent="Asked ✓";}
+  catch(err){toast("Couldn't: "+err.message);b.disabled=false;b.textContent="I'll take it";}
+});
 const fDate=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})};
 function untilTxt(iso){
   const t=new Date(iso).getTime()-Date.now();
@@ -847,9 +927,10 @@ function renderMe(){
     return `<div class="mwk"><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
       <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div>
       <div class="d">${s.comment||s.area||""}</div></div>
-      <div class="hrs">${(+h.toFixed(1))} h</div></div>`;}).join("")||'<p class="note" style="margin:6px;text-align:left">Nothing rostered for you this week.</p>')
+      <div class="hrs">${(+h.toFixed(1))} h</div>${s.date>=today()?`<button class="swp" data-swap="${s.date}" data-desc="${venueOf(s)} ${fmtT(s.start)}–${fmtT(s.end)}" aria-label="Put this shift up for grabs" title="Can't make it? Put it up for grabs">⇄</button>`:""}</div>`;}).join("")||'<p class="note" style="margin:6px;text-align:left">Nothing rostered for you this week.</p>')
     +(mine.length?`<div class="mrow" style="margin-top:4px"><b>${mine.length} shift${mine.length===1?"":"s"}</b><span class="r"><b style="color:var(--txt)">${tot.toFixed(1)} h</b></span></div>`:"");
   renderMyLeave(me);
+  loadMyStuff();
   const sel=document.getElementById("s-name");
   const names=new Set();Object.values(WEEK).forEach(l=>l.forEach(s=>{if(s.emp)names.add(s.emp);}));
   sel.innerHTML='<option value="">— pick your name —</option>'+[...names].sort().map(n=>`<option${n===me?" selected":""}>${n}</option>`).join("");
@@ -882,6 +963,120 @@ function renderMyLeave(me){
   api({fn:"myleave"}).then(ls=>{MYLV=ls;draw(ls);}).catch(()=>{el.innerHTML='<p class="note" style="margin:6px;text-align:left">Couldn\'t load your time off just now.</p>';});
 }
 
+/* ===== the app's own people flows — requests, swap pool, claims, availability =====
+   All of it is La Cuadrilla's own data. Deputy is never written: an approved
+   request or swap still gets entered in Deputy by a manager, as today. */
+let MYSTUFF=null,AVSEL=new Set(),AVTIMER=null;
+const ST_CHIP={pending:'<span class="chip mgr">WAITING</span>',approved:'<span class="chip bar">APPROVED</span>',
+  declined:'<span class="chip open">DECLINED</span>',open:'<span class="chip mgr">IN THE POOL</span>',
+  taken:'<span class="chip mgr">NEEDS AN OK</span>',asked:'<span class="chip mgr">ASKED</span>'};
+function stDate(d){const x=new Date(d+"T12:00:00Z");return DOW[(x.getUTCDay()+6)%7]+" "+x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});}
+async function loadMyStuff(force){
+  if(force)MYSTUFF=null;
+  if(LIVE&&CFG.who&&!MYSTUFF){try{MYSTUFF=await api({fn:"mystuff"});}catch(e){MYSTUFF=null;}}
+  paintStuff();
+}
+function paintStuff(){
+  const S=MYSTUFF;
+  // my requests
+  const rq=document.getElementById("me-reqs");
+  if(rq){const rs=(S&&S.requests||[]).slice(-5).reverse();
+    rq.innerHTML=rs.length?rs.map(r=>`<div class="lv"><div>${stDate(r.from)}${r.to>r.from?" – "+stDate(r.to):""}${r.note?`<div class="w">${r.note}</div>`:""}</div>${ST_CHIP[r.status]||r.status}</div>`).join(""):"";}
+  // the pool
+  const pl=document.getElementById("me-pool");
+  if(pl){
+    const pool=(S&&S.pool||[]).filter(s=>s.date>=today());
+    const mine=(S&&S.swaps||[]).filter(s=>s.date>=today()).slice(-4);
+    let h=pool.map(s=>`<div class="row pool"><div class="av">${ini(s.who)}</div><div class="who"><div class="n">${first(s.who)} can't make ${stDate(s.date)}</div><div class="d">${s.desc||""}</div></div><button class="btn gold tappr" data-take="${s.id}">Take it</button></div>`).join("");
+    h+=mine.map(s=>`<div class="lv"><div>Yours · ${stDate(s.date)}${s.takenBy?`<div class="w">${first(s.takenBy)} will take it</div>`:""}</div>${ST_CHIP[s.status]||s.status}</div>`).join("");
+    pl.innerHTML=h||`<p class="note" style="margin:6px;text-align:left">${LIVE&&CFG.who?"Nothing up for grabs right now.":"Shifts teammates can't make appear here — tap Take it and a supervisor confirms."}</p>`;
+  }
+  // days I can't do
+  const av=document.getElementById("av-days");
+  if(av){
+    if(S)AVSEL=new Set(S.avail||[]);
+    else{try{AVSEL=new Set(JSON.parse(localStorage.getItem("cuadrilla-avail")||"[]"))}catch(e){AVSEL=new Set()}}
+    let h="";
+    for(let i=1;i<=14;i++){const d=addDays(today(),i);const x=new Date(d+"T12:00:00Z");
+      h+=`<button class="avd" data-d="${d}" aria-pressed="${AVSEL.has(d)}"><div class="dw2">${DOW[(x.getUTCDay()+6)%7]}</div><div class="dn2">${x.getUTCDate()}</div></button>`;}
+    av.innerHTML=h;
+  }
+}
+document.getElementById("av-days").addEventListener("click",e=>{
+  const b=e.target.closest(".avd");if(!b)return;
+  const d=b.dataset.d;
+  AVSEL.has(d)?AVSEL.delete(d):AVSEL.add(d);
+  b.setAttribute("aria-pressed",String(AVSEL.has(d)));
+  clearTimeout(AVTIMER);
+  AVTIMER=setTimeout(()=>{
+    const days=[...AVSEL].sort();
+    try{localStorage.setItem("cuadrilla-avail",JSON.stringify(days))}catch(e){}
+    if(LIVE&&CFG.who)apiPost({fn:"availset",days:days}).then(()=>toast("Saved — the rota builder sees it")).catch(err=>toast("Couldn't save: "+err.message));
+    else toast("Saved on this device (demo)");
+  },900);
+});
+document.getElementById("me-pool").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-take]");if(!b)return;
+  if(!(LIVE&&CFG.who)){toast("Demo — taking shifts works once connected");return;}
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Take it";}},4000);return;}
+  b.disabled=true;b.textContent="Taking…";
+  try{await apiPost({fn:"swaptake",id:b.dataset.take});toast("Yours once a supervisor confirms — they've been told");await loadMyStuff(true);}
+  catch(err){toast("Couldn't: "+err.message);b.disabled=false;b.textContent="Take it";}
+});
+document.getElementById("me-week").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-swap]");if(!b)return;
+  if(!(LIVE&&CFG.who)){toast("Demo — the pool works once connected");return;}
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Can't make it?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="⇄";}},4000);return;}
+  b.disabled=true;
+  try{await apiPost({fn:"swapput",date:b.dataset.swap,desc:b.dataset.desc||""});toast("In the pool — your teammates can take it now");await loadMyStuff(true);}
+  catch(err){toast("Couldn't: "+err.message);b.disabled=false;b.textContent="⇄";}
+});
+/* request time off */
+document.getElementById("req-btn").onclick=()=>{
+  const m=document.getElementById("rmodal");
+  document.getElementById("rm-from").value=addDays(today(),1);
+  document.getElementById("rm-to").value=addDays(today(),1);
+  document.getElementById("rm-note").value="";
+  m.classList.add("on");
+};
+document.getElementById("rm-close").onclick=()=>document.getElementById("rmodal").classList.remove("on");
+document.getElementById("rmodal").addEventListener("click",e=>{if(e.target.id==="rmodal")document.getElementById("rmodal").classList.remove("on");});
+document.getElementById("rm-send").onclick=async()=>{
+  if(!(LIVE&&CFG.who)){toast("Demo — requests reach the managers once connected");document.getElementById("rmodal").classList.remove("on");return;}
+  const from=document.getElementById("rm-from").value,to=document.getElementById("rm-to").value||from;
+  if(!from){toast("Pick the first day");return;}
+  const b=document.getElementById("rm-send");b.disabled=true;b.textContent="Sending…";
+  try{
+    await apiPost({fn:"reqsave",from:from,to:to<from?from:to,note:document.getElementById("rm-note").value.trim()});
+    toast("Sent — the managers have it");
+    document.getElementById("rmodal").classList.remove("on");
+    await loadMyStuff(true);
+  }catch(err){toast("Couldn't send: "+err.message);}
+  b.disabled=false;b.textContent="Send it";
+};
+/* supervisors: decide what's waiting, from the Today tab */
+async function paintInbox(){
+  const box=document.getElementById("inboxbox");if(!box)return;
+  let ib=null;try{ib=await api({fn:"inbox"});}catch(e){box.closest(".alert").style.display="none";return;}
+  const items=[];
+  (ib.requests||[]).filter(r=>r.status==="pending").forEach(r=>items.push({kind:"reqdecide",id:r.id,txt:`${first(r.who)} asks for ${stDate(r.from)}${r.to>r.from?" – "+stDate(r.to):""}${r.note?" · "+r.note:""}`,tag:"time off"}));
+  (ib.swaps||[]).filter(s=>s.status==="taken").forEach(s=>items.push({kind:"swapdecide",id:s.id,txt:`${first(s.takenBy)} takes ${first(s.who)}'s ${stDate(s.date)} shift`,tag:"swap"}));
+  (ib.claims||[]).filter(c=>c.status==="asked").forEach(c=>items.push({kind:"claimdecide",id:c.id,txt:`${first(c.who)} offers to cover ${stDate(c.date)} · ${c.desc||""}`,tag:"open shift"}));
+  box.innerHTML=items.length
+    ?`<div class="t" style="color:var(--warn)">${items.length} decision${items.length>1?"s":""} waiting in the app</div>`
+      +items.map(i=>`<div class="w" style="margin-top:5px">${i.txt}<div class="dec"><button class="btn gold" data-dec="${i.kind}" data-id="${i.id}" data-ok="1">Approve</button><button class="btn" data-dec="${i.kind}" data-id="${i.id}" data-ok="">Decline</button></div></div>`).join("")
+    :`<div class="t">No app requests waiting</div><div class="w">Time off, swaps and shift claims land here</div>`;
+}
+document.getElementById("alerts").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-dec]");if(!b)return;
+  b.disabled=true;
+  try{
+    await apiPost({fn:b.dataset.dec,id:b.dataset.id,ok:!!b.dataset.ok});
+    toast(b.dataset.ok?"Approved — if it changes the rota or leave, enter it in Deputy as usual":"Declined — they'll see it in the app");
+    paintInbox();
+  }catch(err){toast("Couldn't: "+err.message);b.disabled=false;}
+});
+
 /* ================= timesheets (supervisors & managers, read-only) ================= */
 async function renderTimes(){
   const el=document.getElementById("t-list"),sum=document.getElementById("t-sum");
@@ -909,7 +1104,10 @@ async function renderTimes(){
    +(atLeast("mgr")?`<div class="tile"><div class="k">Clocked cost</div><div class="v">${cost?"£"+Math.round(cost).toLocaleString("en-GB"):"—"}</div><div class="s">what the day really cost</div></div>`:"");
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
-  act.innerHTML=(apIds.length>=2)?`<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button></div>`:"";
+  const abtns=[];
+  if(apIds.length>=2)abtns.push(`<button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button>`);
+  if(atLeast("mgr"))abtns.push(`<button class="btn" id="t-csv">Export the week</button>`,`<button class="btn" id="t-eod">Night summary</button>`);
+  act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
   el.innerHTML=ts.length?ts.map(t=>{
     const chip=t.onClock
       ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON THE CLOCK</span>'
@@ -922,7 +1120,79 @@ document.getElementById("t-date").onchange=renderTimes;
 function tShift(n){const td=document.getElementById("t-date");const d=new Date((td.value||today())+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);td.value=d.toISOString().slice(0,10);renderTimes();}
 document.getElementById("t-prev").onclick=()=>tShift(-1);
 document.getElementById("t-next").onclick=()=>tShift(1);
+/* payroll prep: the week's sheets as a file for the accountant */
+async function tWeekLists(date){
+  const mon=monday(date);
+  const days=[...Array(7)].map((_,i)=>addDays(mon,i));
+  const lists=await Promise.all(days.map(d=>api({fn:"timesheets",date:d}).catch(()=>[])));
+  return {mon,days,lists};
+}
+function dl(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+async function tExportCSV(){
+  const date=document.getElementById("t-date").value||today();
+  toast("Reading the week…");
+  const {mon,days,lists}=await tWeekLists(date);
+  const per={};
+  days.forEach((d,i)=>lists[i].forEach(t=>{
+    const p=per[t.emp]=per[t.emp]||{ap:Array(7).fill(0),un:0,cost:0};
+    if(t.onClock)return;
+    if(t.approved)p.ap[i]+=t.hours||0;else p.un+=t.hours||0;
+    p.cost+=t.cost||0;
+  }));
+  const dw=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  let csv="Name,"+dw.join(",")+",Approved h,Not yet approved h,Cost £\r\n";
+  Object.keys(per).sort().forEach(n=>{const p=per[n];
+    const tot=p.ap.reduce((a,b)=>a+b,0);
+    csv+=[esc(n),...p.ap.map(h=>h?h.toFixed(2):""),tot.toFixed(2),p.un?p.un.toFixed(2):"",p.cost?p.cost.toFixed(2):""].join(",")+"\r\n";});
+  csv+="\r\nWeek starting "+mon+" — approved hours from Deputy's clock, costs only on approved sheets. La Cuadrilla.\r\n";
+  dl("hours-week-"+mon+".csv",csv);
+  toast("Saved — hours-week-"+mon+".csv");
+}
+/* night summary: the EOD draft, written from the clock + the till */
+async function tNight(){
+  const date=document.getElementById("t-date").value||today();
+  let m=null,ts=[];
+  toast("Writing the summary…");
+  try{m=await api({fn:"money",date:date});}catch(e){}
+  try{ts=await api({fn:"timesheets",date:date});}catch(e){}
+  const d=new Date(date+"T12:00:00Z");
+  const nice=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
+  const on=ts.filter(t=>t.onClock),worked=ts.filter(t=>!t.onClock);
+  const hrs=worked.reduce((u,t)=>u+(t.hours||0),0);
+  const toA=worked.filter(t=>!t.approved).length;
+  const notes=ts.filter(t=>t.comment).map(t=>`- ${first(t.emp)}: "${t.comment}"`);
+  const L=[`# Night summary — ${nice}`,""];
+  if(m&&m.sales!=null)L.push(`Sales (card, excl tips): £${Math.round(m.sales).toLocaleString("en-GB")}`);
+  if(m&&m.labour!=null)L.push(`Labour: £${Math.round(m.labour).toLocaleString("en-GB")}${m.pct!=null&&m.sales>=m.labour?` — ${m.pct}% (target ${m.target}%)`:""}`);
+  L.push(`Team: ${worked.length} worked · ${fH(hrs)} h on the clock${on.length?` · still clocked in: ${on.map(t=>first(t.emp)).join(", ")}`:""}`);
+  if(toA)L.push(`Timesheets to approve: ${toA}`);
+  if(notes.length)L.push("","From the team:",...notes);
+  L.push("","Anything else tonight (incidents, walkouts, maintenance):","- ");
+  document.getElementById("nm-title").textContent="Night summary — "+nice;
+  document.getElementById("nm-text").value=L.join("\n");
+  document.getElementById("nmodal").classList.add("on");
+}
+document.getElementById("nm-close").onclick=()=>document.getElementById("nmodal").classList.remove("on");
+document.getElementById("nmodal").addEventListener("click",e=>{if(e.target.id==="nmodal")document.getElementById("nmodal").classList.remove("on");});
+document.getElementById("nm-copy").onclick=async()=>{
+  const t=document.getElementById("nm-text");
+  try{await navigator.clipboard.writeText(t.value);toast("Copied — paste it into the EOD");}
+  catch(e){t.select();document.execCommand("copy");toast("Copied");}
+};
 document.getElementById("t-actions").addEventListener("click",async e=>{
+  if(e.target.closest("#t-csv")){
+    if(!(LIVE&&atLeast("mgr"))){toast("Demo — the export works once connected");return;}
+    tExportCSV().catch(err=>toast("Couldn't export: "+err.message));return;
+  }
+  if(e.target.closest("#t-eod")){
+    if(!(LIVE&&atLeast("mgr"))){toast("Demo — the summary works once connected");return;}
+    tNight().catch(err=>toast("Couldn't write it: "+err.message));return;
+  }
   const b=e.target.closest("#t-apall");if(!b)return;
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Approve all "+b.dataset.ids.split(",").length;}},4000);return;}
@@ -997,7 +1267,7 @@ async function renderTeam(){
 }
 
 /* ================= rota builder (managers) ================= */
-let DRAFT=null,BSEL=null,BTIMERS={};
+let DRAFT=null,BSEL=null,BTIMERS={},BAVAIL={};
 const BV=["Cocina","Cantina","Cinco","Kitchen"];
 const addDays=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?(+m[1]*60)+(+m[2]):null;};
@@ -1013,7 +1283,7 @@ function bPersist(date){
   clearTimeout(BTIMERS[date]);
   BTIMERS[date]=setTimeout(()=>{
     fetch(CFG.url,{method:"POST",redirect:"follow",
-      body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[]})})
+      body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[],covers:(DRAFT.covers&&DRAFT.covers[date]!=null)?DRAFT.covers[date]:""})})
       .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);
         bstatus("Saved ✓ "+new Date().toTimeString().slice(0,5));})
       .catch(()=>bstatus("Save failed — kept on this device"));
@@ -1025,30 +1295,40 @@ async function bOpen(){
   bstatus("Opening…");
   let d=null;
   if(LIVE){try{d=await api({fn:"draft",mon:mon});}catch(e){}}
-  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
+  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days,covers:d.covers||{}};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
   else{
     let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
     if(loc&&loc.mon===mon){DRAFT=loc;bstatus("Draft from this device");}
-    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]]))};bstatus("Empty week — add shifts, or start from the live rota");}
+    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]])),covers:{}};bstatus("Empty week — add shifts, or start from the live rota");}
   }
   bRender();
+  if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
+    api({fn:"avail"}).then(a=>{BAVAIL=a||{};bRender();}).catch(()=>{});
 }
-async function bFromLive(){
+async function bFromLive(srcMonArg){
   const mon=monday(document.getElementById("b-mon").value||today());
   document.getElementById("b-mon").value=mon;
-  bstatus("Reading the rota…");
+  const srcMon=srcMonArg?monday(srcMonArg):mon;
+  bstatus(srcMon===mon?"Reading the rota…":"Copying the week of "+srcMon+"…");
   let wk=null;
-  if(LIVE){try{wk=await api({fn:"week",start:mon});}catch(e){}}
+  if(LIVE){try{wk=await api({fn:"week",start:srcMon});}catch(e){}}
   if(!wk)wk=WEEK;
-  DRAFT={mon:mon,days:{}};
-  for(let i=0;i<7;i++){const d=addDays(mon,i);
-    DRAFT.days[d]=((wk&&wk[d])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
+  const demoDays=wk===WEEK?Object.keys(WEEK).sort():null;
+  DRAFT={mon:mon,days:{},covers:(DRAFT&&DRAFT.mon===mon&&DRAFT.covers)||{}};
+  for(let i=0;i<7;i++){const d=addDays(mon,i),sd=demoDays?demoDays[i]:addDays(srcMon,i);
+    DRAFT.days[d]=((wk&&wk[sd])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
       segs:[{a:s.area||"",s:fmtT(s.start),e:fmtT(s.end)}]}));
   }
   bRender();
   Object.keys(DRAFT.days).forEach(d=>bPersist(d));
-  toast("Copied the rota into a draft — edits stay here, Deputy is untouched");
+  toast(srcMon===mon?"Copied the rota into a draft — edits stay here, Deputy is untouched"
+    :"Copied the week of "+srcMon+" as this week's draft — same pattern, new dates");
 }
+document.getElementById("b-copy").onclick=()=>{
+  const v=document.getElementById("b-src").value;
+  if(!v){toast("Pick any day in the week you want to copy");return;}
+  bFromLive(v);
+};
 let BSECC={};try{BSECC=JSON.parse(localStorage.getItem("cuadrilla-bsec")||"{}")}catch(e){}
 function bToggleSec(name,row){
   BSECC[name]=!BSECC[name];
@@ -1069,7 +1349,8 @@ function bRender(){
   const mainV=c=>Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";
   const chip=(d,i,s)=>{
     const sg=(s.segs||[]).map(g=>`<span class="sg">${g.s}–${g.e}${g.a?` <b>${g.a}</b>`:""}</span>`).join("");
-    return `<button class="bsh v-${s.venue}${s.emp?"":" open"}" data-d="${d}" data-i="${i}">${sg||"—"}${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
+    const na=s.emp&&(BAVAIL[s.emp]||[]).includes(d)?" noav":"";
+    return `<button class="bsh v-${s.venue}${s.emp?"":" open"}${na}" data-d="${d}" data-i="${i}"${na?' title="They said they can\'t do this day"':''}>${sg||"—"}${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
   const cell=(d,who)=>{
     const list=(DRAFT.days[d]||[]).map((s,i)=>({s,i})).filter(x=>who===null?!x.s.emp:x.s.emp===who);
     return `<td>${list.map(x=>chip(d,x.i,x.s)).join("")}<button class="badd" data-d="${d}" data-p="${who==null?"":who}" aria-label="Add shift ${bdw(d)}">+</button></td>`;};
@@ -1093,7 +1374,46 @@ function bRender(){
   h+=`<tr class="bsec${oc?" closed":""}" data-v="Open"><td colspan="${span}"><span class="bsl" style="color:var(--warn)">Open shifts<span class="ct2">${nOpen} to cover</span><i class="chev">⌄</i></span></td></tr>`;
   h+=`<tr data-sec="Open"${oc?' class="hidden"':''}><td><div class="pn" style="color:var(--warn)">Unassigned</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
   h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
+  h+=`<tr class="bfoot"><td>Covers that day</td>`+days.map(d=>{
+    const cov=DRAFT.covers?DRAFT.covers[d]:null;
+    const ppl=new Set((DRAFT.days[d]||[]).filter(s=>s.emp).map(s=>s.emp)).size;
+    const need=cov?Math.max(2,Math.ceil(cov/(SITE.coversPerFloor||14))):null;
+    return `<td><input class="cov" data-d="${d}" type="number" min="0" max="999" inputmode="numeric" placeholder="—" value="${cov!=null?cov:""}">${need?`<div class="ph"${ppl<need?' style="color:var(--warn);font-weight:700"':""}>≈${need} on the floor · ${ppl} drafted</div>`:""}</td>`;
+  }).join("")+`<td class="ph">guide: 1 per ~${SITE.coversPerFloor||14} covers</td></tr>`;
   el.innerHTML=h+"</tbody>";
+  bGuards(days);
+}
+/* house-rule guardrails — quiet warnings, never blocks (rules: 12h rest, max 5 days, 48h) */
+function bGuards(days){
+  const el=document.getElementById("b-warn");
+  if(!el)return;
+  if(!DRAFT){el.innerHTML="";return;}
+  const per={};
+  days.forEach((d,di)=>(DRAFT.days[d]||[]).forEach(s=>{
+    if(!s.emp||!(s.segs||[]).length)return;
+    const st=toMin(s.segs[0].s),en=toMin(s.segs[s.segs.length-1].e);
+    if(st==null||en==null)return;
+    (per[s.emp]=per[s.emp]||[]).push({di,d,st:di*1440+st,end:di*1440+(en<=st?en+1440:en),h:shH(s)});
+  }));
+  const w=[];
+  for(const p in per){
+    const L=per[p].sort((a,b)=>a.st-b.st);
+    for(let i=1;i<L.length;i++){
+      if(L[i].di===L[i-1].di)continue; // split shifts on one day are fine
+      const rest=(L[i].st-L[i-1].end)/60;
+      if(rest>=0&&rest<12)w.push(`${p} — only ${fH(rest)}h rest ${bdw(L[i-1].d)} → ${bdw(L[i].d)}`);
+    }
+    const nd=new Set(L.map(x=>x.di)).size;
+    if(nd>=6)w.push(`${p} — ${nd} days on (house rule is 5)`);
+    const hrs=L.reduce((t,x)=>t+x.h,0);
+    if(hrs>48)w.push(`${p} — ${fH(hrs)}h this week (over the 48h line)`);
+    const na=(BAVAIL[p]||[]);
+    L.forEach(x=>{if(na.includes(x.d))w.push(`${p} — rostered ${bdw(x.d)}, a day they said they can't do`);});
+  }
+  el.innerHTML=Object.keys(per).length
+    ?`<div class="bwarns">${w.length?w.map(x=>`<span class="wchip">⚠ ${x}</span>`).join("")
+      :'<span class="wchip ok">✓ Rest, days and hours all inside the house rules</span>'}</div>`
+    :"";
 }
 function bNames(){
   const names=new Set();
@@ -1124,9 +1444,17 @@ function bShow(d,i,pre){
 }
 function bHide(){document.getElementById("bmodal").classList.remove("on");BSEL=null;}
 document.getElementById("btable").addEventListener("click",e=>{
+  if(e.target.closest(".cov"))return; // typing covers, not opening a shift
   const sec=e.target.closest(".bsec");if(sec){bToggleSec(sec.dataset.v,sec);return;}
   const sh=e.target.closest(".bsh");if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
   const ad=e.target.closest(".badd");if(ad)bShow(ad.dataset.d,null,ad.dataset.p);
+});
+document.getElementById("btable").addEventListener("change",e=>{
+  const c=e.target.closest(".cov");if(!c||!DRAFT)return;
+  DRAFT.covers=DRAFT.covers||{};
+  const v=c.value===""?null:Math.max(0,Math.min(999,Math.round(+c.value)));
+  if(v==null)delete DRAFT.covers[c.dataset.d];else DRAFT.covers[c.dataset.d]=v;
+  bPersist(c.dataset.d);bRender();
 });
 /* app-wide collapsible sections */
 let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem("cuadrilla-folds")||"{}")}catch(e){}
