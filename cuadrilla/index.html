@@ -548,7 +548,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.19 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.20 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -997,34 +997,18 @@ function untilTxt(iso){
 }
 const VCOL=Object.fromEntries(VENUES);
 let MYLV=null;
-/* clock in/out — the person's own sheet only (Lucian's 6 Dec go-ahead) */
+/* clock state — READ-ONLY. The app never writes to Deputy (Lucian, 6 Dec 19:00):
+   clocking in and out happens in Deputy; here we only show whether you're on. */
 let MYCLOCK=null;
 async function wireClock(){
   const b=document.getElementById("clockbtn");if(!b)return;
-  if(!(LIVE&&CFG.who)){ // demo: fake toggle so the flow can be felt
-    b.disabled=false;b.style.display="";
-    b.textContent=MYCLOCK&&MYCLOCK.onClock?"Clock out":"Clock in";
-    b.onclick=()=>{MYCLOCK={onClock:!(MYCLOCK&&MYCLOCK.onClock)};
-      toast(MYCLOCK.onClock?"Demo: on the clock":"Demo: clocked out");wireClock();};
-    return;}
-  b.textContent="Checking the clock…";
+  if(!(LIVE&&CFG.who)){b.style.display="none";return;}
   try{MYCLOCK=await api({fn:"myclock"});}
-  catch(e){b.textContent="Clock in";b.title=e.message;return;}
-  paintClock(b);
-}
-function paintClock(b){
-  b.disabled=false;
-  if(MYCLOCK.onClock){b.style.display="";b.textContent="Clock out · on since "+fmtT(MYCLOCK.since||"");}
-  else b.textContent="Clock in";
-  b.onclick=async()=>{
-    b.disabled=true;b.textContent=MYCLOCK.onClock?"Clocking out…":"Clocking in…";
-    try{
-      const d=await apiPost({fn:MYCLOCK.onClock?"clockout":"clockin"});
-      MYCLOCK={onClock:!!d.onClock,since:d.since||null};
-      toast(MYCLOCK.onClock?"On the clock — buen servicio ✦":"Clocked out"+(d.hours!=null?" · "+fH(d.hours)+" h on the sheet":""));
-    }catch(e){toast("Couldn't: "+e.message);}
-    paintClock(b);
-  };
+  catch(e){b.style.display="none";return;}
+  if(MYCLOCK.onClock){
+    b.style.display="";b.disabled=true;b.onclick=null;
+    b.textContent="On the clock since "+fmtT(MYCLOCK.since||"")+" · clock out in Deputy";
+  } else b.style.display="none";
 }
 function renderMe(){
   const me=myName();
@@ -1229,7 +1213,7 @@ async function renderTimes(){
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
   const abtns=[];
-  if(apIds.length>=2)abtns.push(`<button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button>`);
+  // approve-all removed — Deputy is read-only from the app (Lucian, 6 Dec 19:00)
   if(atLeast("mgr"))abtns.push(`<button class="btn" id="t-csv">Export the week</button>`,`<button class="btn" id="t-eod">Night summary</button>`);
   act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
   el.innerHTML=ts.length?
@@ -1237,8 +1221,8 @@ async function renderTimes(){
    ts.map(t=>{
     const st=t.onClock
       ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON NOW</span>'
-      :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">⟲</button>`:""}`
-      :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
+      :t.approved?`<span class="chip bar">APPROVED</span>`
+      :'<span class="chip mgr">TO APPROVE</span>'; // approving happens in Deputy — the app never writes there
     return `<div class="throw"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div><div class="tc n">${t.emp}${t.comment?`<div class="d">${t.comment}</div>`:""}</div><div class="tc">${fmtT(t.start||"")}</div><div class="tc">${t.onClock?"…":fmtT(t.end||"")}</div><div class="tc">${t.hours!=null?fH(t.hours)+" h":"—"}</div><div class="tact">${st}</div></div>`;
   }).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
 }
