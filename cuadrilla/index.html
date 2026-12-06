@@ -393,14 +393,19 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   #navmin{display:flex;position:absolute;top:10px;right:10px;z-index:2;width:26px;height:26px;align-items:center;justify-content:center;
     border:1px solid var(--line);background:var(--field);color:var(--dim);border-radius:9px;cursor:pointer;font-size:13px;padding:0}
   #navmin:hover{color:var(--txt)}
-  nav{transition:width .3s var(--eio)}
-  body.navmin nav{width:84px}
+  nav{transition:width .28s var(--eio) .12s}
+  nav:hover{transition-delay:0s}
+  body.navmin nav:not(:hover){width:84px}
+  body.navmin nav:hover .tabbar{box-shadow:0 24px 60px rgba(40,20,10,.45), inset 0 1px 0 rgba(255,255,255,.8)}
   body.navmin .wrap{margin-left:92px;max-width:1240px}
-  body.navmin .tabbar{padding:40px 8px 8px}
-  body.navmin .tab{justify-content:center;padding:13px 0;gap:0}
-  body.navmin .tl,body.navmin .ngroup{display:none}
-  body.navmin #navprof{justify-content:center;padding-left:0;padding-right:0}
-  body.navmin #navprof>div:last-child{display:none}
+  .tab{overflow:hidden}
+  body.navmin nav:not(:hover) .tabbar{padding:40px 8px 8px}
+  body.navmin nav:not(:hover) .tab{justify-content:center;padding:13px 0;gap:0}
+  body.navmin nav:not(:hover) .tl,body.navmin nav:not(:hover) .ngroup{display:none}
+  body.navmin nav:not(:hover) #navprof{justify-content:center;padding-left:0;padding-right:0}
+  body.navmin nav:not(:hover) #navprof>div:last-child{display:none}
+  body.navmin nav:not(:hover) .nbad{position:absolute;top:6px;right:12px}
+  #toast{left:calc(50% + 46px)}
   .tabbar{padding-top:40px}
   #navprof{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid var(--sep)}
   #navprof .av{width:32px;height:32px;font-size:12px}
@@ -410,6 +415,113 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
 @media (min-width:1280px){
   .wrap{max-width:1460px}
 }
+/* ===== v0.20 ===== */
+.nbad{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--warn);color:#fff;
+  font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.nbad.on{display:inline-flex}
+.day .dp{display:block;font-size:9.5px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--faint)}
+.day .dp.g{color:var(--good)}.day .dp.r{color:var(--warn)}
+.day[aria-pressed="true"] .dp{color:#17130a;opacity:.75}
+.legend{color:var(--faint);font-size:11px;font-weight:600;margin:-4px 2px 12px}
+/* timeline: ticks sit over the lanes, round hours, gridlines */
+.sh.scale{padding:0 0 2px}
+.sh.scale .tks{position:relative;height:14px}
+.sh.scale .tks span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sh.scale .tks span:first-child{transform:none}
+.sh.scale .tks span:last-child{transform:translateX(-100%)}
+.lane{overflow:hidden}
+.lane.grid{background-image:repeating-linear-gradient(90deg,var(--sep) 0 1px,transparent 1px var(--gp));background-color:var(--field)}
+.lane .nowl{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn);border-radius:2px;z-index:2;opacity:.8;animation:none}
+.lane i.odd{background:repeating-linear-gradient(135deg,var(--warnbg) 0 6px,transparent 6px 12px);border:1px dashed var(--warn);color:var(--warn)}
+.shh .bk.w{color:var(--warn)}
+.clk{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:99px;white-space:nowrap;background:var(--field);color:var(--dim);flex:none}
+.clk.in{background:var(--goodbg);color:var(--good)}
+.clk.late,.clk.miss{background:var(--warnbg);color:var(--warn)}
+.clk.done{background:var(--field);color:var(--dim)}
+.herocard[data-go]{cursor:pointer}
+.herocard .more{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.22)}
+/* segmented control */
+.seg{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;color:var(--dim);font:700 12px var(--disp);padding:7px 12px;border-radius:9px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--glass-2);color:var(--txt);box-shadow:0 1px 6px rgba(60,30,15,.18)}
+.seg .cnt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--warnbg);color:var(--warn)}
+.seg .cnt.z{background:var(--field);color:var(--faint)}
+/* times grid */
+.tgrid{display:grid;grid-template-columns:34px minmax(120px,1.4fr) 92px 50px 50px 46px 50px minmax(108px,1.1fr) 58px minmax(92px,auto);
+  gap:4px 10px;align-items:center;padding:8px 2px;border-top:1px solid var(--sep)}
+.tgrid.hd{border-top:0;padding:2px 2px 6px}
+.tgrid.hd span{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.tgrid .tact,.tgrid.hd span:last-child{justify-self:end;text-align:right}
+.tgrid .sub{display:block;font-size:10.5px;color:var(--faint);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrid .vs{display:flex;flex-wrap:wrap;gap:4px}
+.tgrid.ns{opacity:.92}
+.tc.f{color:var(--faint);font-weight:500}
+.tday{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 2px 4px;display:flex;align-items:center;gap:10px}
+.tday:first-child{padding-top:2px}
+.tday .btn{margin-left:auto;padding:5px 11px;font-size:11px}
+@media (max-width:760px){
+  .tgrid{grid-template-columns:34px minmax(0,1fr) 50px 50px 46px;row-gap:6px}
+  .tgrid>.c-ros,.tgrid>.c-brk,.tgrid>.c-cost{display:none}
+  .tgrid>.vs{grid-column:2/4}
+  .tgrid>.tact{grid-column:4/6}
+  .tgrid.hd>span.c-vs,.tgrid.hd>span:last-child{display:none}
+}
+/* needs-you feed */
+.nd{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid var(--sep)}
+.nd:first-child{border-top:0}
+.nd .t{font-size:14px;font-weight:600;line-height:1.35}
+.nd .w{color:var(--faint);font-size:12px;margin-top:2px;font-weight:500}
+.nd .tag{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
+.nd .acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.nd .acts .btn{padding:6px 11px;font-size:11.5px;font-weight:800;border-radius:9px}
+.remind{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 2px 2px;border-top:1px solid var(--sep);margin-top:4px;font-size:12px;font-weight:600;color:var(--dim)}
+.remind .rt{border:1px solid var(--line);background:var(--field);color:var(--dim);border-radius:99px;padding:5px 10px;font:700 11.5px var(--disp);cursor:pointer;font-variant-numeric:tabular-nums}
+.remind .rt[aria-pressed="true"]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+html[data-theme=day] .remind .rt[aria-pressed="true"]{background:#2A1E18;color:#FFF6F2}
+/* builder merged with the rota */
+.bweek{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px}
+.bweek #b-wklabel{font-size:15px;font-weight:700;margin-right:6px}
+.bweek #b-status{margin-left:auto}
+.bt th.bdh{cursor:pointer;vertical-align:bottom;transition:background-color .15s ease}
+.bt th.bdh .bdn{display:block;font-size:10px}
+.bt th.bdh .bdp{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:99px;background:var(--field);color:var(--dim);font-variant-numeric:tabular-nums}
+.bt th.bdh .bdp.g{background:var(--goodbg);color:var(--good)}
+.bt th.bdh .bdp.r{background:var(--warnbg);color:var(--warn)}
+.bt th.bdh .bds{display:block;margin-top:3px;font-size:10px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--faint);font-variant-numeric:tabular-nums}
+.bt th.bdh.sel{background:var(--glass-2);color:var(--txt);box-shadow:inset 0 -3px 0 var(--gold)}
+html[data-theme=day] .bt th.bdh.sel{box-shadow:inset 0 -3px 0 #D7604D}
+.bt col.csel{background:rgba(255,255,255,.12)}
+.bmode{font-size:11.5px;color:var(--faint);font-weight:600}
+#b-dayhd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:18px 2px 10px}
+#b-dayhd .dt{font-size:18px;font-weight:700}
+#b-dayhd span{color:var(--dim);font-size:12.5px;font-weight:600}
+#b-dayhd b{color:var(--txt)}
+#b-day{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:900px){#b-day{grid-template-columns:1fr 1fr}}
+details.btools{margin:0}
+details.btools summary{list-style:none;cursor:pointer}
+details.btools summary::-webkit-details-marker{display:none}
+details.btools[open] .bbar{margin-top:10px}
+/* team */
+.tmrow{display:grid;grid-template-columns:34px minmax(140px,1.3fr) minmax(110px,1fr) minmax(120px,1fr) 96px minmax(118px,auto);gap:4px 12px;align-items:center;padding:9px 2px;border-top:1px solid var(--sep);cursor:pointer}
+.tmrow.hd{border-top:0;cursor:default;padding:2px 2px 6px}
+.tmrow.hd span{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tmrow .n{font-weight:600;font-size:14px}
+.tmrow .d{color:var(--faint);font-size:11.5px;font-weight:500}
+.tmrow .c{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.tmrow .tel{color:var(--txt);text-decoration:none;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;justify-self:end}
+@media (max-width:760px){
+  .tmrow{grid-template-columns:34px minmax(0,1fr) auto}
+  .tmrow>.c-wk,.tmrow>.c-nx,.tmrow>.c-bd{display:none}
+  .tmrow.hd{display:none}
+}
+#xmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#xmodal.on{display:flex}
+#xmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(640px,100%);max-height:88vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s var(--eo)}
+html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
+@media(min-width:900px){#xmodal{align-items:center}#xmodal .sheet{border-radius:22px}}
+.xven{margin:14px 0 4px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.xven .ct{margin-left:auto;color:var(--faint);font-size:12px;font-weight:600}
 @media (prefers-reduced-motion:reduce){
   .view.on.anim .tile,.view.on.anim .card,.view.on.anim .days,.view.on.anim .sum,.view.on.anim .greet,.view.on.anim .herocard,.lane i,.mini i,.day[aria-pressed="true"]{animation-name:fadein;animation-duration:.2s;animation-delay:0s}
   .ring .fgc{transition:none}
@@ -437,7 +549,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <div class="greet" id="greet"></div>
     <div class="herocard" id="hero"></div>
     <div class="tiles" id="tiles"></div>
-    <h2 id="alerts-h" class="sec" data-f="alerts">Needs you <i class="chev">⌄</i></h2>
+    <h2 id="alerts-h" class="sec" data-f="alerts">Needs you <span class="nbad" id="needs-n" style="margin-left:8px"></span><i class="chev">⌄</i></h2>
     <div class="fold" id="f-alerts"><div><div class="card" id="alerts"></div></div></div>
     <h2 id="tonight-h" class="sec" data-f="tonight">Who's in today <i class="chev">⌄</i></h2>
     <div class="fold" id="f-tonight"><div><div class="card" id="tonight"></div></div></div>
@@ -452,25 +564,48 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
     <div class="days" id="days" role="group" aria-label="Pick a day"></div>
     <div class="wkm" id="weekmoney"></div>
+    <div class="legend" id="r-legend" style="display:none">% under each day = labour cost ÷ sales · green is inside the target · today is "so far"</div>
     <div class="sum" id="daysum"></div>
     <div id="rotaday"></div>
   </section>
 
   <section class="view" id="v-build">
-    <div class="bbar">
-      <input type="date" id="b-mon" aria-label="Week starting">
-      <button class="btn" id="b-open">Open week</button>
-      <button class="btn" id="b-live">Start from live rota</button>
-      <input type="date" id="b-src" aria-label="A day in the week to copy from" style="max-width:150px">
-      <button class="btn" id="b-copy">Copy that week in</button>
+    <div class="bweek">
+      <button class="gear" id="b-prev" aria-label="Previous week">‹</button>
+      <span id="b-wklabel"></span>
+      <button class="gear" id="b-next" aria-label="Next week">›</button>
+      <button class="btn" id="b-today">This week</button>
+      <div class="seg" id="b-mode" role="group" aria-label="Which rota">
+        <button data-m="live" aria-pressed="true">Live rota</button>
+        <button data-m="draft" aria-pressed="false">My draft</button>
+      </div>
+      <span class="bmode" id="b-modenote"></span>
       <span id="b-status"></span>
     </div>
+    <details class="btools" id="b-tools"><summary class="btn" style="display:inline-flex">Draft tools ⌄</summary>
+    <div class="bbar">
+      <input type="date" id="b-mon" aria-label="Week starting" style="display:none">
+      <button class="btn" id="b-open" style="display:none">Open week</button>
+      <button class="btn" id="b-live">Start the draft from the live rota</button>
+      <input type="date" id="b-src" aria-label="A day in the week to copy from" style="max-width:150px">
+      <button class="btn" id="b-copy">Copy that week in</button>
+    </div></details>
     <div id="b-warn"></div>
     <div class="bwrap"><table class="bt" id="btable"></table></div>
-    <p class="note" style="text-align:left;margin-top:10px">Click a shift to edit it, or a + to add one. “+ Split” breaks a shift into parts — e.g. Flor: Host 11:00–17:00, then Waiter to close. Drafts live only in La Cuadrilla; Deputy is never changed from here, and publishing still happens in Deputy as now. To add someone new, use any + and type their name.</p>
+    <div id="b-dayhd"></div>
+    <div id="b-day"></div>
+    <p class="note" style="text-align:left;margin-top:10px">Live rota = exactly what Deputy holds, read-only. My draft = your own copy to plan in: click a shift to edit, + to add, “+ Split” for parts (Flor: Host 11:00–17:00, then Waiter to close). Drafts never touch Deputy — publishing still happens there. Click a day's heading to see its timeline below.</p>
   </section>
 
   <section class="view" id="v-times">
+    <div class="bweek">
+      <div class="seg" id="t-seg" role="group" aria-label="Times pages">
+        <button data-p="day" aria-pressed="true">Day sheets</button>
+        <button data-p="approve" aria-pressed="false">To approve <span class="cnt z" id="t-cnt-ap">·</span></button>
+        <button data-p="req" aria-pressed="false">Requests <span class="cnt z" id="t-cnt-rq">·</span></button>
+      </div>
+    </div>
+    <div id="t-page-day">
     <div class="bbar">
       <button class="btn" id="t-prev" aria-label="Previous day">‹</button>
       <input type="date" id="t-date" aria-label="Day">
@@ -480,7 +615,16 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <div class="tiles" id="t-sum" style="margin-bottom:14px"></div>
     <div id="t-actions"></div>
     <div class="card" id="t-list"></div>
-    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock. Approve writes the sheet into Deputy as approved — ⟲ undoes it. Deputy prices a sheet only once it's approved.</p>
+    </div>
+    <div id="t-page-approve" style="display:none">
+      <div class="tiles" id="ta-sum" style="margin-bottom:14px"></div>
+      <div id="ta-actions"></div>
+      <div class="card" id="ta-list"></div>
+    </div>
+    <div id="t-page-req" style="display:none">
+      <div class="card" id="tr-list"></div>
+    </div>
+    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock and matched to the rota. Approve writes the sheet into Deputy as approved — ⟲ undoes it. Deputy prices a sheet only once it's approved, so ≈ costs are our estimate at real rates until then.</p>
   </section>
 
   <section class="view" id="v-team">
@@ -548,18 +692,18 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.19 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.20 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
   <span id="tabind" aria-hidden="true"></span>
   <button class="gear" id="navmin" aria-label="Collapse the sidebar" title="Collapse">⟨</button>
   <span class="ngroup">Overview</span>
-  <button class="tab" data-v="tonight" aria-pressed="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l1.8 5.7 5.7 1.8-5.7 1.8L10 17.5l-1.8-5.7-5.7-1.8 5.7-1.8z"/></svg></span><span class="tl">Today</span></button>
-  <button class="tab" data-v="rota" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 2.5v3.5M13 2.5v3.5"/></svg></span><span class="tl">Rota</span></button>
+  <button class="tab" data-v="tonight" aria-pressed="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l1.8 5.7 5.7 1.8-5.7 1.8L10 17.5l-1.8-5.7-5.7-1.8 5.7-1.8z"/></svg></span><span class="tl">Today</span><span class="nbad" id="nb-today"></span></button>
+  <button class="tab" data-v="rota" id="tab-rota" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 2.5v3.5M13 2.5v3.5"/></svg></span><span class="tl">Rota</span></button>
   <span class="ngroup" id="ng-manage" style="display:none">Manage</span>
   <button class="tab" data-v="build" id="tab-build" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5l6-6"/><path d="M9 5.5l3-3 2 .5 2.5 2.5.5 2-3 3z"/><path d="M11.5 8l-2 2.5"/></svg></span><span class="tl">Builder</span></button>
-  <button class="tab" data-v="times" id="tab-times" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.3l2.8 1.7"/></svg></span><span class="tl">Times</span></button>
+  <button class="tab" data-v="times" id="tab-times" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.3l2.8 1.7"/></svg></span><span class="tl">Times</span><span class="nbad" id="nb-times"></span></button>
   <button class="tab" data-v="team" id="tab-team" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7.5" r="2.6"/><path d="M2.5 16c.6-2.8 2.4-4.2 4.5-4.2S10.9 13.2 11.5 16"/><circle cx="14" cy="7" r="2.1"/><path d="M13 11.6c2.3-.3 4 1.2 4.5 3.9"/></svg></span><span class="tl">Team</span></button>
   <span class="ngroup">You</span>
   <button class="tab" data-v="me" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3.2 3.1-4.8 6-4.8s5.2 1.6 6 4.8"/></svg></span><span class="tl">Me</span></button>
@@ -592,6 +736,16 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     <button class="btn gold" id="nm-copy">Copy it</button>
     <button class="btn" id="nm-close">Close</button>
   </div>
+ </div>
+</div>
+
+<div id="xmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+    <h2 id="xm-title" style="margin:0;font-size:17px;letter-spacing:.01em;text-transform:none;color:var(--txt);flex:1">—</h2>
+    <button class="btn" id="xm-close" style="flex:0 0 auto">Close</button>
+  </div>
+  <div id="xm-body"></div>
  </div>
 </div>
 
@@ -733,6 +887,7 @@ async function loadLive(){
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   LIVE=true;
   await loadWeek(monday(today()),today());
+  if(atLeast("mgr"))setTimeout(()=>{peopleLoad().catch(()=>{});},2500);
   toast(CFG.who?("Hola "+first(CFG.who)+" — signed in as "+ROLE_NAME[role()]):"Live — this is the real rota");
   paintPush();
 }
@@ -752,6 +907,8 @@ function renderAll(focusDate){
   if(tb){tb.style.display=atLeast("mgr")?"":"none";requestAnimationFrame(moveInd);}
   const tt=document.getElementById("tab-times");
   if(tt)tt.style.display=atLeast("super")?"":"none";
+  const trt=document.getElementById("tab-rota");
+  if(trt)trt.style.display=atLeast("mgr")?"none":"";
   const tp=document.getElementById("tab-team");
   if(tp)tp.style.display=atLeast("mgr")?"":"none";
   const mg=document.getElementById("ng-manage");
@@ -762,6 +919,7 @@ function renderAll(focusDate){
   const d=new Date((focusDate||today())+"T12:00:00Z");
   document.getElementById("daytag").textContent=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
   renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
+  if(document.getElementById("v-build").classList.contains("on"))bSync();
 }
 let MONEY={};
 let ROTAMON=null;
@@ -792,23 +950,104 @@ async function wkGo(mon){
   try{await loadWeek(mon,back?today():mon);}
   catch(e){toast("Couldn't load that week: "+e.message);}
 }
+const kfmt=n=>{n=Math.round(n||0);return n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"k":String(n);};
+const gbp=n=>"£"+Math.round(n||0).toLocaleString("en-GB");
+function moneyTag(d,m){
+  m=m||MONEY[d];if(!m)return null;
+  const isToday=d===today();
+  if(m.sales&&m.pct!=null&&(!isToday||m.sales>=m.labour))
+    return {t:m.pct+"%",c:m.pct<=m.target?"g":"r",sub:"£"+kfmt(m.sales)+(isToday?" so far":" sales"),
+      tip:`Labour £${kfmt(m.labour)} ÷ sales £${kfmt(m.sales)}${isToday?" so far":""} · target ${m.target}%`};
+  return {t:"£"+kfmt(m.labour),c:"",sub:d>today()?"rota cost":"no sales yet",tip:"Rota cost £"+kfmt(m.labour)};
+}
+function paintDayMoney(d,m){
+  const tg=moneyTag(d,m);if(!tg)return;
+  const b=document.querySelector(`#days .day[data-d="${d}"] .dp`);
+  if(b){b.textContent=tg.t;b.className="dp "+tg.c;b.parentElement.title=tg.tip;}
+  const th=document.querySelector(`#btable th[data-day="${d}"]`);
+  if(th){const p=th.querySelector(".bdp"),s=th.querySelector(".bds");
+    if(p){p.textContent=tg.t;p.className="bdp "+tg.c;}if(s)s.textContent=tg.sub;th.title=tg.tip;}
+}
 function loadWeekMoney(){
-  const el=document.getElementById("weekmoney");
-  if(!el)return;
-  if(!LIVE||!atLeast("mgr")){el.innerHTML="";return;}
-  const days=Object.keys(WEEK).sort();
-  const dw=d=>DOW[(new Date(d+"T12:00:00Z").getUTCDay()+6)%7];
-  el.innerHTML=days.map(d=>`<i data-d="${d}">${dw(d)} …</i>`).join("");
-  days.forEach(d=>{
+  const wm=document.getElementById("weekmoney");if(wm)wm.innerHTML="";
+  const leg=document.getElementById("r-legend");
+  const on=LIVE&&atLeast("mgr");
+  if(leg)leg.style.display=on?"":"none";
+  if(!on)return;
+  Object.keys(WEEK).sort().forEach(d=>{
     (MONEY[d]?Promise.resolve(MONEY[d]):api({fn:"money",date:d})).then(m=>{
-      if(d<today())MONEY[d]=m;
-      const i=el.querySelector(`i[data-d="${d}"]`);if(!i)return;
-      if(m.pct!=null&&m.sales>=m.labour){i.textContent=dw(d)+" "+m.pct+"%";i.className=m.pct<=m.target?"g":"r";}
-      else i.textContent=dw(d)+" £"+m.labour.toLocaleString("en-GB");
-    }).catch(()=>{el.innerHTML="";});
+      if(d<today())MONEY[d]=m;else MONEY["~"+d]=m;
+      paintDayMoney(d,m);
+    }).catch(()=>{});
   });
 }
+const moneyOf=d=>MONEY[d]||MONEY["~"+d]||null;
+
+/* ===== timesheets, matched to the rota (shared by Today, the breakdown and Times) ===== */
+function matchRoster(t){
+  const l=WEEK[t.date]||[];let best=null,bd=8*36e5;
+  l.forEach(s=>{if(s.open||!s.emp)return;
+    if(s.emp!==t.emp&&first(s.emp).toLowerCase()!==first(t.emp).toLowerCase())return;
+    const d=Math.abs(Date.parse(s.start)-Date.parse(t.start));if(d<bd){bd=d;best=s;}});
+  return best;
+}
+const SHEETC={};
+async function getSheets(from,to,force){
+  const k=from+"|"+to;
+  if(!force&&SHEETC[k]&&Date.now()-SHEETC[k].t<60e3)return SHEETC[k].v;
+  let v=null;
+  if(!LIVE){v=demoSheets(from,to);}
+  else{
+    try{v=await api({fn:"sheets",from:from,to:to});}
+    catch(e){
+      if(!/unknown fn/.test(e.message))throw e;
+      // older backend: read day by day and match to the loaded rota
+      const days=[];for(let d=from;d<=to;d=addDays(d,1))days.push(d);
+      const lists=await Promise.all(days.map(d=>api({fn:"timesheets",date:d}).catch(()=>[])));
+      const sheets=[];
+      lists.forEach((l,i)=>l.forEach(t=>{t.date=days[i];const r=matchRoster(t);
+        if(r){t.rs=r.start;t.re=r.end;t.area=r.area;t.venue=r.venue;}
+        if(t.end&&t.hours!=null){const span=(Date.parse(t.end)-Date.parse(t.start))/36e5;t.breakMins=Math.max(0,Math.round((span-t.hours)*60));}
+        sheets.push(t);}));
+      v={sheets:sheets,noshow:[]};
+    }
+  }
+  SHEETC[k]={t:Date.now(),v:v};
+  return v;
+}
+function demoSheets(from,to){
+  const d=to;
+  const S=(id,emp,rs,re,st,en,h,ap,c,area)=>({id,date:d,emp,rs:d+"T"+rs+":00",re:d+"T"+re+":00",start:d+"T"+st+":00",end:en?d+"T"+en+":00":null,
+    onClock:!en,hours:en?h:null,breakMins:en?30:null,approved:ap,comment:c||"",area:area,venue:"Cocina",est:en?Math.round(h*12.71*100)/100:null,cost:ap?Math.round(h*12.71*100)/100:0});
+  return {sheets:[
+    S(1,"Jack Anderson","16:00","23:00","15:56",null,0,false,"","Manager"),
+    S(2,"Emma Spencer","17:45","24:00","17:58",null,0,false,"","Waiter"),
+    S(3,"Flor","11:00","17:00","10:58","17:06",5.6,true,"","Host"),
+    S(4,"Jorge Luque","17:00","23:00","17:01","23:32",6,false,"Stayed for the last table","Waiter"),
+    S(5,"Ares","17:00","23:00","17:24","22:40",5,false,"","Bartender")],
+    noshow:[{date:d,emp:"Thomas",rs:d+"T12:00:00",re:d+"T18:30:00",area:"Waiter",venue:"Cocina"}]};
+}
+function sheetFor(s,sheets){
+  if(!sheets||s.open||!s.emp)return null;
+  let best=null,bd=8*36e5;
+  sheets.forEach(t=>{if(t.emp!==s.emp&&first(t.emp).toLowerCase()!==first(s.emp).toLowerCase())return;
+    const d=Math.abs(Date.parse(t.start)-Date.parse(s.start));if(d<bd){bd=d;best=t;}});
+  return best;
+}
+const minsBetween=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/6e4);
+const fMins=m=>m>=60?Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):""):m+"m";
+function clockChip(s,t,date){
+  if(s.open)return"";
+  if(t&&t.onClock){const late=minsBetween(t.start,s.start);
+    return late>5?`<span class="clk late">IN ${fmtT(t.start)} · ${fMins(late)} LATE</span>`:`<span class="clk in"><span class="pulse"></span>IN ${fmtT(t.start)}</span>`;}
+  if(t&&t.end)return `<span class="clk done">DONE ${fmtT(t.start)}–${fmtT(t.end)}</span>`;
+  if(date===today()&&Date.now()>Date.parse(s.start)+5*6e4)return `<span class="clk miss">NOT IN · DUE ${fmtT(s.start)}</span>`;
+  return "";
+}
+
+let HERODATE=null,TODAYSH=null,NEEDS=null;
 function renderTonight(date){
+  HERODATE=date;
   const list=WEEK[date]||[];
   const g=groupByVenue(list);
   const open=list.filter(s=>s.open).length;
@@ -817,19 +1056,19 @@ function renderTonight(date){
   const hour=new Date().getHours();
   const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
   const who=myName()?first(myName()):"equipo";
-  const subByRole={mgr:SITE.name+" · tonight at a glance",
-    super:SITE.name+" · your floor tonight",
-    staff:SITE.name+" · your rota"};
+  const subByRole={mgr:SITE.name+" · today at a glance",super:SITE.name+" · your floor today",staff:SITE.name+" · your rota"};
   document.getElementById("greet").innerHTML=
     `<div class="hi">${greet}, <em>${who}</em></div><div class="sub">${subByRole[role()]}</div>`;
   const mine=list.filter(s=>!s.open&&isMe(s.emp));
   const heroSub=role()==="staff"&&mine.length
     ?`you're on ${fmtT(mine[0].start)}–${fmtT(mine[0].end)} · ${venueOf(mine[0])}`
-    :(open?open+" still need cover":"fully covered — buena noche");
+    :(open?(open>1?open+" shifts still need":"1 shift still needs")+" cover":"fully covered")+(counts?" · "+counts:"");
   const pct=list.length?Math.round(onCount/list.length*100):0;
-  document.getElementById("hero").innerHTML=
-    `<div><div class="hk">Tonight</div><div class="hv">${onCount} <em>on shift</em></div>
-      <div class="hs">${heroSub}</div></div>
+  const hero=document.getElementById("hero");
+  hero.dataset.go="breakdown";
+  hero.innerHTML=
+    `<div><div class="hk">${date===today()?"Today":DOW[(new Date(date+"T12:00:00Z").getUTCDay()+6)%7]}</div><div class="hv">${onCount} <em>on shift</em></div>
+      <div class="hs">${heroSub}</div><span class="more">Who's where ›</span></div>
      <div class="ring"><svg viewBox="0 0 80 80"><circle class="bgc" cx="40" cy="40" r="34"/>
       <circle class="fgc" id="ringfg" cx="40" cy="40" r="34"/></svg><div class="pct" id="ringpct">0%</div></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -841,17 +1080,18 @@ function renderTonight(date){
   const vb=VENUES.map(([v])=>g[v]?g[v].filter(s=>!s.open).length:0);
   const vmax=Math.max(1,...vb);
   const bars=VENUES.map(([v],i)=>`<i style="height:${Math.max(14,vb[i]/vmax*100)}%;animation-delay:${.3+i*.06}s"${vb[i]?"":' class="dm"'}></i>`).join("");
-  const tOn=`<div class="tile" data-go="rota"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>`;
-  const tOpen=`<div class="tile" data-go="rota"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>`;
+  const rotaGo=atLeast("mgr")?"build":"rota";
+  const tOn=`<div class="tile" data-go="breakdown"><div class="k">On today</div><div class="v" id="cu-on">${onCount}</div><div class="mini">${bars}</div><div class="s">${counts||"nobody rostered"}</div></div>`;
+  const tOpen=`<div class="tile" data-go="${rotaGo}"><div class="k">Open shifts</div><div class="v" id="cu-open"${open?' style="color:var(--warn)"':''}>${open}</div><div class="s">${open?"need cover":"all covered"}</div></div>`;
   let tilesHtml;
   if(atLeast("mgr")){
     tilesHtml=tOn+tOpen+
-     `<div class="tile" data-go="rota"><div class="k">Sales today</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
-      <div class="tile" data-go="times"><div class="k">Labour today</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div></div>`;
+     `<div class="tile" data-go="${rotaGo}"><div class="k">${date===today()?"Sales so far":"Sales"}</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
+      <div class="tile" data-go="times"><div class="k">Labour vs budget</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div><div class="s" id="s-lab2"></div></div>`;
   }else if(atLeast("super")){
     const hrs=list.reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
     tilesHtml=tOn+tOpen+
-     `<div class="tile" data-go="alerts"><div class="k">Holidays waiting</div><div class="v" id="cu-leave">${LIVE?"…":"—"}</div><div class="s">${LIVE?"to approve in Deputy":"live after connect"}</div></div>
+     `<div class="tile" data-go="alerts"><div class="k">Needs you</div><div class="v" id="cu-leave">${LIVE?"…":"—"}</div><div class="s">${LIVE?"holidays, swaps, timesheets":"live after connect"}</div></div>
       <div class="tile" data-go="times"><div class="k">Hours today</div><div class="v">${hrs.toFixed(0)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">rostered across the building</div></div>`;
   }else{
     let wkH=0,wkN=0;Object.keys(WEEK).forEach(d=>(WEEK[d]||[]).forEach(s=>{if(!s.open&&isMe(s.emp)){wkH+=hourOf(s.end,d)-hourOf(s.start,d);wkN++;}}));
@@ -861,64 +1101,172 @@ function renderTonight(date){
       <div class="tile" data-go="me"><div class="k">My week</div><div class="v">${wkH.toFixed(1).replace(/\.0$/,"")}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wkN} shift${wkN===1?"":"s"} this week</div></div>`+tOn+tOpen;
   }
   document.getElementById("tiles").innerHTML=tilesHtml;
-  if(LIVE&&atLeast("mgr")){api({fn:"money",date:date}).then(m=>{
+  if(LIVE&&atLeast("mgr"))paintMoneyTiles(date);
+  // needs you
+  if(atLeast("super"))paintNeeds();
+  else{
+    const al=[];
+    if(open)al.push(`<div class="nd"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
+    else al.push(`<div class="nd"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you</div><div class="w">Your requests and swaps show on the Me tab</div></div></div>`);
+    document.getElementById("alerts").innerHTML=al.join("");
+  }
+  paintWhosIn(date);
+  countUp(document.getElementById("cu-on"),onCount);
+  countUp(document.getElementById("cu-open"),open);
+  if(LIVE&&atLeast("super")&&date===today())
+    getSheets(date,date).then(v=>{TODAYSH=v.sheets;if(HERODATE===date)paintWhosIn(date);}).catch(()=>{});
+}
+function paintMoneyTiles(date){
+  const y=addDays(date,-1),lw=addDays(date,-7);
+  const get=d=>MONEY[d]?Promise.resolve(MONEY[d]):api({fn:"money",date:d}).then(m=>{if(d<today())MONEY[d]=m;return m;}).catch(()=>null);
+  const lwName=DOW[(new Date(lw+"T12:00:00Z").getUTCDay()+6)%7];
+  Promise.all([api({fn:"money",date:date}),get(y),get(lw)]).then(([m,my,ml])=>{
     const se=document.getElementById("cu-sales"),le=document.getElementById("cu-lab");
-    if(!se||!le)return;
-    if(m.sales!=null){se.textContent="£"+m.sales.toLocaleString("en-GB");
-      document.getElementById("s-sales").textContent="takings so far, excl. tips";}
-    else document.getElementById("s-sales").textContent="add the Square key to unlock";
-    le.textContent="£"+m.labour.toLocaleString("en-GB");
-    const sl=document.getElementById("s-lab");
-    const parts=[];
-    if(m.venues){const kv=m.venues.Kitchen||0;
-      parts.push("kitchen £"+Math.round(kv).toLocaleString("en-GB")+" · floor £"+Math.round(Math.max(0,m.labour-kv)).toLocaleString("en-GB"));}
-    if(m.pct!=null&&m.sales>=m.labour){parts.push(m.pct+"% of sales · target "+m.target+"%");
-      le.style.color=m.pct<=m.target?"var(--good)":"var(--warn)";}
-    else if(!parts.length)parts.push(m.hours+" h rostered · % shows as sales build");
-    sl.textContent=parts.join(" · ");
-  }).catch(()=>{ /* team code: money stays admin-only */ });}
-  const al=[];
-  if(open)al.push(`<div class="alert"><div class="ic">⚠️</div><div style="flex:1"><div class="t">${open} open shift${open>1?"s":""} today still need${open>1?"":"s"} cover</div><div class="w">${list.filter(s=>s.open).map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);
-  if(atLeast("super"))al.push(`<div class="alert"><div class="ic">🏖</div><div style="flex:1" id="leavebox"><div class="t">${LIVE?"Checking holiday requests…":"Holiday requests appear here the minute they're made"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
-  else if(!open)al.push(`<div class="alert"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you — buena noche</div><div class="w">Your requests and swaps show on the Me tab</div></div></div>`);
-  if(atLeast("super"))al.push(`<div class="alert"><div class="ic">📨</div><div style="flex:1" id="inboxbox"><div class="t">${LIVE?"Checking app requests…":"Time off, swaps and shift claims land here"}</div>${LIVE?"":'<div class="w">Live once connected</div>'}</div></div>`);
-  document.getElementById("alerts").innerHTML=al.join("");
-  if(LIVE&&atLeast("super"))paintInbox();
-  if(LIVE&&atLeast("super")){api({fn:"leave"}).then(ls=>{
-    const el=document.getElementById("leavebox");if(!el)return;
-    const t=today();
-    const lim=(()=>{const z=new Date(t+"T12:00:00Z");z.setUTCDate(z.getUTCDate()+14);return z.toISOString().slice(0,10)})();
-    const fD=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})};
-    const span=l=>fD(l.start)+(l.end>l.start?"–"+fD(l.end):"");
-    const pend=ls.filter(l=>l.status===0&&l.end>=t);
-    const soon=ls.filter(l=>l.status===1&&l.start>=t&&l.start<=lim);
-    let h=pend.length
-      ?`<div class="t" style="color:var(--warn)">${pend.length} holiday request${pend.length>1?"s":""} waiting for you</div><div class="w">${pend.map(l=>l.emp+" · "+span(l)).join(" · ")} — approve in Deputy</div>`
-      :`<div class="t">No holiday requests waiting</div>`;
-    if(soon.length)h+=`<div class="w" style="margin-top:3px">Off soon: ${soon.map(l=>first(l.emp)+" "+span(l)).join(" · ")}</div>`;
-    el.innerHTML=h;
-    const lt=document.getElementById("cu-leave");
-    if(lt){lt.textContent=pend.length;if(pend.length)lt.style.color="var(--warn)";}
-  }).catch(()=>{
-    const el=document.getElementById("leavebox");
-    if(el)el.innerHTML='<div class="t">Holiday requests appear here the minute they\'re made</div><div class="w">Visible to supervisors and managers</div>';
-    const lt=document.getElementById("cu-leave");if(lt)lt.textContent="—";
-  });}
+    if(!se||!le||HERODATE!==date)return;
+    const ss=document.getElementById("s-sales"),sl=document.getElementById("s-lab"),sl2=document.getElementById("s-lab2");
+    if(m.sales!=null){se.textContent=gbp(m.sales);}
+    const cmp=[];
+    if(my&&my.sales!=null)cmp.push("yesterday £"+kfmt(my.sales));
+    if(ml&&ml.sales!=null)cmp.push("last "+lwName+" £"+kfmt(ml.sales));
+    ss.textContent=m.sales==null?"add the Square key to unlock":(cmp.join(" · ")||"card takings, excl. tips");
+    le.textContent=gbp(m.labour);
+    const isT=date===today();
+    const fc=isT&&ml&&ml.sales&&ml.sales>(m.sales||0);
+    const base=fc?ml.sales:(m.sales||0);
+    if(base>0){
+      const budget=base*m.target/100,diff=m.labour-budget;
+      le.style.color=diff<=0?"var(--good)":"var(--warn)";
+      sl.textContent=`budget £${kfmt(budget)}${fc?" (on last "+lwName+"'s sales)":""} · £${kfmt(Math.abs(diff))} ${diff<=0?"under":"over"}`;
+    }else sl.textContent=m.hours+" h rostered · budget shows once sales come in";
+    if(m.venues){const kv=m.venues.Kitchen||0;sl2.textContent="kitchen £"+kfmt(kv)+" · floor £"+kfmt(Math.max(0,m.labour-kv));}
+  }).catch(()=>{});
+}
+/* who's in today: the rota, with each person's clock state beside them */
+function paintWhosIn(date){
+  const list=WEEK[date]||[];const g=groupByVenue(list);
+  const sh=date===today()?TODAYSH:null;
   let h="";
   for(const [vn,col] of VENUES){
     if(!g[vn])continue;
-    h+=`<div class="venue"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${g[vn].length} shifts</span></div>`;
+    const inN=sh?g[vn].filter(s=>{const t=sheetFor(s,sh);return t&&t.onClock;}).length:null;
+    h+=`<div class="venue"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${g[vn].length} shifts${inN!=null?" · "+inN+" clocked in":""}</span></div>`;
     for(const s of g[vn]){
-      const [cls,role]=roleOf(s);
-      const chip=cls==="m"?`<span class="chip mgr">${role}</span>`:cls==="b"?`<span class="chip bar">${role}</span>`:cls==="o"?`<span class="chip open">OPEN</span>`:`<span class="chip">${role}</span>`;
-      h+=`<div class="row"><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${s.comment||s.area||""}</div></div>${chip}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
+      const [cls,rl]=roleOf(s);
+      const chip=cls==="m"?`<span class="chip mgr">${rl}</span>`:cls==="b"?`<span class="chip bar">${rl}</span>`:cls==="o"?`<span class="chip open">OPEN</span>`:`<span class="chip">${rl}</span>`;
+      const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
+      h+=`<div class="row"><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${s.comment||s.area||""}</div></div>${ck||chip}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
     }
     h+="</div>";
   }
   document.getElementById("tonight").innerHTML=h||'<p class="note" style="margin:6px">Nothing rostered this day.</p>';
-  countUp(document.getElementById("cu-on"),onCount);
-  countUp(document.getElementById("cu-open"),open);
 }
+/* the hero opens a quick "who's where" */
+function openBreakdown(){
+  const date=HERODATE||today();
+  const list=WEEK[date]||[];const g=groupByVenue(list);
+  const sh=date===today()?TODAYSH:null;
+  const dt=new Date(date+"T12:00:00Z");
+  document.getElementById("xm-title").textContent=(date===today()?"Today":DOW[(dt.getUTCDay()+6)%7])+" · "+dt.getUTCDate()+" "+dt.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
+  const on=list.filter(s=>!s.open);
+  const hrs=on.reduce((t,s)=>t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
+  const inNow=sh?on.filter(s=>{const t=sheetFor(s,sh);return t&&t.onClock;}).length:null;
+  const m=moneyOf(date);
+  let h=`<div class="sum" style="margin:6px 2px 4px"><span><b>${new Set(on.map(s=>s.emp)).size}</b> people</span><span><b>${fH(hrs)} h</b> rostered</span>${inNow!=null?`<span><b>${inNow}</b> on the clock now</span>`:""}${m&&atLeast("mgr")?`<span><b>£${kfmt(m.labour)}</b> labour</span>`:""}</div>`;
+  for(const [vn,col] of VENUES){
+    if(!g[vn])continue;
+    h+=`<div class="xven"><span class="dot" style="background:${col}"></span>${vn}<span class="ct">${g[vn].filter(s=>!s.open).length} on · first in ${fmtT(g[vn].map(s=>s.start).sort()[0])} · last out ${fmtT(g[vn].map(s=>s.end).sort().slice(-1)[0])}</span></div>`;
+    h+=g[vn].sort((a,b)=>a.start<b.start?-1:1).map(s=>{
+      const [cls,rl]=roleOf(s);
+      const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
+      return `<div class="row"><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${rl}${s.comment?" · "+s.comment:""}</div></div>${ck}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;}).join("");
+  }
+  h+=`<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn gold" data-xgo="${atLeast("mgr")?"build":"rota"}">Open the rota ›</button>${atLeast("super")?'<button class="btn" data-xgo="times">Timesheets ›</button>':""}</div>`;
+  document.getElementById("xm-body").innerHTML=h;
+  document.getElementById("xmodal").classList.add("on");
+}
+document.getElementById("hero").addEventListener("click",openBreakdown);
+document.getElementById("xm-close").onclick=()=>document.getElementById("xmodal").classList.remove("on");
+document.getElementById("xmodal").addEventListener("click",e=>{
+  if(e.target.id==="xmodal"){e.currentTarget.classList.remove("on");return;}
+  const b=e.target.closest("[data-xgo]");if(!b)return;
+  document.getElementById("xmodal").classList.remove("on");show(b.dataset.xgo);try{location.hash=b.dataset.xgo}catch(err){}
+});
+
+/* ===== Needs you: everything waiting on a supervisor or manager, in one list ===== */
+const DEPUTY_URL="https://48562016073946.uk.deputy.com/";
+const REM_TIMES=["09:00","12:00","16:00","20:00","23:00"];
+async function loadNeeds(){
+  if(!LIVE){
+    NEEDS={leave:[{emp:"Flor",start:addDays(today(),14),end:addDays(today(),15),comment:"Family visit"}],
+      requests:[{id:"d1",who:"Jorge Luque",from:addDays(today(),9),to:addDays(today(),9),note:"Cousin's wedding",status:"pending"}],
+      swaps:[],claims:[{id:"d2",who:"Nadiya Taylor",date:today(),desc:"Cinco bar 17:00–01:00",status:"asked"}],
+      toApprove:7,oldest:addDays(today(),-3),remind:["12:00","20:00"]};
+    return NEEDS;}
+  try{NEEDS=await api({fn:"needs"});}
+  catch(e){
+    if(!/unknown fn/.test(e.message))throw e;
+    const [lv,ib]=await Promise.all([api({fn:"leave"}).catch(()=>[]),api({fn:"inbox"}).catch(()=>({}))]);
+    NEEDS={leave:lv.filter(l=>l.status===0&&l.end>=today()),requests:(ib.requests||[]).filter(r=>r.status==="pending"),
+      swaps:(ib.swaps||[]).filter(s=>s.status==="taken"),claims:(ib.claims||[]).filter(c=>c.status==="asked"),toApprove:null,oldest:null,remind:null};
+  }
+  return NEEDS;
+}
+const spanTxt=(a,b)=>stDate(a)+(b&&b>a?" – "+stDate(b):"");
+function needsItems(n,opts){
+  opts=opts||{};
+  const it=[];
+  if(opts.open){const l=(WEEK[today()]||[]).filter(s=>s.open);
+    if(l.length)it.push(`<div class="nd"><div class="ic">⚠️</div><div style="flex:1"><div class="tag">Open shifts</div><div class="t">${l.length} shift${l.length>1?"s":""} today still need${l.length>1?"":"s"} cover</div><div class="w">${l.map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);}
+  (n.leave||[]).forEach(l=>it.push(`<div class="nd"><div class="ic">🏖</div><div style="flex:1"><div class="tag">Holiday request · Deputy</div><div class="t">${l.emp} — ${spanTxt(l.start,l.end)}</div><div class="w">${l.comment?"“"+pESC(l.comment)+"” · ":""}approve or decline it in Deputy</div><div class="acts"><a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ↗</a></div></div></div>`));
+  (n.requests||[]).forEach(r=>it.push(`<div class="nd"><div class="ic">📨</div><div style="flex:1"><div class="tag">Time off · in the app</div><div class="t">${first(r.who)} asks for ${spanTxt(r.from,r.to)}</div>${r.note?`<div class="w">“${pESC(r.note)}”</div>`:""}<div class="acts"><button class="btn gold" data-dec="reqdecide" data-id="${r.id}" data-ok="1">Approve</button><button class="btn" data-dec="reqdecide" data-id="${r.id}" data-ok="">Decline</button></div></div></div>`));
+  (n.swaps||[]).forEach(s=>it.push(`<div class="nd"><div class="ic">⇄</div><div style="flex:1"><div class="tag">Swap</div><div class="t">${first(s.takenBy)} takes ${first(s.who)}'s ${stDate(s.date)} shift</div><div class="w">${pESC(s.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="swapdecide" data-id="${s.id}" data-ok="1">Approve</button><button class="btn" data-dec="swapdecide" data-id="${s.id}" data-ok="">Decline</button></div></div></div>`));
+  (n.claims||[]).forEach(c=>it.push(`<div class="nd"><div class="ic">✋</div><div style="flex:1"><div class="tag">Open shift offer</div><div class="t">${first(c.who)} offers to cover ${stDate(c.date)}</div><div class="w">${pESC(c.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="claimdecide" data-id="${c.id}" data-ok="1">Approve</button><button class="btn" data-dec="claimdecide" data-id="${c.id}" data-ok="">Decline</button></div></div></div>`));
+  if(opts.sheets&&n.toApprove)it.push(`<div class="nd"><div class="ic">⏱</div><div style="flex:1"><div class="tag">Timesheets</div><div class="t">${n.toApprove} timesheet${n.toApprove>1?"s":""} to approve</div><div class="w">${n.oldest?"oldest from "+stDate(n.oldest)+" — ":""}approved sheets keep pay and cost right</div><div class="acts"><button class="btn gold" data-goapprove="1">Review them ›</button></div></div></div>`);
+  return it;
+}
+function needsCount(n){return (n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length+(n.toApprove||0);}
+function paintBadges(){
+  const n=NEEDS;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e){e.textContent=v>99?"99+":v;e.classList.toggle("on",!!v);}};
+  set("nb-today",n?needsCount(n):0);set("nb-times",n&&n.toApprove||0);
+  const hn=document.getElementById("needs-n");if(hn){const c=n?needsCount(n):0;hn.textContent=c;hn.classList.toggle("on",!!c);}
+  const ap=document.getElementById("t-cnt-ap"),rq=document.getElementById("t-cnt-rq");
+  if(ap&&n){ap.textContent=n.toApprove==null?"·":n.toApprove;ap.classList.toggle("z",!n.toApprove);}
+  if(rq&&n){const c=(n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length;rq.textContent=c;rq.classList.toggle("z",!c);}
+  const lt=document.getElementById("cu-leave");if(lt&&n){const c=needsCount(n);lt.textContent=c;lt.style.color=c?"var(--warn)":"";}
+}
+async function paintNeeds(){
+  const box=document.getElementById("alerts");if(!box)return;
+  if(!NEEDS)box.innerHTML='<p class="note" style="text-align:left;margin:6px">Checking what\'s waiting…</p>';
+  try{await loadNeeds();}catch(e){box.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t check just now — '+pESC(e.message)+'</p>';return;}
+  const it=needsItems(NEEDS,{open:true,sheets:true});
+  let h=it.join("")||`<div class="nd"><div class="ic">✦</div><div style="flex:1"><div class="t">Nothing needs you — all clear</div><div class="w">Holidays, app requests, swaps, open shifts and timesheets all land here the moment they happen</div></div></div>`;
+  if(NEEDS.remind!=null&&(CFG.who||!LIVE)){
+    const on=new Set(NEEDS.remind||[]);
+    h+=`<div class="remind"><span>⏰ Ping my phone with what's waiting at</span>${REM_TIMES.map(t=>`<button class="rt" data-rt="${t}" aria-pressed="${on.has(t)}">${t}</button>`).join("")}<span style="color:var(--faint);font-weight:500;width:100%">${on.size?"Only when something's waiting · notifications must be on (Me tab)":"Pick times and you'll get one summary ping — nothing gets left behind"}</span></div>`;
+  }
+  box.innerHTML=h;
+  paintBadges();
+  if(document.getElementById("v-times").classList.contains("on")&&TPAGE==="req")renderTimes();
+}
+let REMT=null;
+document.getElementById("alerts").addEventListener("click",e=>{
+  const r=e.target.closest(".rt");if(r){
+    const on=r.getAttribute("aria-pressed")!=="true";r.setAttribute("aria-pressed",String(on));
+    const times=[...document.querySelectorAll("#alerts .rt[aria-pressed=true]")].map(x=>x.dataset.rt);
+    if(NEEDS)NEEDS.remind=times;
+    clearTimeout(REMT);
+    REMT=setTimeout(()=>{
+      if(!LIVE){toast("Demo — reminders save once connected");return;}
+      apiPost({fn:"needsremind",times:times}).then(()=>toast(times.length?"Reminders at "+times.join(", "):"Reminders off"))
+        .catch(err=>toast(/unknown fn/.test(err.message)?"Reminders arrive with the next backend update":"Couldn't save: "+err.message));
+    },700);
+    return;}
+  const g=e.target.closest("[data-goapprove]");if(g){TPAGE="approve";show("times");try{location.hash="times"}catch(err){}}
+});
+document.getElementById("tiles").addEventListener("click",e=>{
+  const t=e.target.closest('.tile[data-go="breakdown"]');if(t){e.stopImmediatePropagation();openBreakdown();}
+},true);
 function countUp(el,to,suf){
   suf=suf||"";
   if(!el)return;
@@ -932,46 +1280,72 @@ function renderDays(focusDate){
   Object.keys(WEEK).sort().forEach(d=>{
     const dt=new Date(d+"T12:00:00Z");
     const b=document.createElement("button");
-    b.className="day";b.setAttribute("aria-pressed",String(d===(SELECTED||focusDate)));
-    b.innerHTML=`<div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div>`;
+    b.className="day";b.dataset.d=d;b.setAttribute("aria-pressed",String(d===(SELECTED||focusDate)));
+    b.innerHTML=`<div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div><span class="dp"></span>`;
     b.onclick=()=>{SELECTED=d;el.querySelectorAll(".day").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");renderDay(d);};
     el.appendChild(b);
+    if(moneyOf(d))paintDayMoney(d,moneyOf(d));
   });
   const wl=document.getElementById("wklabel");
-  if(wl){const mon=ROTAMON||monday(today());
-    const f=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})};
-    wl.textContent=f(mon)+" – "+f(addDays(mon,6))+(mon===monday(today())?" · this week":"");}
+  if(wl)wl.textContent=weekLabel(ROTAMON||monday(today()));
 }
-function renderDay(date){
-  const list=WEEK[date]||[];
-  const g=groupByVenue(list);
-  const hrs=list.reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
-  document.getElementById("daysum").innerHTML=`<span><b>${new Set(list.filter(s=>!s.open).map(s=>s.emp)).size}</b> people</span><span><b>${hrs.toFixed(1)} h</b> rostered</span>`;
-  /* the time axis hugs this day's real shifts instead of a fixed 10:00–04:00 */
+function weekLabel(mon){
+  const f=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})};
+  return f(mon)+" – "+f(addDays(mon,6))+(mon===monday(today())?" · this week":"");
+}
+/* the day's timeline: one card per venue, each with its own round-hour axis */
+const hhmm=h=>String(Math.floor(h)%24).padStart(2,"0")+":"+String(Math.round(h%1*60)).padStart(2,"0");
+function axisFor(list,date){
   let mn=Infinity,mx=-Infinity;
-  list.forEach(s=>{const a=hourOf(s.start,date),b=hourOf(s.end,date);if(a<mn)mn=a;if(b>mx)mx=b;});
-  let t0=isFinite(mn)?Math.max(6,Math.floor(mn)-0.5):10,t1=isFinite(mx)?Math.min(30,Math.ceil(mx)+0.5):28;
-  if(t1-t0<6){const c=(t0+t1)/2;t0=Math.max(6,c-3);t1=t0+6;}
-  const tl=i=>{const hh=t0+(t1-t0)*i/4;return String(Math.floor(hh)%24).padStart(2,"0")+":"+String(Math.round(hh%1*60)).padStart(2,"0");};
+  list.forEach(s=>{const a=hourOf(s.start,date),b=hourOf(s.end,date);if(b-a>16||b<=a)return;if(a<mn)mn=a;if(b>mx)mx=b;});
+  if(!isFinite(mn)){list.forEach(s=>{const a=hourOf(s.start,date);if(a<mn)mn=a;});if(!isFinite(mn))mn=10;mx=mn+8;}
+  const span=mx-mn,step=span<=7?1:span<=13?2:3;
+  const t0=Math.floor(mn);let t1=t0+Math.ceil((Math.ceil(mx)-t0)/step)*step;
+  if(t1-t0<step*3)t1=t0+step*3;
+  return {t0,t1,step};
+}
+function dayCards(date,list){
+  const g=groupByVenue(list);
+  const isT=date===today();
+  const nowH=(()=>{const n=new Date();return n.getHours()+n.getMinutes()/60;})();
   let h="";
   for(const [vn,col] of VENUES){
     if(!g[vn])continue;
-    const ppl=new Set(g[vn].filter(s=>!s.open).map(s=>s.emp)).size;
-    const vhrs=g[vn].reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
-    h+=`<div class="card"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${ppl} people · ${fH(vhrs)} h</span></div>
-    <div class="bar-scale"><span>${tl(0)}</span><span>${tl(1)}</span><span>${tl(2)}</span><span>${tl(3)}</span><span>${tl(4)}</span></div>`;
+    const L=g[vn];
+    const {t0,t1,step}=axisFor(L,date);
+    const W=t1-t0;
+    const ppl=new Set(L.filter(s=>!s.open).map(s=>s.emp)).size;
+    const vhrs=L.reduce((t,s)=>{if(s.open)return t;const d=hourOf(s.end,date)-hourOf(s.start,date);return t+(d>16||d<=0?0:d);},0);
+    let ticks="";for(let x=t0;x<=t1+1e-9;x+=step)ticks+=`<span style="left:${((x-t0)/W*100).toFixed(2)}%">${hhmm(x)}</span>`;
+    const gp=(step/W*100).toFixed(3)+"%";
+    const nowPos=isT&&nowH>=t0&&nowH<=t1?((nowH-t0)/W*100).toFixed(2):null;
+    h+=`<div class="card"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${ppl} people · ${fH(vhrs)} h · ${hhmm(t0)}–${hhmm(t1)}</span></div>
+    <div class="sh scale"><div></div><div class="tks">${ticks}</div><div></div></div>`;
     let li=0;
-    for(const s of g[vn]){
+    for(const s of L){
       const a=hourOf(s.start,date),b=hourOf(s.end,date);
-      const l=Math.max(0,(a-t0)/(t1-t0)*100);
-      const w=Math.max(2,Math.min(100-l,(b-a)/(t1-t0)*100));
+      const odd=(b-a)>16||b<=a;
+      const aa=Math.min(Math.max(a,t0),t1-0.5),bb=Math.min(Math.max(b,aa+0.5),t1);
+      const l=odd?0:(aa-t0)/W*100,w=odd?100:Math.max(3,(bb-aa)/W*100);
       const cls=roleOf(s)[0];
       const br=s.breakMins||0;
       const net=Math.max(0,b-a-br/60);
-      h+=`<div class="sh"><div class="nm">${first(s.emp)}</div><div class="lane"><i class="${cls==="m"?"m":cls==="b"?"b":cls==="o"?"open":""}" style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%;animation-delay:${80+li++*45}ms">${fmtT(s.start)}–${fmtT(s.end)}</i></div><div class="shh">${s.open?"—":fH(net)+" h"}${br?`<span class="bk">${br}m break · unpaid</span>`:""}</div></div>`;
+      const tip=odd?` title="${fmtT(s.start)} → ${fmtT(s.end)} next day — ${fH(b-a)} h. Looks like a typo in Deputy."`:"";
+      h+=`<div class="sh"><div class="nm">${first(s.emp)}</div><div class="lane grid" style="--gp:${gp}">${nowPos!=null?`<b class="nowl" style="left:${nowPos}%"></b>`:""}<i class="${odd?"odd":cls==="m"?"m":cls==="b"?"b":cls==="o"?"open":""}" style="left:${l.toFixed(1)}%;width:${Math.min(100-l,w).toFixed(1)}%;animation-delay:${80+li++*45}ms"${tip}>${odd?`⚠ ${fmtT(s.start)} → ${fmtT(s.end)} next day — ${fH(b-a)} h, check Deputy`:fmtT(s.start)+"–"+fmtT(s.end)}</i></div><div class="shh">${s.open?"—":odd?"?":fH(net)+" h"}${odd?'<span class="bk w">typo?</span>':br?`<span class="bk">${br}m break</span>`:""}</div></div>`;
     }
     h+="</div>";
   }
+  return h;
+}
+function daySum(date,list){
+  const hrs=list.reduce((t,s)=>{if(s.open)return t;const d=hourOf(s.end,date)-hourOf(s.start,date);return t+(d>16||d<=0?0:d);},0);
+  return {people:new Set(list.filter(s=>!s.open).map(s=>s.emp)).size,hrs:hrs,open:list.filter(s=>s.open).length};
+}
+function renderDay(date){
+  const list=WEEK[date]||[];
+  const sm=daySum(date,list);
+  document.getElementById("daysum").innerHTML=`<span><b>${sm.people}</b> people</span><span><b>${fH(sm.hrs)} h</b> rostered</span>${sm.open?`<span style="color:var(--warn)"><b style="color:var(--warn)">${sm.open}</b> open</span>`:""}`;
+  let h=dayCards(date,list);
   const opens=list.filter(s=>s.open);
   if(opens.length&&LIVE&&CFG.who){
     h+=`<div class="card"><div class="vh"><span class="dot" style="background:var(--warn)"></span><span class="nm">Open shifts — want one?</span></div>`
@@ -1179,69 +1553,143 @@ document.getElementById("rm-send").onclick=async()=>{
   b.disabled=false;b.textContent="Send it";
 };
 /* supervisors: decide what's waiting, from the Today tab */
-async function paintInbox(){
-  const box=document.getElementById("inboxbox");if(!box)return;
-  let ib=null;try{ib=await api({fn:"inbox"});}catch(e){box.closest(".alert").style.display="none";return;}
-  const items=[];
-  (ib.requests||[]).filter(r=>r.status==="pending").forEach(r=>items.push({kind:"reqdecide",id:r.id,txt:`${first(r.who)} asks for ${stDate(r.from)}${r.to>r.from?" – "+stDate(r.to):""}${r.note?" · "+r.note:""}`,tag:"time off"}));
-  (ib.swaps||[]).filter(s=>s.status==="taken").forEach(s=>items.push({kind:"swapdecide",id:s.id,txt:`${first(s.takenBy)} takes ${first(s.who)}'s ${stDate(s.date)} shift`,tag:"swap"}));
-  (ib.claims||[]).filter(c=>c.status==="asked").forEach(c=>items.push({kind:"claimdecide",id:c.id,txt:`${first(c.who)} offers to cover ${stDate(c.date)} · ${c.desc||""}`,tag:"open shift"}));
-  box.innerHTML=items.length
-    ?`<div class="t" style="color:var(--warn)">${items.length} decision${items.length>1?"s":""} waiting in the app</div>`
-      +items.map(i=>`<div class="w" style="margin-top:5px">${i.txt}<div class="dec"><button class="btn gold" data-dec="${i.kind}" data-id="${i.id}" data-ok="1">Approve</button><button class="btn" data-dec="${i.kind}" data-id="${i.id}" data-ok="">Decline</button></div></div>`).join("")
-    :`<div class="t">No app requests waiting</div><div class="w">Time off, swaps and shift claims land here</div>`;
-}
-document.getElementById("alerts").addEventListener("click",async e=>{
+/* approve / decline the app's own requests — from Today or from Times › Requests */
+document.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-dec]");if(!b)return;
+  if(!LIVE){toast("Demo — decisions work once connected");return;}
   b.disabled=true;
   try{
     await apiPost({fn:b.dataset.dec,id:b.dataset.id,ok:!!b.dataset.ok});
     toast(b.dataset.ok?"Approved — if it changes the rota or leave, enter it in Deputy as usual":"Declined — they'll see it in the app");
-    paintInbox();
+    NEEDS=null;paintNeeds();
   }catch(err){toast("Couldn't: "+err.message);b.disabled=false;}
 });
 
-/* ================= timesheets (supervisors & managers, read-only) ================= */
+/* ================= Times: day sheets · to approve · requests (supervisors & managers) ================= */
+let TPAGE="day";
+function vsRota(t){
+  if(!t.rs)return `<span class="clk">NOT ON ROTA</span>`;
+  const out=[];const di=minsBetween(t.start,t.rs);
+  if(di>5)out.push(`<span class="clk late">LATE ${fMins(di)}</span>`);
+  else if(di<-15)out.push(`<span class="clk">EARLY ${fMins(-di)}</span>`);
+  else out.push(`<span class="clk in">ON TIME</span>`);
+  if(t.end&&t.re){const dq=minsBetween(t.end,t.re);
+    if(dq<-15)out.push(`<span class="clk late">LEFT ${fMins(-dq)} EARLY</span>`);
+    else if(dq>20)out.push(`<span class="clk">+${fMins(dq)} OVER</span>`);}
+  return out.join("");
+}
+function tCost(t){
+  if(!atLeast("mgr"))return "";
+  if(t.cost)return gbp(t.cost);
+  if(t.est!=null)return `<span class="tc f" title="Our estimate at their real rate — Deputy prices it once approved">≈${gbp(t.est)}</span>`;
+  return '<span class="tc f">—</span>';
+}
+function tRow(t,opts){
+  opts=opts||{};
+  const st=t.onClock
+    ?'<span class="clk in"><span class="pulse"></span>ON NOW</span>'
+    :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">⟲</button>`:""}`
+    :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
+  const sub=[t.area,t.comment?"“"+pESC(t.comment)+"”":""].filter(Boolean).join(" · ");
+  return `<div class="tgrid"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div>
+    <div class="tc n">${pESC(t.emp)}${sub?`<span class="sub">${sub}</span>`:""}</div>
+    <div class="tc c-ros">${t.rs?fmtT(t.rs)+"–"+fmtT(t.re||""):'<span class="tc f">—</span>'}${opts.date?`<span class="sub">${stDate(t.date)}</span>`:""}</div>
+    <div class="tc">${fmtT(t.start||"")}</div><div class="tc">${t.onClock?"…":fmtT(t.end||"")}</div>
+    <div class="tc c-brk">${t.breakMins!=null?(t.breakMins?t.breakMins+"m":'<span class="tc f">0</span>'):'<span class="tc f">—</span>'}</div>
+    <div class="tc">${t.hours!=null?fH(t.hours)+" h":"—"}</div>
+    <div class="vs c-vs">${vsRota(t)}</div>
+    <div class="tc c-cost">${tCost(t)}</div>
+    <div class="tact">${st}</div></div>`;
+}
+function tNoShow(n){
+  return `<div class="tgrid ns"><div class="av o">${ini(n.emp)}</div><div class="tc n">${pESC(n.emp)}<span class="sub">${n.area||""}</span></div>
+    <div class="tc c-ros">${fmtT(n.rs)}–${fmtT(n.re)}</div><div class="tc f">—</div><div class="tc f">—</div><div class="tc c-brk"></div><div class="tc f">—</div>
+    <div class="vs c-vs"><span class="clk miss">NO CLOCK-IN</span></div><div class="tc c-cost"></div><div class="tact"><span class="chip">ON THE ROTA</span></div></div>`;
+}
+const T_HEAD=`<div class="tgrid hd"><span></span><span>Who</span><span class="c-ros">Rostered</span><span>In</span><span>Out</span><span class="c-brk">Break</span><span>Hours</span><span class="c-vs">vs the rota</span><span class="c-cost">Cost</span><span>Status</span></div>`;
+function tSeg(){
+  document.querySelectorAll("#t-seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===TPAGE)));
+  ["day","approve","req"].forEach(p=>{const e=document.getElementById("t-page-"+p);if(e)e.style.display=p===TPAGE?"":"none";});
+}
+document.getElementById("t-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;TPAGE=b.dataset.p;renderTimes();});
 async function renderTimes(){
+  tSeg();
+  if(!NEEDS)loadNeeds().then(paintBadges).catch(()=>{});else paintBadges();
+  if(TPAGE==="approve")return renderApprove();
+  if(TPAGE==="req")return renderReqs();
   const el=document.getElementById("t-list"),sum=document.getElementById("t-sum");
   const date=document.getElementById("t-date").value||today();
-  let ts=null;
-  if(LIVE&&atLeast("super")){
-    document.getElementById("t-status").textContent="Reading the clock…";
-    try{ts=await api({fn:"timesheets",date:date});document.getElementById("t-status").textContent="";}
-    catch(e){document.getElementById("t-status").textContent="";
-      el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read the timesheets: '+e.message+'</p>';sum.innerHTML="";return;}
-  }else{
-    ts=[{id:1,emp:"Jack Anderson",start:date+"T16:02:00",end:null,onClock:true,approved:false,comment:""},
-        {id:2,emp:"Emma Spencer",start:date+"T17:48:00",end:null,onClock:true,approved:false,comment:""},
-        {id:3,emp:"Flor",start:date+"T10:58:00",end:date+"T17:06:00",onClock:false,hours:5.9,approved:true,comment:""},
-        {id:4,emp:"Jorge Luque",start:date+"T17:01:00",end:date+"T23:12:00",onClock:false,hours:5.95,approved:false,comment:"Stayed for the last table"}];
-  }
+  let v=null;
+  document.getElementById("t-status").textContent="Reading the clock…";
+  try{v=await getSheets(date,date);document.getElementById("t-status").textContent="";}
+  catch(e){document.getElementById("t-status").textContent="";
+    el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read the timesheets: '+pESC(e.message)+'</p>';sum.innerHTML="";return;}
+  const ts=v.sheets.filter(t=>!t.date||t.date===date),ns=(v.noshow||[]).filter(n=>n.date===date);
   const on=ts.filter(t=>t.onClock).length;
   const toA=ts.filter(t=>!t.onClock&&!t.approved).length;
   const hrs=ts.reduce((u,t)=>u+(t.hours||0),0);
-  const cost=ts.reduce((u,t)=>u+(t.cost||0),0);
+  const late=ts.filter(t=>t.rs&&minsBetween(t.start,t.rs)>5).length;
+  const cost=ts.reduce((u,t)=>u+(t.cost||t.est||0),0),fin=ts.filter(t=>!t.onClock),exact=fin.length&&fin.every(t=>t.cost);
   sum.innerHTML=
    `<div class="tile"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
-    <div class="tile"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}</div></div>
-    <div class="tile"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">${toA?"tap Approve on a row":"all approved"}</div></div>`
-   +(atLeast("mgr")?`<div class="tile"><div class="k">Clocked cost</div><div class="v">${cost?"£"+Math.round(cost).toLocaleString("en-GB"):"—"}</div><div class="s">what the day really cost</div></div>`:"");
+    <div class="tile"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}${toA?" · "+toA+" to approve":""}</div></div>
+    <div class="tile"><div class="k">Late · no-shows</div><div class="v"${late||ns.length?' style="color:var(--warn)"':''}>${late} · ${ns.length}</div><div class="s">${late||ns.length?"against the rota":"everyone on time"}</div></div>`
+   +(atLeast("mgr")?`<div class="tile"><div class="k">What the day cost</div><div class="v">${cost?(exact?"":"≈")+gbp(cost):"—"}</div><div class="s">${!fin.length?"once people clock out":exact?"approved, priced by Deputy":"≈ = estimate until approved"}</div></div>`
+     :`<div class="tile" data-tp="approve" style="cursor:pointer"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">this day · tap for all</div></div>`);
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
   const abtns=[];
   if(apIds.length>=2)abtns.push(`<button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button>`);
   if(atLeast("mgr"))abtns.push(`<button class="btn" id="t-csv">Export the week</button>`,`<button class="btn" id="t-eod">Night summary</button>`);
   act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
-  el.innerHTML=ts.length?
-   `<div class="throw hd"><span></span><span>Who</span><span>In</span><span>Out</span><span>Hours</span><span>Status</span></div>`+
-   ts.map(t=>{
-    const st=t.onClock
-      ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON NOW</span>'
-      :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">⟲</button>`:""}`
-      :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
-    return `<div class="throw"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div><div class="tc n">${t.emp}${t.comment?`<div class="d">${t.comment}</div>`:""}</div><div class="tc">${fmtT(t.start||"")}</div><div class="tc">${t.onClock?"…":fmtT(t.end||"")}</div><div class="tc">${t.hours!=null?fH(t.hours)+" h":"—"}</div><div class="tact">${st}</div></div>`;
-  }).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
+  el.innerHTML=ts.length||ns.length?T_HEAD+ts.map(t=>tRow(t)).join("")+ns.map(tNoShow).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
 }
+async function renderApprove(){
+  const el=document.getElementById("ta-list"),sum=document.getElementById("ta-sum"),act=document.getElementById("ta-actions");
+  const to=today(),from=addDays(to,-13);
+  el.innerHTML='<p class="note" style="text-align:left;margin:6px">Reading two weeks of sheets…</p>';
+  let v=null;try{v=await getSheets(from,to);}catch(e){el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read them: '+pESC(e.message)+'</p>';return;}
+  const wait=v.sheets.filter(t=>!t.onClock&&!t.approved).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?-1:1);
+  if(NEEDS){NEEDS.toApprove=wait.length;paintBadges();}
+  const hrs=wait.reduce((u,t)=>u+(t.hours||0),0),est=wait.reduce((u,t)=>u+(t.est||0),0);
+  const late=wait.filter(t=>t.rs&&minsBetween(t.start,t.rs)>5).length;
+  sum.innerHTML=`<div class="tile"><div class="k">Waiting for approval</div><div class="v"${wait.length?' style="color:var(--warn)"':''}>${wait.length}</div><div class="s">last two weeks</div></div>
+    <div class="tile"><div class="k">Hours waiting</div><div class="v">${fH(hrs)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wait.length?"oldest "+stDate(wait[0].date):"nothing waiting"}</div></div>
+    <div class="tile"><div class="k">Came in late</div><div class="v"${late?' style="color:var(--warn)"':''}>${late}</div><div class="s">check before approving</div></div>`
+    +(atLeast("mgr")?`<div class="tile"><div class="k">Cost waiting</div><div class="v">≈${gbp(est)}</div><div class="s">at real rates</div></div>`:"");
+  const ids=wait.filter(t=>t.id).map(t=>t.id);
+  act.innerHTML=ids.length>=2?`<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px"><button class="btn gold" id="ta-apall" data-ids="${ids.join(",")}">Approve all ${ids.length}</button></div>`:"";
+  if(!wait.length){el.innerHTML='<p class="note" style="text-align:left;margin:6px">All approved — nothing left behind ✦</p>';return;}
+  const byD={};wait.forEach(t=>(byD[t.date]=byD[t.date]||[]).push(t));
+  el.innerHTML=Object.keys(byD).sort().map(d=>{const L=byD[d];const di=L.filter(t=>t.id).map(t=>t.id);
+    return `<div class="tday">${stDate(d)} · ${L.length} sheet${L.length>1?"s":""}${di.length>=2?`<button class="btn" data-apday="${di.join(",")}">Approve these ${di.length}</button>`:""}</div>`+T_HEAD+L.map(t=>tRow(t)).join("");}).join("");
+}
+async function renderReqs(){
+  const el=document.getElementById("tr-list");
+  if(!NEEDS){el.innerHTML='<p class="note" style="text-align:left;margin:6px">Checking requests…</p>';try{await loadNeeds();}catch(e){el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t check: '+pESC(e.message)+'</p>';return;}}
+  paintBadges();
+  const it=needsItems(NEEDS,{});
+  el.innerHTML=it.join("")||'<p class="note" style="text-align:left;margin:6px">No requests waiting — holidays, time off, swaps and open-shift offers land here.</p>';
+}
+document.getElementById("t-sum").addEventListener("click",e=>{const t=e.target.closest("[data-tp]");if(t){TPAGE=t.dataset.tp;renderTimes();}});
+async function approveMany(b,label){
+  if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
+  if(!b.dataset.armed){b.dataset.armed="1";const was=b.textContent;b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=was;}},4000);return;}
+  const ids=b.dataset.ids.split(",").map(Number);b.disabled=true;
+  let done=0;
+  for(const id of ids){
+    b.textContent=`Approving ${done+1} of ${ids.length}…`;
+    try{await apiPost({fn:"approve",id:id});done++;}
+    catch(err){toast("Stopped at one that failed: "+err.message);break;}
+  }
+  toast(done===ids.length?`All ${done} approved — they're in Deputy now`:`Approved ${done} of ${ids.length}`);
+  Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;
+  renderTimes();
+}
+document.getElementById("t-page-approve").addEventListener("click",e=>{
+  const all=e.target.closest("#ta-apall");if(all){all.dataset.ids=all.dataset.ids;approveMany(all);return;}
+  const day=e.target.closest("[data-apday]");if(day){day.dataset.ids=day.dataset.apday;approveMany(day);}
+});
 document.getElementById("t-date").onchange=renderTimes;
 function tShift(n){const td=document.getElementById("t-date");const d=new Date((td.value||today())+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);td.value=d.toISOString().slice(0,10);renderTimes();}
 document.getElementById("t-prev").onclick=()=>tShift(-1);
@@ -1320,19 +1768,9 @@ document.getElementById("t-actions").addEventListener("click",async e=>{
     tNight().catch(err=>toast("Couldn't write it: "+err.message));return;
   }
   const b=e.target.closest("#t-apall");if(!b)return;
-  if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
-  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Approve all "+b.dataset.ids.split(",").length;}},4000);return;}
-  const ids=b.dataset.ids.split(",").map(Number);b.disabled=true;
-  let done=0;
-  for(const id of ids){
-    b.textContent=`Approving ${done+1} of ${ids.length}…`;
-    try{await apiPost({fn:"approve",id:id});done++;}
-    catch(err){toast("Stopped at one that failed: "+err.message);break;}
-  }
-  toast(done===ids.length?`All ${done} approved — they're in Deputy now`:`Approved ${done} of ${ids.length}`);
-  renderTimes();
+  approveMany(b);
 });
-document.getElementById("t-list").addEventListener("click",async e=>{
+async function tApproveClick(e){
   const ap=e.target.closest("button[data-ap]"),un=e.target.closest("button[data-un]");
   const b=ap||un;if(!b)return;
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
@@ -1340,9 +1778,12 @@ document.getElementById("t-list").addEventListener("click",async e=>{
   try{
     await apiPost({fn:ap?"approve":"unapprove",id:+(ap?b.dataset.ap:b.dataset.un)});
     toast(ap?"Approved — it's in Deputy now":"Approval undone");
+    Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;
     renderTimes();
   }catch(err){toast("Couldn't: "+err.message);b.disabled=false;if(ap)b.textContent="Approve";}
-});
+}
+document.getElementById("t-list").addEventListener("click",tApproveClick);
+document.getElementById("ta-list").addEventListener("click",tApproveClick);
 
 /* ================= team (managers, mirrored from Deputy, read-only) ================= */
 let PEOPLE=null;
@@ -1361,37 +1802,69 @@ function tenure(start){
   if(days<365)return Math.round(days/30.4)+" months here";
   const y=Math.floor(days/365.25);return y+(y===1?" year":" years")+" here";
 }
+async function peopleLoad(force){
+  if(!PEOPLE){const c=cacheGet("people");if(c)PEOPLE=c;}
+  if(PEOPLE&&!force)return PEOPLE;
+  const fresh=await api({fn:"people"});
+  PEOPLE=fresh;cacheSet("people",fresh);
+  return PEOPLE;
+}
+function weekOf(name){
+  let n=0,h=0,next=null;const vc={};
+  Object.keys(WEEK).sort().forEach(d=>(WEEK[d]||[]).forEach(s=>{
+    if(s.open||!s.emp)return;
+    if(s.emp!==name&&first(s.emp).toLowerCase()!==first(name).toLowerCase())return;
+    const dh=hourOf(s.end,d)-hourOf(s.start,d);if(dh>16||dh<=0)return;
+    n++;h+=dh;vc[venueOf(s)]=(vc[venueOf(s)]||0)+1;
+    if(!next&&new Date(s.end)>new Date())next=Object.assign({date:d},s);
+  }));
+  const main=Object.keys(vc).sort((a,b)=>vc[b]-vc[a])[0]||null;
+  return {n,h,next,main};
+}
 async function renderTeam(){
   const el=document.getElementById("tm-list"),sum=document.getElementById("tm-sum");
-  let ps=PEOPLE;
-  if(!ps){
-    if(LIVE&&atLeast("mgr")){
-      el.innerHTML='<p class="note" style="text-align:left;margin:6px">Reading the team…</p>';
-      try{ps=PEOPLE=await api({fn:"people"});}
-      catch(e){el.innerHTML='<p class="note" style="text-align:left;margin:6px">The team mirror arrives with the next backend update — one deploy away.</p>';sum.innerHTML="";return;}
-    }else{
-      ps=[{name:"Jack Anderson",dob:"1998-12-19",start:"2024-03-02",mobile:"07700 900001"},
-          {name:"Emma Spencer",dob:"2001-05-22",start:"2025-07-14",mobile:"07700 900002"},
-          {name:"Flor Reyes",dob:"1996-12-28",start:"2023-11-01",mobile:"07700 900003"},
-          {name:"Jorge Luque",dob:"1994-02-11",start:"2024-09-20",mobile:"07700 900004"},
-          {name:"Rafi Costa",dob:"1999-08-03",start:"2026-11-30",mobile:"07700 900005"}];
+  let ps=null;
+  if(LIVE&&atLeast("mgr")){
+    if(!PEOPLE){const c=cacheGet("people");if(c)PEOPLE=c;}
+    if(PEOPLE){ps=PEOPLE;
+      peopleLoad(true).then(()=>{if(document.getElementById("v-team").classList.contains("on"))paintTeam(PEOPLE);}).catch(()=>{});}
+    else{
+      el.innerHTML='<p class="note" style="text-align:left;margin:6px">Reading the team from Deputy — first time only, then it opens instantly…</p>';
+      try{ps=await peopleLoad();}
+      catch(e){el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read the team: '+pESC(e.message)+'</p>';sum.innerHTML="";return;}
     }
+  }else{
+    ps=[{name:"Jack Anderson",dob:"1998-12-19",start:"2024-03-02",mobile:"07700 900001"},
+        {name:"Emma Spencer",dob:"2001-05-22",start:"2025-07-14",mobile:"07700 900002"},
+        {name:"Flor",dob:"1996-12-28",start:"2023-11-01",mobile:"07700 900003"},
+        {name:"Jorge Luque",dob:"1994-02-11",start:"2024-09-20",mobile:"07700 900004"},
+        {name:"Rafi Hossain",dob:"1999-08-03",start:"2026-11-30",mobile:"07700 900005"}];
   }
-  const soon=ps.map(p=>({p,d:bdayIn(p.dob)})).filter(x=>x.d!=null&&x.d<=30).sort((a,b)=>a.d-b.d);
+  paintTeam(ps);
+}
+function paintTeam(ps){
+  const el=document.getElementById("tm-list"),sum=document.getElementById("tm-sum");
+  const rows=ps.map(p=>Object.assign({p,bd:bdayIn(p.dob)},weekOf(p.name)));
+  const soon=rows.filter(x=>x.bd!=null&&x.bd<=30).sort((a,b)=>a.bd-b.bd);
+  const onWk=rows.filter(x=>x.n).length;
   const newest=[...ps].filter(p=>p.start).sort((a,b)=>b.start<a.start?-1:1)[0];
   sum.innerHTML=
-   `<div class="tile"><div class="k">The team</div><div class="v">${ps.length}</div><div class="s">on the books</div></div>
-    <div class="tile"><div class="k">Birthdays soon</div><div class="v"${soon.length?' style="color:var(--gold)"':''}>${soon.length}</div><div class="s">${soon.length?first(soon[0].p.name)+(soon[0].d===0?" — today! 🎂":" in "+soon[0].d+"d"):"none in 30 days"}</div></div>
+   `<div class="tile"><div class="k">The team</div><div class="v">${ps.length}</div><div class="s">active in Deputy</div></div>
+    <div class="tile"><div class="k">On the rota this week</div><div class="v">${onWk}</div><div class="s">${ps.length-onWk} not rostered</div></div>
+    <div class="tile"><div class="k">Birthdays soon</div><div class="v"${soon.length?' style="color:var(--warn)"':''}>${soon.length}</div><div class="s">${soon.length?first(soon[0].p.name)+(soon[0].bd===0?" — today! 🎂":" in "+soon[0].bd+"d"):"none in 30 days"}</div></div>
     <div class="tile"><div class="k">Newest</div><div class="v" style="font-size:19px">${newest?first(newest.name):"—"}</div><div class="s">${newest?tenure(newest.start):""}</div></div>`;
-  const sorted=[...ps].sort((a,b)=>{const da=bdayIn(a.dob),db=bdayIn(b.dob);return (da==null?999:da)-(db==null?999:db);});
-  el.innerHTML=sorted.map(p=>{
-    const d=bdayIn(p.dob);
-    const bchip=d!=null&&d<=30?`<span class="chip mgr">🎂 ${d===0?"TODAY":"in "+d+"d"}</span>`:"";
-    const tel=p.mobile?`<a href="tel:${String(p.mobile).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${p.mobile}</a>`:'<span style="color:var(--faint)">no number</span>';
-    return `<div class="row prow" data-pid="${p.id||""}" data-pname="${p.name}" style="cursor:pointer"><div class="av">${ini(p.name)}</div><div class="who"><div class="n">${p.name}</div><div class="d">${tenure(p.start)||""}</div></div>${bchip}<div class="tm">${tel}</div></div>`;
-  }).join("")||'<p class="note" style="text-align:left;margin:6px">Nobody yet.</p>';
+  rows.sort((a,b)=>(b.n-a.n)||a.p.name.localeCompare(b.p.name));
+  const vcol=Object.fromEntries(VENUES);
+  el.innerHTML=`<div class="tmrow hd"><span></span><span>Person</span><span class="c-wk">This week</span><span class="c-nx">Next shift</span><span class="c-bd">Birthday</span><span style="justify-self:end">Phone</span></div>`+
+  rows.map(x=>{const p=x.p;
+    const tel=p.mobile?`<a class="tel" href="tel:${String(p.mobile).replace(/\s/g,"")}">${pESC(p.mobile)}</a>`:'<span class="tel" style="color:var(--faint);font-weight:500">no number</span>';
+    const nx=x.next?`${stDate(x.next.date)} · ${fmtT(x.next.start)}<span class="d" style="display:block">${venueOf(x.next)}${x.next.area?" · "+x.next.area:""}</span>`:'<span class="d">—</span>';
+    const bd=x.bd==null?'<span class="d">—</span>':x.bd===0?'<span class="chip mgr">🎂 TODAY</span>':x.bd<=30?`<span class="chip mgr">🎂 in ${x.bd}d</span>`:`<span class="d">${+p.dob.slice(8)} ${new Date(p.dob+"T12:00:00Z").toLocaleString("en-GB",{month:"short",timeZone:"UTC"})}</span>`;
+    return `<div class="tmrow prow" data-pid="${p.id||""}" data-pname="${pESC(p.name)}"><div class="av">${ini(p.name)}</div>
+      <div><div class="n">${pESC(p.name)}</div><div class="d">${tenure(p.start)||""}${x.main?` · <span class="dot" style="display:inline-block;background:${vcol[x.main]}"></span> ${x.main}`:""}</div></div>
+      <div class="c c-wk">${x.n?x.n+" shift"+(x.n>1?"s":"")+" · "+fH(x.h)+" h":'<span class="d">not rostered</span>'}</div>
+      <div class="c c-nx">${nx}</div><div class="c c-bd">${bd}</div>${tel}</div>`;}).join("")||'<p class="note" style="text-align:left;margin:6px">Nobody yet.</p>';
 }
-
 /* ===== one person's file (managers; mirrored read-only from Deputy) ===== */
 const PM=document.getElementById("pmodal");
 document.getElementById("pm-close").onclick=()=>PM.classList.remove("on");
@@ -1425,10 +1898,10 @@ async function openProfile(pid,pname){
   }
   document.getElementById("pm-sub").textContent=[tenure(d.start),d.dob?"born "+d.dob.slice(8)+"/"+d.dob.slice(5,7)+"/"+d.dob.slice(0,4):null].filter(Boolean).join(" · ");
   let h="";
-  const tel=d.mobile?`<a href="tel:${String(d.mobile).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.mobile)}</a>`:'<span style="color:var(--faint)">none on file</span>';
-  const mail=d.email?`<a href="mailto:${pESC(d.email)}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.email)}</a>`:'<span style="color:var(--faint)">none on file</span>';
+  const tel=d.mobile?`<a href="tel:${String(d.mobile).replace(/\s/g,"")}" style="color:var(--txt);text-decoration:none;font-weight:700">${pESC(d.mobile)}</a>`:'<span style="color:var(--faint)">none on file</span>';
+  const mail=d.email?`<a href="mailto:${pESC(d.email)}" style="color:var(--txt);text-decoration:none;font-weight:700">${pESC(d.email)}</a>`:'<span style="color:var(--faint)">none on file</span>';
   h+=pCard("Contact",pLine("Mobile",tel)+pLine("Email",mail)+(d.address?pLine("Address",pESC(d.address)):""));
-  if(d.emergency)h+=pCard("Emergency contact",pLine(pESC(d.emergency.name||"On file"),d.emergency.phone?`<a href="tel:${String(d.emergency.phone).replace(/\s/g,"")}" style="color:var(--gold);text-decoration:none;font-weight:700">${pESC(d.emergency.phone)}</a>`:"—"));
+  if(d.emergency)h+=pCard("Emergency contact",pLine(pESC(d.emergency.name||"On file"),d.emergency.phone?`<a href="tel:${String(d.emergency.phone).replace(/\s/g,"")}" style="color:var(--txt);text-decoration:none;font-weight:700">${pESC(d.emergency.phone)}</a>`:"—"));
   if(d.pay&&d.pay.length)h+=pCard("Pay — managers only",d.pay.map(p=>pLine(pESC(p.title||"Base"),(p.annual?pMoney(p.annual)+"/yr":p.hourly?pMoney(p.hourly)+"/h":"—")+(p.since?` <span style="color:var(--faint);font-weight:400">since ${p.since}</span>`:""))).join(""));
   const bal=Object.entries(d.leave||{}).filter(([k,v])=>Math.abs(v)>=0.5);
   if(bal.length)h+=pCard("Leave balance",bal.map(([k,v])=>pLine(pESC(k.replace("UK Holiday Policy","Holiday").replace(/\s*\(([^)]+)\)/," · $1")),fH(v)+" h"+(v>0?" ≈ "+Math.round(v/8*2)/2+" days":""))).join(""));
@@ -1460,44 +1933,69 @@ function bPersist(date){
     fetch(CFG.url,{method:"POST",redirect:"follow",
       body:JSON.stringify({code:CFG.code,fn:"draftsave",mon:DRAFT.mon,date:date,shifts:DRAFT.days[date]||[],covers:(DRAFT.covers&&DRAFT.covers[date]!=null)?DRAFT.covers[date]:""})})
       .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);
+        if(DRAFT)DRAFT.saved=new Date().toISOString();
         bstatus("Saved ✓ "+new Date().toTimeString().slice(0,5));})
       .catch(()=>bstatus("Save failed — kept on this device"));
   },1200);
 }
-async function bOpen(){
-  const mon=monday(document.getElementById("b-mon").value||today());
-  document.getElementById("b-mon").value=mon;
-  bstatus("Opening…");
+/* ===== the Builder IS the rota for managers: live Deputy week or your draft, one page ===== */
+let BMODE="live",BMODEW={},BLOADING=null;
+function liveAsDraft(){
+  const mon=ROTAMON||monday(today());const days={};
+  for(let i=0;i<7;i++){const d=addDays(mon,i);
+    days[d]=(WEEK[d]||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
+      segs:[{a:s.area||"",s:fmtT(s.start),e:fmtT(s.end)}]}));}
+  return {mon:mon,days:days,covers:(DRAFT&&DRAFT.mon===mon&&DRAFT.covers)||{}};
+}
+const bData=()=>BMODE==="draft"&&DRAFT?DRAFT:liveAsDraft();
+async function bLoadDraft(mon){
   let d=null;
   if(LIVE){try{d=await api({fn:"draft",mon:mon});}catch(e){}}
-  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days,covers:d.covers||{}};bstatus("Draft last saved "+String(d.saved||"").slice(0,16).replace("T"," "));}
-  else{
-    let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
-    if(loc&&loc.mon===mon){DRAFT=loc;bstatus("Draft from this device");}
-    else if(LIVE&&atLeast("mgr")){bstatus("Copying this week's live rota…");bRender();return bFromLive();}
-    else{DRAFT={mon:mon,days:Object.fromEntries([...Array(7)].map((_,i)=>[addDays(mon,i),[]])),covers:{}};bstatus("Empty week — add shifts, or start from the live rota");}
+  if(d&&Object.values(d.days).some(l=>l.length)){DRAFT={mon:mon,days:d.days,covers:d.covers||{}};DRAFT.saved=d.saved;}
+  else{let loc=null;try{loc=JSON.parse(localStorage.getItem("cuadrilla-draft")||"null")}catch(e){}
+    DRAFT=(loc&&loc.mon===mon&&Object.values(loc.days||{}).some(l=>l.length))?loc:null;}
+}
+async function bSync(){
+  const mon=ROTAMON||monday(today());
+  document.getElementById("b-mon").value=mon;
+  document.getElementById("b-wklabel").textContent=weekLabel(mon);
+  if(!SELECTED||SELECTED<mon||SELECTED>addDays(mon,6))SELECTED=(today()>=mon&&today()<=addDays(mon,6))?today():mon;
+  if(!DRAFT||DRAFT.mon!==mon){
+    if(BLOADING!==mon){BLOADING=mon;bRender();await bLoadDraft(mon);BLOADING=null;}
+    if(ROTAMON&&ROTAMON!==mon)return;
   }
+  if(BMODEW[mon])BMODE=BMODEW[mon];else BMODE=DRAFT?"draft":"live";
   bRender();
   if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
     api({fn:"avail"}).then(a=>{BAVAIL=a||{};bRender();}).catch(()=>{});
 }
+function bOpen(){return bSync();}
+function bSetMode(m){
+  const mon=ROTAMON||monday(today());
+  BMODE=m;BMODEW[mon]=m;
+  if(m==="draft"&&!DRAFT){DRAFT=liveAsDraft();Object.keys(DRAFT.days).forEach(d=>bPersist(d));
+    toast("Draft started from the live rota — edit away, Deputy stays exactly as it is");}
+  bRender();
+}
+document.getElementById("b-mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)bSetMode(b.dataset.m);});
 async function bFromLive(srcMonArg){
-  const mon=monday(document.getElementById("b-mon").value||today());
-  document.getElementById("b-mon").value=mon;
+  const mon=ROTAMON||monday(today());
   const srcMon=srcMonArg?monday(srcMonArg):mon;
   bstatus(srcMon===mon?"Reading the rota…":"Copying the week of "+srcMon+"…");
   let wk=null;
-  if(LIVE){try{wk=await api({fn:"week",start:srcMon});}catch(e){}}
-  if(!wk)wk=WEEK;
-  const demoDays=wk===WEEK?Object.keys(WEEK).sort():null;
+  if(srcMon===mon)wk=WEEK;
+  else if(LIVE){try{wk=await api({fn:"week",start:srcMon});}catch(e){}}
+  if(!wk){bstatus("Couldn't read that week");return;}
+  const demoDays=!LIVE?Object.keys(WEEK).sort():null;
   DRAFT={mon:mon,days:{},covers:(DRAFT&&DRAFT.mon===mon&&DRAFT.covers)||{}};
   for(let i=0;i<7;i++){const d=addDays(mon,i),sd=demoDays?demoDays[i]:addDays(srcMon,i);
     DRAFT.days[d]=((wk&&wk[sd])||[]).map(s=>({emp:s.open?null:s.emp,venue:venueOf(s),note:s.comment||"",
       segs:[{a:s.area||"",s:fmtT(s.start),e:fmtT(s.end)}]}));
   }
+  BMODE="draft";BMODEW[mon]="draft";
   bRender();
   Object.keys(DRAFT.days).forEach(d=>bPersist(d));
-  toast(srcMon===mon?"Copied the rota into a draft — edits stay here, Deputy is untouched"
+  toast(srcMon===mon?"Copied the rota into your draft — Deputy is untouched"
     :"Copied the week of "+srcMon+" as this week's draft — same pattern, new dates");
 }
 document.getElementById("b-copy").onclick=()=>{
@@ -1518,54 +2016,76 @@ function bToggleSec(name,row){
 }
 function bRender(){
   const el=document.getElementById("btable");
-  if(!DRAFT){el.innerHTML="";return;}
-  const days=Object.keys(DRAFT.days).sort();
+  const D=bData();
+  const live=!(BMODE==="draft"&&DRAFT);
+  document.querySelectorAll("#b-mode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===(live?"live":"draft"))));
+  const mn=document.getElementById("b-modenote");
+  if(mn)mn.textContent=BLOADING?"opening…":live?"exactly what Deputy holds — click any shift to plan changes in a draft":"your plan — Deputy never changes from here";
+  if(live)bstatus(LIVE?"Read from Deputy":"Demo week");
+  else if(DRAFT&&DRAFT.saved)bstatus("Draft saved "+String(DRAFT.saved).slice(0,16).replace("T"," "));
+  const days=Object.keys(D.days).sort();
   const pv={};
-  days.forEach(d=>(DRAFT.days[d]||[]).forEach(s=>{if(!s.emp)return;(pv[s.emp]=pv[s.emp]||{})[s.venue]=(pv[s.emp][s.venue]||0)+1;}));
+  days.forEach(d=>(D.days[d]||[]).forEach(s=>{if(!s.emp)return;(pv[s.emp]=pv[s.emp]||{})[s.venue]=(pv[s.emp][s.venue]||0)+1;}));
   const mainV=c=>Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||"Cocina";
   const chip=(d,i,s)=>{
     const sg=(s.segs||[]).map(g=>`<span class="sg">${g.s}–${g.e}${g.a?` <b>${g.a}</b>`:""}</span>`).join("");
     const na=s.emp&&(BAVAIL[s.emp]||[]).includes(d)?" noav":"";
     return `<button class="bsh v-${s.venue}${s.emp?"":" open"}${na}" data-d="${d}" data-i="${i}"${na?' title="They said they can\'t do this day"':''}>${sg||"—"}${s.note?`<span class="nt">${s.note}</span>`:""}</button>`;};
   const cell=(d,who)=>{
-    const list=(DRAFT.days[d]||[]).map((s,i)=>({s,i})).filter(x=>who===null?!x.s.emp:x.s.emp===who);
+    const list=(D.days[d]||[]).map((s,i)=>({s,i})).filter(x=>who===null?!x.s.emp:x.s.emp===who);
     return `<td>${list.map(x=>chip(d,x.i,x.s)).join("")}<button class="badd" data-d="${d}" data-p="${who==null?"":who}" aria-label="Add shift ${bdw(d)}">+</button></td>`;};
   const span=days.length+2;
   const vcol=Object.fromEntries(VENUES);
-  let h=`<colgroup><col class="cwho">${days.map(d=>`<col${(DRAFT.days[d]||[]).length?"":' class="cnar"'}>`).join("")}<col class="cwk"></colgroup>`;
-  h+="<thead><tr><th>Who</th>"+days.map(d=>`<th>${bdw(d)}</th>`).join("")+"<th>Week</th></tr></thead><tbody>";
+  let h=`<colgroup><col class="cwho">${days.map(d=>`<col class="${(D.days[d]||[]).length?"":"cnar"}${d===SELECTED?" csel":""}">`).join("")}<col class="cwk"></colgroup>`;
+  h+="<thead><tr><th>Who</th>"+days.map(d=>`<th class="bdh${d===SELECTED?" sel":""}" data-day="${d}" title="Show this day's timeline">${bdw(d)}${atLeast("mgr")&&LIVE?'<span class="bdp">…</span><span class="bds"></span>':""}</th>`).join("")+"<th>Week</th></tr></thead><tbody>";
   for(const vn of BV){
     const people=Object.keys(pv).filter(p=>mainV(pv[p])===vn).sort((a,b)=>a.localeCompare(b));
     if(!people.length)continue;
-    const vh=people.reduce((t,p)=>t+days.reduce((u,d)=>u+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((w,s)=>w+shH(s),0),0),0);
+    const vh=people.reduce((t,p)=>t+days.reduce((u,d)=>u+(D.days[d]||[]).filter(s=>s.emp===p).reduce((w,s)=>w+shH(s),0),0),0);
     const closed=!!BSECC[vn];
     h+=`<tr class="bsec${closed?" closed":""}" data-v="${vn}"><td colspan="${span}"><span class="bsl"><span class="dot" style="background:${vcol[vn]||"var(--gold)"}"></span>${vn}<span class="ct2">${people.length} people · ${fH(vh)} h</span><i class="chev">⌄</i></span></td></tr>`;
     for(const p of people){
-      const wk=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>s.emp===p).reduce((u,s)=>u+shH(s),0),0);
+      const wk=days.reduce((t,d)=>t+(D.days[d]||[]).filter(s=>s.emp===p).reduce((u,s)=>u+shH(s),0),0);
       h+=`<tr data-sec="${vn}"${closed?' class="hidden"':''}><td><div class="pn">${p}</div><div class="ph">${vn}</div></td>`+days.map(d=>cell(d,p)).join("")+`<td class="ph" style="font-weight:700;color:var(--txt)">${fH(wk)} h</td></tr>`;
     }
   }
-  const nOpen=days.reduce((t,d)=>t+(DRAFT.days[d]||[]).filter(s=>!s.emp).length,0);
+  const nOpen=days.reduce((t,d)=>t+(D.days[d]||[]).filter(s=>!s.emp).length,0);
   const oc=!!BSECC.Open;
   h+=`<tr class="bsec${oc?" closed":""}" data-v="Open"><td colspan="${span}"><span class="bsl" style="color:var(--warn)">Open shifts<span class="ct2">${nOpen} to cover</span><i class="chev">⌄</i></span></td></tr>`;
   h+=`<tr data-sec="Open"${oc?' class="hidden"':''}><td><div class="pn" style="color:var(--warn)">Unassigned</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
-  h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
+  h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=D.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
   h+=`<tr class="bfoot"><td>Covers that day</td>`+days.map(d=>{
-    const cov=DRAFT.covers?DRAFT.covers[d]:null;
-    const ppl=new Set((DRAFT.days[d]||[]).filter(s=>s.emp).map(s=>s.emp)).size;
+    const cov=D.covers?D.covers[d]:null;
+    const ppl=new Set((D.days[d]||[]).filter(s=>s.emp).map(s=>s.emp)).size;
     const need=cov?Math.max(2,Math.ceil(cov/(SITE.coversPerFloor||14))):null;
-    return `<td><input class="cov" data-d="${d}" type="number" min="0" max="999" inputmode="numeric" placeholder="—" value="${cov!=null?cov:""}">${need?`<div class="ph"${ppl<need?' style="color:var(--warn);font-weight:700"':""}>≈${need} on the floor · ${ppl} drafted</div>`:""}</td>`;
+    return `<td><input class="cov" data-d="${d}" type="number" min="0" max="999" inputmode="numeric" placeholder="—" value="${cov!=null?cov:""}"${live?' title="Covers live in your draft — switch to My draft"':""}>${need?`<div class="ph"${ppl<need?' style="color:var(--warn);font-weight:700"':""}>≈${need} on the floor · ${ppl} on</div>`:""}</td>`;
   }).join("")+`<td class="ph">guide: 1 per ~${SITE.coversPerFloor||14} covers</td></tr>`;
   el.innerHTML=h+"</tbody>";
+  days.forEach(d=>{const m=moneyOf(d);if(m)paintDayMoney(d,m);});
   bGuards(days);
+  bDay();
+}
+/* the selected day's timeline sits under the grid */
+function bDay(){
+  const hd=document.getElementById("b-dayhd"),box=document.getElementById("b-day");if(!hd||!box)return;
+  const d=SELECTED;if(!d){hd.innerHTML="";box.innerHTML="";return;}
+  const live=!(BMODE==="draft"&&DRAFT);
+  let list;
+  if(live)list=WEEK[d]||[];
+  else list=[].concat(...(DRAFT.days[d]||[]).map(s=>(s.segs||[]).filter(g=>g.s&&g.e).map(g=>({emp:s.emp,open:!s.emp,venue:s.venue,area:g.a,comment:s.note,
+    start:d+"T"+g.s+":00",end:(g.e<=g.s?addDays(d,1):d)+"T"+g.e+":00"}))));
+  const sm=daySum(d,list),m=moneyOf(d),tg=moneyTag(d,m);
+  const dt=new Date(d+"T12:00:00Z");
+  hd.innerHTML=`<span class="dt">${DOW[(dt.getUTCDay()+6)%7]} ${dt.getUTCDate()} ${dt.toLocaleString("en-GB",{month:"long",timeZone:"UTC"})}</span><span><b>${sm.people}</b> people</span><span><b>${fH(sm.hrs)} h</b> ${live?"rostered":"in the draft"}</span>${sm.open?`<span style="color:var(--warn)"><b style="color:var(--warn)">${sm.open}</b> open</span>`:""}${m&&atLeast("mgr")?`<span>labour <b>£${kfmt(m.labour)}</b>${m.sales?` · sales <b>£${kfmt(m.sales)}</b>${d===today()?" so far":""}`:""}${tg&&m.sales?` · <b style="color:${tg.c==="g"?"var(--good)":"var(--warn)"}">${tg.t}</b>`:""}</span>`:""}`;
+  box.innerHTML=dayCards(d,list)||'<p class="note" style="text-align:left">Nothing rostered this day.</p>';
 }
 /* house-rule guardrails — quiet warnings, never blocks (rules: 12h rest, max 5 days, 48h) */
 function bGuards(days){
   const el=document.getElementById("b-warn");
   if(!el)return;
-  if(!DRAFT){el.innerHTML="";return;}
+  const D=bData();
   const per={};
-  days.forEach((d,di)=>(DRAFT.days[d]||[]).forEach(s=>{
+  days.forEach((d,di)=>(D.days[d]||[]).forEach(s=>{
     if(!s.emp||!(s.segs||[]).length)return;
     const st=toMin(s.segs[0].s),en=toMin(s.segs[s.segs.length-1].e);
     if(st==null||en==null)return;
@@ -1622,13 +2142,23 @@ function bShow(d,i,pre){
 }
 function bHide(){document.getElementById("bmodal").classList.remove("on");BSEL=null;}
 document.getElementById("btable").addEventListener("click",e=>{
-  if(e.target.closest(".cov"))return; // typing covers, not opening a shift
+  const th=e.target.closest("th.bdh");if(th){SELECTED=th.dataset.day;bRender();
+    const hd=document.getElementById("b-dayhd");if(hd&&hd.getBoundingClientRect().top>innerHeight-80)hd.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(e.target.closest(".cov")){if(BMODE!=="draft"||!DRAFT)toast("Covers are part of your draft — switch to My draft to plan them");return;}
   const sec=e.target.closest(".bsec");if(sec){bToggleSec(sec.dataset.v,sec);return;}
-  const sh=e.target.closest(".bsh");if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
-  const ad=e.target.closest(".badd");if(ad)bShow(ad.dataset.d,null,ad.dataset.p);
+  const sh=e.target.closest(".bsh"),ad=e.target.closest(".badd");
+  if(!sh&&!ad)return;
+  if(BMODE!=="draft"||!DRAFT){
+    const fresh=!DRAFT;
+    bSetMode("draft");
+    if(!fresh){toast("Switched to your draft — click the shift there to edit it");return;}
+  }
+  if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
+  bShow(ad.dataset.d,null,ad.dataset.p);
 });
 document.getElementById("btable").addEventListener("change",e=>{
-  const c=e.target.closest(".cov");if(!c||!DRAFT)return;
+  const c=e.target.closest(".cov");if(!c)return;
+  if(BMODE!=="draft"||!DRAFT){bSetMode("draft");}
   DRAFT.covers=DRAFT.covers||{};
   const v=c.value===""?null:Math.max(0,Math.min(999,Math.round(+c.value)));
   if(v==null)delete DRAFT.covers[c.dataset.d];else DRAFT.covers[c.dataset.d]=v;
@@ -1673,6 +2203,9 @@ document.getElementById("bm-save").onclick=()=>{
 };
 document.getElementById("b-open").onclick=bOpen;
 document.getElementById("b-live").onclick=()=>bFromLive();
+document.getElementById("b-prev").onclick=()=>wkGo(addDays(ROTAMON||monday(today()),-7));
+document.getElementById("b-next").onclick=()=>wkGo(addDays(ROTAMON||monday(today()),7));
+document.getElementById("b-today").onclick=()=>wkGo(monday(today()));
 
 /* ================= tabs, settings, toasts ================= */
 const tabs=document.querySelectorAll(".tab");
@@ -1694,7 +2227,7 @@ function show(v){
   });
   tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.v===v)));moveInd();
   if((v==="tonight"||v==="me")&&LIVE&&ROTAMON&&ROTAMON!==monday(today()))wkGo(monday(today()));
-  if(v==="build"&&!DRAFT){document.getElementById("b-mon").value=monday(today());bOpen();}
+  if(v==="build")bSync();
   if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}
   if(v==="team")renderTeam();}
 addEventListener("resize",moveInd);
@@ -1715,9 +2248,11 @@ themebtn.onclick=()=>{const cur=document.documentElement.getAttribute("data-them
 applyTheme();
 /* sidebar rail: collapse to icons on desktop, remembered per device */
 const navminBtn=document.getElementById("navmin");
-function applyNavmin(){const on=!!CFG.navmin;document.body.classList.toggle("navmin",on);
-  if(navminBtn)navminBtn.textContent=on?"⟩":"⟨";moveInd();}
-if(navminBtn)navminBtn.onclick=()=>{CFG.navmin=!CFG.navmin;LS.set(CFG);applyNavmin();};
+function applyNavmin(){const pinned=!!CFG.navpin;document.body.classList.toggle("navmin",!pinned);
+  if(navminBtn){navminBtn.textContent=pinned?"⟨":"⟩";navminBtn.title=pinned?"Let the sidebar fold itself":"Keep the sidebar open";
+    navminBtn.setAttribute("aria-label",navminBtn.title);}moveInd();}
+if(navminBtn)navminBtn.onclick=e=>{e.stopPropagation();CFG.navpin=!CFG.navpin;LS.set(CFG);applyNavmin();
+  toast(CFG.navpin?"Sidebar stays open":"Sidebar folds away — hover to open it");};
 applyNavmin();
 /* rota week navigation */
 document.getElementById("r-prev").onclick=()=>wkGo(addDays(ROTAMON||monday(today()),-7));
@@ -1732,9 +2267,9 @@ document.getElementById("tiles").addEventListener("click",e=>{
   const go=t.dataset.go;
   if(go==="alerts"){const a=document.getElementById("alerts");if(a)a.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(go==="times"&&!atLeast("super"))return;
+  if(go==="rota"&&atLeast("mgr"))go="build";
   show(go);try{location.hash=go}catch(e){}
 });
-// week % chips select that day on the rota
 document.getElementById("weekmoney").addEventListener("click",e=>{
   const i=e.target.closest("i[data-d]");if(!i)return;
   const d=i.dataset.d;SELECTED=d;
@@ -1742,7 +2277,7 @@ document.getElementById("weekmoney").addEventListener("click",e=>{
   document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));
   renderDay(d);
 });
-function fromHash(){const v=(location.hash||"").replace("#","");if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
+function fromHash(){let v=(location.hash||"").replace("#","");if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
@@ -1755,7 +2290,7 @@ document.getElementById("s-save").onclick=async()=>{
   if(CFG.url&&CFG.code){try{await loadLive();show("tonight");}catch(err){toast("Couldn't connect: "+err.message);}}
   else{renderMe();toast("Saved");}
 };
-document.getElementById("s-demo").onclick=()=>{CFG.who="";CFG.role="";LS.set(CFG);demoWeek();show("tonight");toast("Demo data — the real 14–20 Dec week");};
+document.getElementById("s-demo").onclick=()=>{PEOPLE=null;try{localStorage.removeItem("cuadrilla-cache-people")}catch(e){}CFG.who="";CFG.role="";LS.set(CFG);demoWeek();show("tonight");toast("Demo data — the real 14–20 Dec week");};
 document.getElementById("s-prev").onchange=e=>{
   CFG.demoRole=e.target.value;LS.set(CFG);
   if(!LIVE){renderAll(SELECTED||today());toast("Previewing as "+ROLE_NAME[CFG.demoRole]);}
