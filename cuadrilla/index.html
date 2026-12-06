@@ -458,6 +458,16 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
       <div class="avdays" id="av-days"></div>
       <p class="note" style="text-align:left;margin:10px 2px 0">Tap the days you can't work in the next two weeks — whoever builds the rota sees them shaded. Not a day off request; use Request time off for holidays.</p>
     </div></div></div>
+    <div id="push-sec" style="display:none">
+    <h2 class="sec" data-f="mepush">Notifications <i class="chev">⌄</i></h2>
+    <div class="fold" id="f-mepush"><div><div class="card" id="pushcard">
+      <p class="note" id="push-note" style="text-align:left;margin:2px 2px 10px"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn gold" id="push-btn">Turn on notifications</button>
+        <button class="btn" id="push-test" style="display:none">Send a test ping</button>
+      </div>
+    </div></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-settings">
@@ -484,7 +494,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.16 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.17 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -650,13 +660,14 @@ async function apiPost(body){
 async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
-  CFG.who=info.who||"";CFG.role=info.role||"staff";LS.set(CFG);
+  CFG.who=info.who||"";CFG.role=info.role||"staff";if(info.vapid)CFG.vapid=info.vapid;LS.set(CFG);
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   const mon=monday(today());
   WEEK=await api({fn:"week",start:mon});
   LIVE=true;SELECTED=today();
   renderAll(today());
   toast(CFG.who?("Hola "+first(CFG.who)+" — signed in as "+ROLE_NAME[role()]):"Live — this is the real rota");
+  paintPush();
 }
 
 /* ================= rendering ================= */
@@ -1574,6 +1585,57 @@ if(CFG.url&&CFG.code)loadLive().catch(err=>toast("Live connection failed — sho
 fromHash();
 moveInd();
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ================= push notifications ================= */
+const PUSH_SUP="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&location.protocol==="https:";
+function b64ToU8(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const pad="=".repeat((4-s.length%4)%4);const b=atob(s+pad);const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+async function pushState(){
+  if(!PUSH_SUP){
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+    return ios&&!standalone?"install":"unsupported";
+  }
+  if(Notification.permission==="denied")return"blocked";
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?"on":"off";}catch(e){return"off";}
+}
+async function paintPush(){
+  const sec=document.getElementById("push-sec");if(!sec)return;
+  if(!LIVE||!CFG.who||!CFG.vapid){sec.style.display="none";return;}
+  sec.style.display="";
+  const st=await pushState();
+  const note=document.getElementById("push-note"),btn=document.getElementById("push-btn"),tbtn=document.getElementById("push-test");
+  btn.style.display="";tbtn.style.display="none";
+  if(st==="install"){note.textContent="On iPhone: Share → Add to Home Screen, then open the app from its gold icon and the switch appears here.";btn.style.display="none";}
+  else if(st==="unsupported"){note.textContent="This browser can't do notifications — use the home-screen app.";btn.style.display="none";}
+  else if(st==="blocked"){note.textContent="Notifications are blocked for La Cuadrilla in your phone's settings.";btn.style.display="none";}
+  else if(st==="on"){note.textContent="On ✓ — pings for the rota, your requests, and an hour before your shift.";btn.textContent="Turn off";btn.dataset.mode="off";tbtn.style.display="";}
+  else{note.textContent="Get a ping when the rota has news for you, your requests are decided, and an hour before your shift.";btn.textContent="Turn on notifications";btn.dataset.mode="on";}
+}
+const pushBtn=document.getElementById("push-btn");
+if(pushBtn)pushBtn.addEventListener("click",async()=>{
+  try{
+    if(pushBtn.dataset.mode==="off"){
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      if(sub){try{await apiPost({fn:"pushunsub",endpoint:sub.endpoint});}catch(e){}await sub.unsubscribe();}
+      toast("Notifications off");
+    }else{
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){toast("Not allowed — nothing was changed");paintPush();return;}
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.vapid)});
+      await apiPost({fn:"pushsub",sub:sub.toJSON()});
+      toast("On ✓ — send yourself the test ping");
+    }
+  }catch(e){toast("Couldn't switch notifications: "+e.message);}
+  paintPush();
+});
+const pushTest=document.getElementById("push-test");
+if(pushTest)pushTest.addEventListener("click",async()=>{
+  try{await apiPost({fn:"pushtest"});toast("Sent — it should pop up in a few seconds");}
+  catch(e){toast(e.message);}
+});
+paintPush();
 </script>
 </body>
 </html>
