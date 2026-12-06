@@ -68,7 +68,7 @@ html[data-theme=day] .chip.mgr{background:rgba(200,72,54,.16);color:#A6321F}
 html[data-theme=day] .badge.live{background:rgba(16,185,129,.18);color:#0B6E46;border-color:rgba(16,185,129,.4)}
 html[data-theme=day] .badge{background:rgba(200,72,54,.14);color:#A6321F;border-color:rgba(200,72,54,.35)}
 html[data-theme=day] .btn.gold{background:#D7604D;border-color:#D7604D;color:#FFF6F2}
-html[data-theme=day] #bmodal .sheet{background:#E9D4C4}
+html[data-theme=day] #bmodal .sheet,html[data-theme=day] #nmodal .sheet{background:#E9D4C4}
 @media (hover:hover) and (pointer:fine){html[data-theme=day] .btn.gold:hover{background:#E0745F;border-color:#E0745F}}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 110px}
 .greet{margin:4px 2px 16px}
@@ -231,6 +231,10 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
 .bbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 2px 12px}
 .bbar input[type=date]{width:auto;margin:0;padding:8px 10px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px}
 #b-status{color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto}
+#b-warn{margin:10px 0 2px}
+.bwarns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--dim);font-weight:600}
+.wchip{display:inline-flex;gap:4px;background:rgba(255,107,129,.12);border:1px solid rgba(255,107,129,.38);color:var(--warn);border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700}
+.wchip.ok{background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.35);color:var(--good)}
 .bwrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--glass);max-height:72vh}
 table.bt{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}
 .bt th{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;
@@ -279,11 +283,11 @@ h2.sec.closed .chev{transform:rotate(-90deg)}
   .bsh:hover{background:var(--glass-2)}
   .badd:hover{background:var(--field);color:var(--txt)}
 }
-#bmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
-#bmodal.on{display:flex}
-#bmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
+#bmodal,#nmodal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#bmodal.on,#nmodal.on{display:flex}
+#bmodal .sheet,#nmodal .sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);
   max-height:88vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .3s var(--eo)}
-@media(min-width:900px){#bmodal{align-items:center}#bmodal .sheet{border-radius:22px}}
+@media(min-width:900px){#bmodal,#nmodal{align-items:center}#bmodal .sheet,#nmodal .sheet{border-radius:22px}}
 .segrow{display:grid;grid-template-columns:1fr 96px 96px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .segrow input{margin:0}
 input[type=time]{background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--disp);font-size:13px;padding:9px 8px}
@@ -392,6 +396,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
       <button class="btn" id="b-live">Start from live rota</button>
       <span id="b-status"></span>
     </div>
+    <div id="b-warn"></div>
     <div class="bwrap"><table class="bt" id="btable"></table></div>
     <p class="note" style="text-align:left;margin-top:10px">Click a shift to edit it, or a + to add one. “+ Split” breaks a shift into parts — e.g. Flor: Host 11:00–17:00, then Waiter to close. Drafts live only in La Cuadrilla; Deputy is never changed from here, and publishing still happens in Deputy as now. To add someone new, use any + and type their name.</p>
   </section>
@@ -456,7 +461,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.13 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.14 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -473,6 +478,17 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   <div id="navprof"></div>
 </div></nav>
 <div id="toast" role="status"></div>
+
+<div id="nmodal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <h2 style="margin:0 0 10px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--txt)" id="nm-title">Night summary</h2>
+  <textarea id="nm-text" spellcheck="false" style="width:100%;min-height:300px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font:12px/1.55 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn gold" id="nm-copy">Copy it</button>
+    <button class="btn" id="nm-close">Close</button>
+  </div>
+ </div>
+</div>
 
 <div id="bmodal" role="dialog" aria-modal="true">
  <div class="sheet">
@@ -909,7 +925,10 @@ async function renderTimes(){
    +(atLeast("mgr")?`<div class="tile"><div class="k">Clocked cost</div><div class="v">${cost?"£"+Math.round(cost).toLocaleString("en-GB"):"—"}</div><div class="s">what the day really cost</div></div>`:"");
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
-  act.innerHTML=(apIds.length>=2)?`<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button></div>`:"";
+  const abtns=[];
+  if(apIds.length>=2)abtns.push(`<button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button>`);
+  if(atLeast("mgr"))abtns.push(`<button class="btn" id="t-csv">Export the week</button>`,`<button class="btn" id="t-eod">Night summary</button>`);
+  act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
   el.innerHTML=ts.length?ts.map(t=>{
     const chip=t.onClock
       ?'<span class="chip bar" style="display:inline-flex;align-items:center;gap:6px"><span class="pulse"></span>ON THE CLOCK</span>'
@@ -922,7 +941,79 @@ document.getElementById("t-date").onchange=renderTimes;
 function tShift(n){const td=document.getElementById("t-date");const d=new Date((td.value||today())+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);td.value=d.toISOString().slice(0,10);renderTimes();}
 document.getElementById("t-prev").onclick=()=>tShift(-1);
 document.getElementById("t-next").onclick=()=>tShift(1);
+/* payroll prep: the week's sheets as a file for the accountant */
+async function tWeekLists(date){
+  const mon=monday(date);
+  const days=[...Array(7)].map((_,i)=>addDays(mon,i));
+  const lists=await Promise.all(days.map(d=>api({fn:"timesheets",date:d}).catch(()=>[])));
+  return {mon,days,lists};
+}
+function dl(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+async function tExportCSV(){
+  const date=document.getElementById("t-date").value||today();
+  toast("Reading the week…");
+  const {mon,days,lists}=await tWeekLists(date);
+  const per={};
+  days.forEach((d,i)=>lists[i].forEach(t=>{
+    const p=per[t.emp]=per[t.emp]||{ap:Array(7).fill(0),un:0,cost:0};
+    if(t.onClock)return;
+    if(t.approved)p.ap[i]+=t.hours||0;else p.un+=t.hours||0;
+    p.cost+=t.cost||0;
+  }));
+  const dw=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  let csv="Name,"+dw.join(",")+",Approved h,Not yet approved h,Cost £\r\n";
+  Object.keys(per).sort().forEach(n=>{const p=per[n];
+    const tot=p.ap.reduce((a,b)=>a+b,0);
+    csv+=[esc(n),...p.ap.map(h=>h?h.toFixed(2):""),tot.toFixed(2),p.un?p.un.toFixed(2):"",p.cost?p.cost.toFixed(2):""].join(",")+"\r\n";});
+  csv+="\r\nWeek starting "+mon+" — approved hours from Deputy's clock, costs only on approved sheets. La Cuadrilla.\r\n";
+  dl("hours-week-"+mon+".csv",csv);
+  toast("Saved — hours-week-"+mon+".csv");
+}
+/* night summary: the EOD draft, written from the clock + the till */
+async function tNight(){
+  const date=document.getElementById("t-date").value||today();
+  let m=null,ts=[];
+  toast("Writing the summary…");
+  try{m=await api({fn:"money",date:date});}catch(e){}
+  try{ts=await api({fn:"timesheets",date:date});}catch(e){}
+  const d=new Date(date+"T12:00:00Z");
+  const nice=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
+  const on=ts.filter(t=>t.onClock),worked=ts.filter(t=>!t.onClock);
+  const hrs=worked.reduce((u,t)=>u+(t.hours||0),0);
+  const toA=worked.filter(t=>!t.approved).length;
+  const notes=ts.filter(t=>t.comment).map(t=>`- ${first(t.emp)}: "${t.comment}"`);
+  const L=[`# Night summary — ${nice}`,""];
+  if(m&&m.sales!=null)L.push(`Sales (card, excl tips): £${Math.round(m.sales).toLocaleString("en-GB")}`);
+  if(m&&m.labour!=null)L.push(`Labour: £${Math.round(m.labour).toLocaleString("en-GB")}${m.pct!=null&&m.sales>=m.labour?` — ${m.pct}% (target ${m.target}%)`:""}`);
+  L.push(`Team: ${worked.length} worked · ${fH(hrs)} h on the clock${on.length?` · still clocked in: ${on.map(t=>first(t.emp)).join(", ")}`:""}`);
+  if(toA)L.push(`Timesheets to approve: ${toA}`);
+  if(notes.length)L.push("","From the team:",...notes);
+  L.push("","Anything else tonight (incidents, walkouts, maintenance):","- ");
+  document.getElementById("nm-title").textContent="Night summary — "+nice;
+  document.getElementById("nm-text").value=L.join("\n");
+  document.getElementById("nmodal").classList.add("on");
+}
+document.getElementById("nm-close").onclick=()=>document.getElementById("nmodal").classList.remove("on");
+document.getElementById("nmodal").addEventListener("click",e=>{if(e.target.id==="nmodal")document.getElementById("nmodal").classList.remove("on");});
+document.getElementById("nm-copy").onclick=async()=>{
+  const t=document.getElementById("nm-text");
+  try{await navigator.clipboard.writeText(t.value);toast("Copied — paste it into the EOD");}
+  catch(e){t.select();document.execCommand("copy");toast("Copied");}
+};
 document.getElementById("t-actions").addEventListener("click",async e=>{
+  if(e.target.closest("#t-csv")){
+    if(!(LIVE&&atLeast("mgr"))){toast("Demo — the export works once connected");return;}
+    tExportCSV().catch(err=>toast("Couldn't export: "+err.message));return;
+  }
+  if(e.target.closest("#t-eod")){
+    if(!(LIVE&&atLeast("mgr"))){toast("Demo — the summary works once connected");return;}
+    tNight().catch(err=>toast("Couldn't write it: "+err.message));return;
+  }
   const b=e.target.closest("#t-apall");if(!b)return;
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Approve all "+b.dataset.ids.split(",").length;}},4000);return;}
@@ -1094,6 +1185,37 @@ function bRender(){
   h+=`<tr data-sec="Open"${oc?' class="hidden"':''}><td><div class="pn" style="color:var(--warn)">Unassigned</div></td>`+days.map(d=>cell(d,null)).join("")+`<td></td></tr>`;
   h+=`<tr class="bfoot"><td>Day totals</td>`+days.map(d=>{const l=DRAFT.days[d]||[];const t=l.reduce((u,s)=>u+shH(s),0);return `<td>${fH(t)} h · ${l.length} sh</td>`;}).join("")+`<td></td></tr>`;
   el.innerHTML=h+"</tbody>";
+  bGuards(days);
+}
+/* house-rule guardrails — quiet warnings, never blocks (rules: 12h rest, max 5 days, 48h) */
+function bGuards(days){
+  const el=document.getElementById("b-warn");
+  if(!el)return;
+  if(!DRAFT){el.innerHTML="";return;}
+  const per={};
+  days.forEach((d,di)=>(DRAFT.days[d]||[]).forEach(s=>{
+    if(!s.emp||!(s.segs||[]).length)return;
+    const st=toMin(s.segs[0].s),en=toMin(s.segs[s.segs.length-1].e);
+    if(st==null||en==null)return;
+    (per[s.emp]=per[s.emp]||[]).push({di,d,st:di*1440+st,end:di*1440+(en<=st?en+1440:en),h:shH(s)});
+  }));
+  const w=[];
+  for(const p in per){
+    const L=per[p].sort((a,b)=>a.st-b.st);
+    for(let i=1;i<L.length;i++){
+      if(L[i].di===L[i-1].di)continue; // split shifts on one day are fine
+      const rest=(L[i].st-L[i-1].end)/60;
+      if(rest>=0&&rest<12)w.push(`${p} — only ${fH(rest)}h rest ${bdw(L[i-1].d)} → ${bdw(L[i].d)}`);
+    }
+    const nd=new Set(L.map(x=>x.di)).size;
+    if(nd>=6)w.push(`${p} — ${nd} days on (house rule is 5)`);
+    const hrs=L.reduce((t,x)=>t+x.h,0);
+    if(hrs>48)w.push(`${p} — ${fH(hrs)}h this week (over the 48h line)`);
+  }
+  el.innerHTML=Object.keys(per).length
+    ?`<div class="bwarns">${w.length?w.map(x=>`<span class="wchip">⚠ ${x}</span>`).join("")
+      :'<span class="wchip ok">✓ Rest, days and hours all inside the house rules</span>'}</div>`
+    :"";
 }
 function bNames(){
   const names=new Set();
