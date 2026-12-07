@@ -2527,7 +2527,8 @@ function iMatch(D){
     if(iMin(r.s)>iMinNow())return;                   // not started yet
     if(r.h>16)return;                                // the 23:00→17:30 typos don't count against anyone
     const t=bySh[key(r.emp,r.s)]||null;
-    const o={r,t,d:r.d,emp:r.emp,venue:r.venue,area:r.area,noshow:!t,late:0,early:0,over:0};
+    const o={r,t,d:r.d,emp:r.emp,venue:r.venue,area:r.area,noshow:!t,late:0,early:0,over:0,moved:false};
+    if(t&&Math.abs(iMin(t.s)-iMin(r.s))>180){o.moved=true;rows.push(o);return;} // worked a different shift that day — not "late"
     if(t){const ls=iMin(t.s)-iMin(r.s);if(ls>ITOL)o.late=ls;
       if(t.e){const ee=iMin(r.e)-iMin(t.e);if(ee>ITOL)o.early=ee;const ov=iMin(t.e)-iMin(r.e);if(ov>ITOL)o.over=ov;}}
     rows.push(o);
@@ -2631,7 +2632,7 @@ function iAttend(D){
     ${tile("Early departures",ea.length,(ea.length/n*100).toFixed(1)+"% of shifts",false)}
     ${tile("Stayed late",ov.length,iH(ov.reduce((u,o)=>u+o.over,0)/60)+" past the rota")}
     ${tile("No rota behind it",M.unros.length,"timesheets without a shift")}
-    ${tile("Shifts checked",R.length,"started shifts · open shifts left out")}
+    ${tile("Shifts checked",R.length,(R.filter(o=>o.moved).length?R.filter(o=>o.moved).length+" worked at very different times · ":"")+"open shifts left out")}
   </div>`;
   // weekly trend
   const wk={};R.forEach(o=>{const m=monday(o.d);wk[m]=wk[m]||{n:0,ns:0,la:0,ea:0};wk[m].n++;if(o.noshow)wk[m].ns++;if(o.late)wk[m].la++;if(o.early)wk[m].ea++;});
@@ -2660,10 +2661,10 @@ function iAttend(D){
   ICSV={name:"cuadrilla-attendance-"+D.from+"-to-"+D.to,rows:csv};
   h+=`<div class="ihd">Per person <span class="sub">tap a name to see their shifts</span>${iCsvBtn()}</div><div class="card iscroll"><table class="itab"><thead><tr><th>Person</th><th>Shifts</th><th>No-shows</th><th>Late</th><th>Avg late</th><th>Left early</th><th>Stayed late</th></tr></thead><tbody>${tr}</tbody></table></div>`;
   // issue list
-  const iss=R.filter(o=>(o.noshow||o.late||o.early||o.over)&&(!IWHO||o.emp===IWHO)).sort((a,b)=>(b.r.s||"")<(a.r.s||"")?-1:1);
+  const iss=R.filter(o=>(o.noshow||o.late||o.early||o.over||o.moved)&&(!IWHO||o.emp===IWHO)).sort((a,b)=>(b.r.s||"")<(a.r.s||"")?-1:1);
   const fm=x=>x?String(x).slice(11,16):"—";
   h+=`<div class="ihd">${IWHO?pESC(IWHO)+"'s shifts with something to note":"Every shift with something to note"} <span class="sub">${iss.length}</span></div><div class="card">${
-    iss.slice(0,IWHO?200:80).map(o=>`<div class="iflag">${o.noshow?'<span class="chip open">NO-SHOW</span>':o.late?`<span class="chip" style="background:var(--warnbg);color:var(--warn)">LATE ${o.late}m</span>`:o.early?`<span class="chip">LEFT ${o.early}m EARLY</span>`:`<span class="chip">+${o.over}m OVER</span>`}
+    iss.slice(0,IWHO?200:80).map(o=>`<div class="iflag">${o.noshow?'<span class="chip open">NO-SHOW</span>':o.late?`<span class="chip" style="background:var(--warnbg);color:var(--warn)">LATE ${o.late}m</span>`:o.early?`<span class="chip">LEFT ${o.early}m EARLY</span>`:o.moved?`<span class="chip">DIFFERENT TIMES</span>`:`<span class="chip">+${o.over}m OVER</span>`}
       <span><b>${pESC(IWHO?"":o.emp)}</b>${IWHO?"":" · "}${stDate(o.d)} · rota ${fm(o.r.s)}–${fm(o.r.e)}${o.t?` · clocked ${fm(o.t.s)}–${o.t.e?fm(o.t.e):"on"}`:""}</span><span class="w">${pESC(o.area)}</span></div>`).join("")||'<p class="note" style="text-align:left;margin:6px">Nothing to note — everyone on time ✦</p>'}${!IWHO&&iss.length>80?`<p class="note" style="text-align:left;margin:8px 2px">Showing the latest 80 — tap a name above to see all of theirs.</p>`:""}</div>
   <p class="note" style="text-align:left;margin-top:10px">Unlike Deputy's version, open and empty shifts aren't counted as no-shows, shifts in the Sick area count as absence (People page), and the 18-hour kitchen typos are left out.</p>`;
   return h;
@@ -2687,10 +2688,10 @@ function iHours(D){
     <tr class="g"><td>Total</td>${tot.map(v=>`<td>${fH(Math.round(v))}</td>`).join("")}<td>${fH(Math.round(people.reduce((u,p)=>u+P[p].sh,0)))}</td><td>${fH(Math.round(people.reduce((u,p)=>u+P[p].ah,0)))}</td><td>${gbp(people.reduce((u,p)=>u+P[p].c,0))}</td></tr></tbody></table></div>`;
   // compliance: UK Working Time rules + house rules (12h rest, 5 days)
   const flags=[];
-  const per={};D.ts.forEach(t=>{if(t.s&&t.e)(per[t.emp]=per[t.emp]||[]).push(t);});
+  const per={};D.ts.forEach(t=>{if(t.s&&t.e&&(t.h||0)<=16&&iMin(t.e)-iMin(t.s)<=18*60)(per[t.emp]=per[t.emp]||[]).push(t);});
   Object.keys(per).forEach(p=>{const L=per[p].sort((a,b)=>a.s<b.s?-1:1);
     for(let i=1;i<L.length;i++){const rest=(iMin(L[i].s)-iMin(L[i-1].e))/60;
-      if(rest>=0&&rest<11)flags.push([0,"UNDER 11H REST",p,`${fH(Math.round(rest*10)/10)} h between ${stDate(L[i-1].d)} ${L[i-1].e.slice(11,16)} and ${stDate(L[i].d)} ${L[i].s.slice(11,16)}`,"the law: 11 h"]);
+      if(rest>=0&&rest<11)flags.push([0,"UNDER 11H REST",p,`${fH(Math.round(rest*10)/10)} h between ${stDate(L[i-1].e.slice(0,10))} ${L[i-1].e.slice(11,16)} and ${stDate(L[i].d)} ${L[i].s.slice(11,16)}`,"the law: 11 h"]);
       else if(rest>=11&&rest<12)flags.push([2,"UNDER 12H REST",p,`${fH(Math.round(rest*10)/10)} h before ${stDate(L[i].d)}`,"house rule: 12 h"]);}
     L.forEach(t=>{if((t.h||0)>6&&!t.br)flags.push([1,"NO BREAK",p,`${fH(Math.round(t.h*10)/10)} h on ${stDate(t.d)} with no break recorded`,"the law: 20 min over 6 h"]);});
     const wk={};L.forEach(t=>{const m=monday(t.d);wk[m]=wk[m]||{h:0,d:new Set()};wk[m].h+=t.h||0;wk[m].d.add(t.d);});
@@ -2715,24 +2716,26 @@ function iByHour(D){
     const a=iMin(t.s),b=t.e?iMin(t.e):iMinNow(),base=iMin(t.d+"T00:00");
     for(let m=Math.floor(a/60)*60;m<b;m+=60){const ov=Math.min(b,m+60)-Math.max(a,m);if(ov<=0)continue;
       const hr=((Math.floor((m-base)/60))%24+24)%24;T[w][hr]=(T[w][hr]||0)+ov/60;}});
+  const lagS=(w,hr)=>((S[w][(hr+1)%24]||0)+(S[w][(hr+2)%24]||0))/2/(N[w]||1);
+  const lagT=(w,hr)=>((T[w][hr]||0)+(T[w][(hr+1)%24]||0))/2/(N[w]||1);
   const val=(w,hr)=>{if(!N[w])return null;const s=(S[w][hr]||0)/N[w],t=(T[w][hr]||0)/N[w];
-    return IHEAT==="sales"?s:IHEAT==="staff"?t:(t>=.5?s/t:null);};
+    return IHEAT==="sales"?s:IHEAT==="staff"?t:(lagT(w,hr)>=.5?lagS(w,hr)/lagT(w,hr):null);};
   let mx=0;for(let w=0;w<7;w++)HRS.forEach(hr=>{const v=val(w,hr);if(v!=null&&v>mx)mx=v;});
   const col=v=>{if(v==null)return"transparent";const k=Math.max(.06,v/(mx||1));return IHEAT==="staff"?`rgba(59,91,219,${k*.85})`:`rgba(215,96,77,${k*.9})`;};
   const fmt=v=>v==null?"":IHEAT==="staff"?(v>=.05?(Math.round(v*10)/10).toString():""):v>=1000?(v/1000).toFixed(1)+"k":v>=1?Math.round(v):"";
   let g=`<span class="hl"></span>`+HRS.map(hr=>`<span class="hl">${String(hr).padStart(2,"0")}</span>`).join("");
   for(let w=0;w<7;w++){g+=`<span class="hl" style="justify-content:start">${DOW[w]} <i class="f" style="font-style:normal;font-weight:600">×${N[w]}</i></span>`+HRS.map(hr=>{const v=val(w,hr);return `<span style="background:${col(v)}" title="${DOW[w]} ${hr}:00 · avg sales ${gbp((S[w][hr]||0)/(N[w]||1))} · avg staff on ${(Math.round((T[w][hr]||0)/(N[w]||1)*10)/10)}">${fmt(v)}</span>`;}).join("");}
   // best/worst slots by sales per staff hour (only where ≥3 people on)
-  const slots=[];for(let w=0;w<7;w++)if(N[w])HRS.forEach(hr=>{const s=(S[w][hr]||0)/N[w],t=(T[w][hr]||0)/N[w];if(t>=3&&s>=50)slots.push({w,hr,s,t,r:s/t});});
+  const slots=[];for(let w=0;w<7;w++)if(N[w])HRS.forEach(hr=>{const s=lagS(w,hr),t=lagT(w,hr);if(t>=3&&s>=50)slots.push({w,hr,s,t,r:s/t});});
   slots.sort((a,b)=>a.r-b.r);
-  const sl=o=>`<b>${DOW[o.w]} ${String(o.hr).padStart(2,"0")}:00</b> — ${gbp(o.s)} sales with ${fH(Math.round(o.t*10)/10)} people on · ${gbp(o.r)} per head`;
+  const sl=o=>`<b>${DOW[o.w]} ${String(o.hr).padStart(2,"0")}:00–${String((o.hr+2)%24).padStart(2,"0")}:00</b> — ${fH(Math.round(o.t*10)/10)} people on, ${gbp(o.r)} of takings each per hour`;
   let h=`<div class="ibar"><div class="seg" id="i-heat">${[["sales","Average sales"],["staff","People on the clock"],["perhead","Sales per person"]].map(x=>`<button data-h="${x[0]}" aria-pressed="${IHEAT===x[0]}">${x[1]}</button>`).join("")}</div></div>
   <div class="ihd">${IHEAT==="sales"?"Average takings in each hour":IHEAT==="staff"?"Average people on the clock in each hour":"Sales per person on the clock, each hour"} <span class="sub">weekday × hour · ×N = how many of that day are in the range</span></div>
   <div class="card iscroll"><div class="heat" style="grid-template-columns:74px repeat(${HRS.length},minmax(34px,1fr));min-width:680px">${g}</div></div>`;
   if(slots.length>=4)h+=`<div class="ihd">Where the hours could move</div><div class="card isay">
     ${slots.slice(0,3).map(o=>`<div><span class="ic">▼</span><span>Quiet for the team on: ${sl(o)}</span></div>`).join("")}
     ${slots.slice(-3).reverse().map(o=>`<div><span class="ic">▲</span><span>Stretched on: ${sl(o)}</span></div>`).join("")}</div>`;
-  h+=`<p class="note" style="text-align:left;margin-top:10px">Not in Deputy at all: Square takings by the hour against who was actually on the clock. Hours after midnight belong to the night before. Sales per person = average takings ÷ average people clocked in that hour.</p>`;
+  h+=`<p class="note" style="text-align:left;margin-top:10px">Not in Deputy at all: Square takings by the hour against who was actually on the clock. Hours after midnight belong to the night before. Takings land when the bill is paid, usually an hour or two after people sit down — so "sales per person" and the suggestions compare who's on in a 2-hour window with what's paid an hour later.</p>`;
   return h;
 }
 /* ---------- 5 · People: birthdays, leave, Bradford ---------- */
