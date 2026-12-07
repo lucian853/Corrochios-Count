@@ -229,7 +229,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
   padding:10px 20px;border-radius:18px;cursor:pointer;display:flex;gap:7px;align-items:center;white-space:nowrap}
 @media (max-width:460px){ /* six tabs still fit a phone when a manager is signed in */
   .tab{padding:10px 12px;font-size:12.5px;gap:5px}
-  nav{padding-left:8px;padding-right:8px}}
+  nav{padding-left:8px;padding-right:8px}
+  .tab .tl{display:none}.tab[aria-pressed="true"] .tl{display:inline}}
 .tab[aria-pressed="true"]{color:#17130a}
 .tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .note{color:var(--faint);font-size:11.5px;font-weight:500;text-align:center;margin:26px 12px 0;line-height:1.5}
@@ -466,6 +467,53 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   .tgrid>.tact{grid-column:4/6}
   .tgrid.hd>span.c-vs,.tgrid.hd>span:last-child{display:none}
 }
+/* ===== v0.22 Insights ===== */
+.ibar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ibar input[type=date]{width:auto}
+.ibar .ist{color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto}
+.itiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.itiles .tile .v{font-size:23px}
+.itiles .tile .s b{font-weight:700}
+.ihd{font:700 14px var(--disp);margin:18px 2px 8px;display:flex;align-items:center;gap:10px}
+.ihd .sub{font:600 11.5px var(--body,inherit);color:var(--faint)}
+.ihd .btn{margin-left:auto;padding:5px 11px;font-size:11px}
+.itab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.itab th{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:right;padding:4px 8px 6px;white-space:nowrap}
+.itab th:first-child,.itab td:first-child{text-align:left}
+.itab td{padding:7px 8px;border-top:1px solid var(--sep);text-align:right;white-space:nowrap}
+.itab tr.g td{font-weight:700;background:var(--field)}
+.itab tr.g2 td{font-weight:650}
+.itab tr.g2 td:first-child{padding-left:20px}
+.itab tr.p td:first-child{padding-left:34px;color:var(--dim)}
+.itab tr[data-who]{cursor:pointer}
+.itab tr[data-who]:hover td{background:var(--field)}
+.itab .up{color:var(--warn);font-weight:700}
+.itab .dn{color:var(--good);font-weight:700}
+.itab .f{color:var(--faint)}
+.iscroll{overflow-x:auto}
+.ichart{width:100%;height:auto;display:block}
+.ichart text{font:600 10px var(--disp);fill:var(--faint)}
+.ichart .lbl{font-weight:800;font-size:10px}
+.ilegend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--dim);font-weight:600;margin:4px 2px 0}
+.ilegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.isay{display:grid;gap:8px;margin-bottom:6px}
+.isay div{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.45}
+.isay b{font-weight:700}
+.isay .ic{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--field)}
+.heat{display:grid;gap:2px;font-size:10px;font-variant-numeric:tabular-nums}
+.heat span{display:grid;place-items:center;height:26px;border-radius:5px;font-weight:700;color:var(--txt)}
+.heat .hl{font-weight:700;color:var(--faint);background:none!important;height:auto;min-height:18px}
+.band{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:99px}
+.band.b0{background:var(--field);color:var(--dim)}
+.band.b1{background:#F4C43033;color:#8a6a00}
+.band.b2{background:#D7604D2e;color:#B04030}
+.band.b3{background:#C6483455;color:#7A1E10}
+.iflag{display:flex;gap:10px;padding:9px 2px;border-top:1px solid var(--sep);font-size:12.5px;align-items:baseline}
+.iflag:first-child{border-top:0}
+.iflag .chip{flex:none}
+.iflag .w{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
+@media (min-width:900px){.itiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){#i-seg,#i-range,#i-tol,#i-heat{max-width:100%;overflow-x:auto;scrollbar-width:none}.ibar input[type=date]{flex:1;min-width:0}.itiles{grid-template-columns:1fr 1fr}.itiles .tile .v{font-size:20px}}
 /* needs-you feed */
 .nd{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid var(--sep)}
 .nd:first-child{border-top:0}
@@ -633,6 +681,27 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     <p class="note" style="text-align:left;margin-top:10px">Mirrored from Deputy, read-only — names, birthdays, start dates and contact details. Tap a number to call. Deputy stays the system of record.</p>
   </section>
 
+  <section class="view" id="v-insights">
+    <div class="bweek">
+      <div class="seg" id="i-seg" role="group" aria-label="Insights pages">
+        <button data-p="overview" aria-pressed="true">Costs &amp; sales</button>
+        <button data-p="attend" aria-pressed="false">Attendance</button>
+        <button data-p="hours" aria-pressed="false">Hours &amp; rules</button>
+        <button data-p="byhour" aria-pressed="false">Sales by hour</button>
+        <button data-p="people" aria-pressed="false">People &amp; leave</button>
+      </div>
+    </div>
+    <div class="ibar">
+      <div class="seg" id="i-range" role="group" aria-label="Date range">
+        <button data-r="thisweek">This week</button><button data-r="lastweek">Last week</button><button data-r="last4" aria-pressed="true">Last 4 weeks</button><button data-r="thismonth">This month</button><button data-r="lastmonth">Last month</button>
+      </div>
+      <input type="date" id="i-from" aria-label="From"><input type="date" id="i-to" aria-label="To">
+      <button class="btn" id="i-refresh" title="Read it again from Deputy and Square">↻</button>
+      <span class="ist" id="i-status"></span>
+    </div>
+    <div id="i-body"></div>
+  </section>
+
   <section class="view" id="v-me">
     <div class="card hero" id="me-hero"></div>
     <h2 class="sec" data-f="meweek">Your week <i class="chev">⌄</i></h2>
@@ -692,7 +761,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.21 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.22 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -705,6 +774,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
   <button class="tab" data-v="build" id="tab-build" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5l6-6"/><path d="M9 5.5l3-3 2 .5 2.5 2.5.5 2-3 3z"/><path d="M11.5 8l-2 2.5"/></svg></span><span class="tl">Builder</span></button>
   <button class="tab" data-v="times" id="tab-times" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.3l2.8 1.7"/></svg></span><span class="tl">Times</span><span class="nbad" id="nb-times"></span></button>
   <button class="tab" data-v="team" id="tab-team" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7.5" r="2.6"/><path d="M2.5 16c.6-2.8 2.4-4.2 4.5-4.2S10.9 13.2 11.5 16"/><circle cx="14" cy="7" r="2.1"/><path d="M13 11.6c2.3-.3 4 1.2 4.5 3.9"/></svg></span><span class="tl">Team</span></button>
+  <button class="tab" data-v="insights" id="tab-insights" aria-pressed="false" style="display:none"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h14"/><path d="M5.5 13.5v-4M9 13.5V5.5M12.5 13.5v-6M16 13.5V9"/></svg></span><span class="tl">Insights</span></button>
   <span class="ngroup">You</span>
   <button class="tab" data-v="me" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3.2 3.1-4.8 6-4.8s5.2 1.6 6 4.8"/></svg></span><span class="tl">Me</span></button>
   <div id="navprof"></div>
@@ -911,6 +981,8 @@ function renderAll(focusDate){
   if(trt)trt.style.display=atLeast("mgr")?"none":"";
   const tp=document.getElementById("tab-team");
   if(tp)tp.style.display=atLeast("mgr")?"":"none";
+  const tin=document.getElementById("tab-insights");
+  if(tin)tin.style.display=atLeast("mgr")?"":"none";
   const mg=document.getElementById("ng-manage");
   if(mg)mg.style.display=atLeast("super")?"":"none";
   const np=document.getElementById("navprof");
@@ -2238,7 +2310,8 @@ function show(v){
   if((v==="tonight"||v==="me")&&LIVE&&ROTAMON&&ROTAMON!==monday(today()))wkGo(monday(today()));
   if(v==="build")bSync();
   if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}
-  if(v==="team")renderTeam();}
+  if(v==="team")renderTeam();
+  if(v==="insights"&&typeof renderInsights==="function")renderInsights();}
 addEventListener("resize",moveInd);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
@@ -2286,7 +2359,7 @@ document.getElementById("weekmoney").addEventListener("click",e=>{
   document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));
   renderDay(d);
 });
-function fromHash(){let v=(location.hash||"").replace("#","");if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
+function fromHash(){let v=(location.hash||"").replace("#","");if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
@@ -2366,6 +2439,383 @@ if(pushTest)pushTest.addEventListener("click",async()=>{
   catch(e){toast(e.message);}
 });
 paintPush();
+</script>
+<script>
+/* ===== v0.22 Insights — Deputy's Analytics, rebuilt on our own data =====
+   Everything here is computed in the browser from one fn=insights read:
+   rostered shifts + timesheets (costed at real rates by the backend),
+   Square takings per day and per hour, 12 months of leave. Read-only. */
+let INS=null,INSKEY=null,IPAGE="overview",IRANGE="last4",ITOL=15,IWHO=null,IHEAT="sales",ICSV=null,IBUSY=false;
+const iMin=x=>x?Date.parse(String(x).slice(0,16)+":00Z")/6e4:null;
+const iPct=(a,b)=>b?Math.round((a-b)/b*1000)/10:null;
+const iVar=v=>v==null?'<span class="f">—</span>':`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
+const iH=n=>(Math.round((n||0)*10)/10).toLocaleString("en-GB")+" h";
+function iRange(k){
+  const t=today(),m=monday(t),y=+t.slice(0,4),mo=+t.slice(5,7);
+  const ymd=(Y,M,D)=>new Date(Date.UTC(Y,M-1,D)).toISOString().slice(0,10);
+  if(k==="thisweek")return [m,t];
+  if(k==="lastweek")return [addDays(m,-7),addDays(m,-1)];
+  if(k==="thismonth")return [ymd(y,mo,1),t];
+  if(k==="lastmonth")return [ymd(y,mo-1,1),ymd(y,mo,0)];
+  if(k==="custom"){const f=document.getElementById("i-from").value,to=document.getElementById("i-to").value;if(f&&to)return [f,to];}
+  return [addDays(t,-27),t];
+}
+function iParse(raw){
+  const ro=(raw.ro||[]).map(r=>({d:r[0],emp:r[1],area:r[2]||"",venue:venueOf({venue:r[3],area:r[2]}),s:r[4],e:r[5],h:+r[6]||0,c:+r[7]||0,pub:r[8]!==0,id:r[9]}));
+  const ts=(raw.ts||[]).map(r=>({d:r[0],emp:r[1],area:r[2]||"",venue:venueOf({venue:r[3],area:r[2]}),s:r[4],e:r[5],h:r[6]==null?null:+r[6],c:+r[7]||0,rs:r[8],re:r[9],ap:!!r[10],br:r[11]}));
+  const sales=raw.sales&&!raw.sales.error?raw.sales:{};
+  const leave=(raw.leave||[]).map(l=>({emp:l[0],s:l[1],e:l[2],st:l[3],rule:l[4]||"",days:l[5]}));
+  const sick=(raw.sick||[]).map(x=>({emp:x[0],d:x[1]}));
+  return {from:raw.from,to:raw.to,target:raw.target||21.6,ro,ts,sales,salesErr:raw.sales&&raw.sales.error,leave,sick};
+}
+function iDemo(from,to){
+  // a believable sample built from the demo week, so the page can be explored without a backend
+  const ro=[],ts=[],sales={};let i=0;const wk=Object.keys(WEEK).sort();
+  for(let d=from;d<=to;d=addDays(d,1),i++){
+    const src=WEEK[wk[i%7]]||[];const dow=(new Date(d+"T12:00:00Z").getUTCDay()+6)%7;
+    src.forEach((s,j)=>{const st=d+s.start.slice(10,16),en=(s.end.slice(0,10)>s.start.slice(0,10)?addDays(d,1):d)+s.end.slice(10,16);
+      const h=Math.max(0,(iMin(en)-iMin(st))/60-.5);ro.push([d,s.open?null:s.emp,s.area,s.venue||"",st,en,h,s.open?0:h*12.71,1,i*100+j]);
+      if(!s.open&&d<=today()&&(j*7+i)%17){const late=((j+i)%5===0)?22:-3,early=((j+2*i)%7===0)?-35:6;
+        const a=iMin(st)+late,b=iMin(en)+early;const iso=m=>new Date(m*6e4).toISOString().slice(0,16)+":00";
+        const hh=(b-a)/60-.5;ts.push([d,s.emp,s.area,s.venue||"",iso(a),iso(b),Math.round(hh*100)/100,Math.round(hh*12.71*100)/100,st,en,d<addDays(today(),-3)?1:0,30]);}});
+    if(d<=today()){const base=[1200,1500,2600,4800,9800,12500,3200][dow];const h=Array(24).fill(0);
+      [12,13,14,15,16,17,18,19,20,21,22,23,0,1,2].forEach((hr,k)=>h[hr]=Math.round(base*[2,5,4,2,2,4,9,14,16,14,10,8,5,3,2][k]/100));
+      sales[d]={t:h.reduce((a,b)=>a+b,0),h};}
+  }
+  const leave=[["Jorge Luque",addDays(today(),-200),addDays(today(),-199),"approved","Sick leave",2],["Flor",addDays(today(),14),addDays(today(),18),"approved","Annual leave",5],
+    ["Sanjana",addDays(today(),30),addDays(today(),31),"pending","Annual leave",2],["Jorge Luque",addDays(today(),-60),addDays(today(),-60),"approved","Sick leave",1],["Jorge Luque",addDays(today(),-20),addDays(today(),-18),"approved","Sick leave",3]];
+  return {from,to,target:21.6,ro,ts,sales,leave,sick:[["Thomas",addDays(today(),-40)]]};
+}
+async function iLoad(force){
+  const [f,t]=iRange(IRANGE);const key=(LIVE?"L":"D")+f+"|"+t;
+  if(INS&&INSKEY===key&&!force)return INS;
+  const st=document.getElementById("i-status");
+  if(st)st.textContent=LIVE?"Reading "+Math.round((Date.parse(t)-Date.parse(f))/864e5+1)+" days from Deputy and Square…":"Sample data";
+  let raw;
+  if(LIVE&&atLeast("mgr"))raw=await api({fn:"insights",from:f,to:t});
+  else raw=iDemo(f,t);
+  INS=iParse(raw);INSKEY=key;
+  if(st)st.textContent=(LIVE?"Live · ":"Sample · ")+stDate(f)+" – "+stDate(t);
+  return INS;
+}
+function iSeg(){
+  document.querySelectorAll("#i-seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===IPAGE)));
+  document.querySelectorAll("#i-range button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===IRANGE)));
+  const [f,t]=iRange(IRANGE);document.getElementById("i-from").value=f;document.getElementById("i-to").value=t;
+}
+async function renderInsights(force){
+  const el=document.getElementById("i-body");if(!el)return;
+  iSeg();
+  if(IBUSY)return;IBUSY=true;
+  if(!INS||INSKEY!==(LIVE?"L":"D")+iRange(IRANGE).join("|")||force)el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Crunching the numbers… a month takes about 10–20 seconds the first time, then it\'s instant.</p></div>';
+  let D;
+  try{D=await iLoad(force);}catch(e){IBUSY=false;el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Couldn\'t read it: '+pESC(e.message)+(String(e.message).includes("unknown fn")?" — the backend needs its v0.16 update.":"")+'</p></div>';return;}
+  IBUSY=false;ICSV=null;
+  const P={overview:iOverview,attend:iAttend,hours:iHours,byhour:iByHour,people:iPeople}[IPAGE]||iOverview;
+  el.innerHTML=P(D);
+  if(IPAGE==="people")iPeopleBirthdays();
+}
+/* ---------- shared maths ---------- */
+function iMatch(D){
+  // pair every rostered shift with its timesheet (the backend already matched sheet→rota)
+  const key=(e,s)=>e+"|"+String(s||"").slice(0,16);
+  const bySh={};D.ts.forEach(t=>{if(t.rs)bySh[key(t.emp,t.rs)]=t;});
+  const rows=[];
+  D.ro.forEach(r=>{
+    if(!r.emp||!r.pub)return;
+    if(/sick|absen/i.test(r.area))return;            // absences are counted on the People page
+    if(iMin(r.s)>iMinNow())return;                   // not started yet
+    if(r.h>16)return;                                // the 23:00→17:30 typos don't count against anyone
+    const t=bySh[key(r.emp,r.s)]||null;
+    const o={r,t,d:r.d,emp:r.emp,venue:r.venue,area:r.area,noshow:!t,late:0,early:0,over:0,moved:false};
+    if(t&&Math.abs(iMin(t.s)-iMin(r.s))>180){o.moved=true;rows.push(o);return;} // worked a different shift that day — not "late"
+    if(t){const ls=iMin(t.s)-iMin(r.s);if(ls>ITOL)o.late=ls;
+      if(t.e){const ee=iMin(r.e)-iMin(t.e);if(ee>ITOL)o.early=ee;const ov=iMin(t.e)-iMin(r.e);if(ov>ITOL)o.over=ov;}}
+    rows.push(o);
+  });
+  const unros=D.ts.filter(t=>!t.rs);
+  return {rows,unros};
+}
+function iMinNow(){const n=new Date();return Date.parse(n.toLocaleString("sv-SE",{timeZone:"Europe/London"}).replace(" ","T").slice(0,16)+":00Z")/6e4;}
+function iDays(D){const out=[];for(let d=D.from;d<=D.to;d=addDays(d,1))out.push(d);return out;}
+function iCsvBtn(){return '<button class="btn" id="i-csv">Download CSV</button>';}
+function iDownload(){
+  if(!ICSV)return;
+  const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const blob=new Blob([ICSV.rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=ICSV.name+".csv";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+/* ---------- 1 · Overview: schedule vs timesheet vs sales ---------- */
+function iOverview(D){
+  const days=iDays(D);
+  const sh=D.ro.filter(r=>r.emp&&r.h<=16).reduce((u,r)=>u+r.h,0),sc=D.ro.filter(r=>r.emp&&r.h<=16).reduce((u,r)=>u+r.c,0);
+  const ah=D.ts.reduce((u,t)=>u+(t.h||0),0),ac=D.ts.reduce((u,t)=>u+(t.c||0),0);
+  const sales=days.reduce((u,d)=>u+((D.sales[d]||{}).t||0),0);
+  const salesDays=days.filter(d=>D.sales[d]);
+  const acS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.c||0),0),ahS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.h||0),0);
+  const pct=sales?acS/sales*100:null,spl=ahS?sales/ahS:null;
+  const open=D.ro.filter(r=>!r.emp);
+  const tile=(k,v,s,st)=>`<div class="tile"><div class="k">${k}</div><div class="v"${st?` style="${st}"`:""}>${v}</div><div class="s">${s}</div></div>`;
+  let h=`<div class="itiles">
+    ${tile("Scheduled hours",iH(sh),open.length?`+ ${iH(open.reduce((u,r)=>u+r.h,0))} in ${open.length} open shifts`:"no open shifts")}
+    ${tile("Actual hours",iH(ah),"clocked in Deputy")}
+    ${tile("Hour variance",iVar(iPct(ah,sh)),"actual vs rota")}
+    ${tile("Scheduled cost",gbp(sc),"at real rates, salaries included")}
+    ${tile("Actual cost",gbp(ac),"timesheets × real rates")}
+    ${tile("Cost variance",iVar(iPct(ac,sc)),"actual vs rota")}
+    ${tile("Sales",gbp(sales),salesDays.length+" trading days · Square, card takings")}
+    ${tile("Sales per labour hour",spl?gbp(spl):"—","what each paid hour brought in")}
+    ${tile("Labour %",pct!=null?pct.toFixed(1)+"%":"—","target "+D.target+"%",pct!=null?`color:${pct>D.target?"var(--warn)":"var(--good)"}`:"")}
+  </div>`;
+  if(D.salesErr)h+=`<p class="note" style="text-align:left;margin:-4px 2px 10px">Square didn't answer (${pESC(D.salesErr)}) — sales are missing for now.</p>`;
+  // what stands out
+  const per={};days.forEach(d=>per[d]={sales:(D.sales[d]||{}).t||0,ac:0,sc:0});
+  D.ts.forEach(t=>{if(per[t.d])per[t.d].ac+=t.c||0;});D.ro.forEach(r=>{if(r.emp&&r.h<=16&&per[r.d])per[r.d].sc+=r.c;});
+  const traded=days.filter(d=>per[d].sales>0&&per[d].ac>0);
+  const say=[];
+  if(traded.length){
+    const worst=traded.slice().sort((a,b)=>per[b].ac/per[b].sales-per[a].ac/per[a].sales)[0];
+    const best=traded.slice().sort((a,b)=>per[a].ac/per[a].sales-per[b].ac/per[b].sales)[0];
+    say.push(["▲",`Heaviest labour day: <b>${stDate(worst)}</b> — ${(per[worst].ac/per[worst].sales*100).toFixed(0)}% of ${gbp(per[worst].sales)} sales.`]);
+    say.push(["✦",`Leanest: <b>${stDate(best)}</b> — ${(per[best].ac/per[best].sales*100).toFixed(0)}% of ${gbp(per[best].sales)}.`]);
+  }
+  const M=iMatch(D);const overH=M.rows.reduce((u,o)=>u+o.over,0)/60;
+  if(overH>=1)say.push(["⏱",`People stayed past their rota by <b>${iH(overH)}</b> in total — about <b>${gbp(overH*12.71)}</b> of unplanned pay.`]);
+  if(M.unros.length)say.push(["?",`<b>${M.unros.length}</b> timesheet${M.unros.length>1?"s":""} with no rostered shift behind ${M.unros.length>1?"them":"it"} (${iH(M.unros.reduce((u,t)=>u+(t.h||0),0))}).`]);
+  if(say.length)h+=`<div class="card isay">${say.map(s=>`<div><span class="ic">${s[0]}</span><span>${s[1]}</span></div>`).join("")}</div>`;
+  // daily chart: sales bar with the labour it cost inside, % on top
+  h+=`<div class="ihd">Day by day <span class="sub">sales, what the team cost, and labour %</span></div><div class="card">${iDayChart(days,per,D.target)}
+    <div class="ilegend"><span><i style="background:var(--gold)"></i>Sales</span><span><i style="background:#C64834"></i>Actual labour</span><span><i style="background:none;border:1.5px dashed var(--dim)"></i>Rota cost</span><span style="color:var(--faint)">% = labour ÷ sales · target ${D.target}%</span></div></div>`;
+  // venue › area › person table
+  const G={};
+  const add=(v,a,p,k,x)=>{G[v]=G[v]||{a:{},sh:0,ah:0,sc:0,ac:0};const V=G[v];V[k]+=x;V.a[a]=V.a[a]||{p:{},sh:0,ah:0,sc:0,ac:0};const A=V.a[a];A[k]+=x;A.p[p]=A.p[p]||{sh:0,ah:0,sc:0,ac:0};A.p[p][k]+=x;};
+  D.ro.forEach(r=>{if(r.h>16)return;const p=r.emp||"Open shifts";add(r.venue,r.area||"—",p,"sh",r.h);add(r.venue,r.area||"—",p,"sc",r.c);});
+  D.ts.forEach(t=>{add(t.venue,t.area||"—",t.emp,"ah",t.h||0);add(t.venue,t.area||"—",t.emp,"ac",t.c||0);});
+  const csv=[["Venue","Area","Person","Scheduled h","Actual h","Hour var %","Scheduled £","Actual £","Cost var %"]];
+  const row=(cls,name,o,v,a,p)=>{csv.push([v,a||"",p||"",o.sh.toFixed(2),o.ah.toFixed(2),iPct(o.ah,o.sh),o.sc.toFixed(2),o.ac.toFixed(2),iPct(o.ac,o.sc)]);
+    return `<tr class="${cls}"><td>${pESC(name)}</td><td>${iH(o.sh)}</td><td>${iH(o.ah)}</td><td>${iVar(iPct(o.ah,o.sh))}</td><td>${gbp(o.sc)}</td><td>${gbp(o.ac)}</td><td>${iVar(iPct(o.ac,o.sc))}</td></tr>`;};
+  let tb="";
+  BV.filter(v=>G[v]).forEach(v=>{tb+=row("g",v,G[v],v);
+    Object.keys(G[v].a).sort().forEach(a=>{const A=G[v].a[a];tb+=row("g2",a,A,v,a);
+      Object.keys(A.p).sort((x,y)=>(A.p[y].ac+A.p[y].sc)-(A.p[x].ac+A.p[x].sc)).forEach(p=>tb+=row("p",p,A.p[p],v,a,p));});});
+  ICSV={name:"cuadrilla-hours-costs-"+D.from+"-to-"+D.to,rows:csv};
+  h+=`<div class="ihd">Hours & costs by venue, area and person <span class="sub">rota vs timesheets</span>${iCsvBtn()}</div>
+    <div class="card iscroll"><table class="itab"><thead><tr><th>Where / who</th><th>Rota h</th><th>Actual h</th><th>Var</th><th>Rota £</th><th>Actual £</th><th>Var</th></tr></thead><tbody>${tb}</tbody></table></div>
+    <p class="note" style="text-align:left;margin-top:10px">Costs use real pay rates and count salaried managers by the hour (annual ÷ 52 ÷ 45) — Deputy shows £0 for unapproved sheets and salaried staff. Sales are Square card takings excluding tips, trading day 6am to 6am. Rota cost only: no NI or pension.</p>`;
+  return h;
+}
+function iDayChart(days,per,target){
+  const W=Math.max(560,days.length*30),H=210,pad=28,bw=Math.min(26,(W-pad*2)/days.length*.62);
+  const mx=Math.max(1,...days.map(d=>Math.max(per[d].sales,per[d].ac,per[d].sc)));
+  const y=v=>H-24-(v/mx)*(H-60);
+  let g="";
+  days.forEach((d,i)=>{const x=pad+(i+.5)*(W-pad*2)/days.length,p=per[d];
+    if(p.sales)g+=`<rect x="${x-bw/2}" y="${y(p.sales)}" width="${bw}" height="${H-24-y(p.sales)}" rx="4" fill="var(--gold)" opacity=".85"/>`;
+    if(p.sc)g+=`<rect x="${x-bw/2+1}" y="${y(p.sc)}" width="${bw-2}" height="${H-24-y(p.sc)}" rx="3" fill="none" stroke="var(--dim)" stroke-dasharray="3 2"/>`;
+    if(p.ac)g+=`<rect x="${x-bw/2+3}" y="${y(p.ac)}" width="${bw-6}" height="${H-24-y(p.ac)}" rx="3" fill="#C64834"/>`;
+    if(p.sales&&p.ac){const pc=p.ac/p.sales*100;g+=`<text class="lbl" x="${x}" y="${y(Math.max(p.sales,p.sc))-5}" text-anchor="middle" style="fill:${pc>target?"var(--warn)":"var(--good)"}">${pc.toFixed(0)}%</text>`;}
+    const dt=new Date(d+"T12:00:00Z");if(days.length<=16||dt.getUTCDay()===1||i===0)g+=`<text x="${x}" y="${H-8}" text-anchor="middle">${days.length<=16?DOW[(dt.getUTCDay()+6)%7].slice(0,2)+" ":""}${dt.getUTCDate()}</text>`;});
+  return `<div class="iscroll"><svg class="ichart" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,900)}px">${g}</svg></div>`;
+}
+/* ---------- 2 · Attendance & absence ---------- */
+function iAttend(D){
+  const M=iMatch(D),R=M.rows,n=R.length||1;
+  const ns=R.filter(o=>o.noshow),la=R.filter(o=>o.late),ea=R.filter(o=>o.early),ov=R.filter(o=>o.over);
+  const tile=(k,v,s,warn)=>`<div class="tile"><div class="k">${k}</div><div class="v"${warn?' style="color:var(--warn)"':""}>${v}</div><div class="s">${s}</div></div>`;
+  let h=`<div class="ibar"><span style="font-size:12px;font-weight:600;color:var(--dim)">Counts as late or early after</span>
+    <div class="seg" id="i-tol">${[5,10,15,30].map(t=>`<button data-t="${t}" aria-pressed="${t===ITOL}">${t} min</button>`).join("")}</div>
+    ${IWHO?`<button class="btn" id="i-who-x">✕ ${pESC(IWHO)}</button>`:""}</div>
+  <div class="itiles">
+    ${tile("No-shows",ns.length,(ns.length/n*100).toFixed(1)+"% of "+R.length+" rostered shifts",ns.length)}
+    ${tile("Late arrivals",la.length,(la.length/n*100).toFixed(1)+"% · avg "+(la.length?Math.round(la.reduce((u,o)=>u+o.late,0)/la.length):0)+" min late",la.length)}
+    ${tile("Early departures",ea.length,(ea.length/n*100).toFixed(1)+"% of shifts",false)}
+    ${tile("Stayed late",ov.length,iH(ov.reduce((u,o)=>u+o.over,0)/60)+" past the rota")}
+    ${tile("No rota behind it",M.unros.length,"timesheets without a shift")}
+    ${tile("Shifts checked",R.length,(R.filter(o=>o.moved).length?R.filter(o=>o.moved).length+" worked at very different times · ":"")+"open shifts left out")}
+  </div>`;
+  // weekly trend
+  const wk={};R.forEach(o=>{const m=monday(o.d);wk[m]=wk[m]||{n:0,ns:0,la:0,ea:0};wk[m].n++;if(o.noshow)wk[m].ns++;if(o.late)wk[m].la++;if(o.early)wk[m].ea++;});
+  const wks=Object.keys(wk).sort();
+  if(wks.length>1){
+    const W=900,H=200,px=i=>40+i*(W-70)/(wks.length-1),mx=Math.max(10,...wks.map(m=>Math.max(wk[m].ns,wk[m].la,wk[m].ea)/wk[m].n*100));
+    const py=v=>H-26-v/mx*(H-46);
+    const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${wks.map((m,i)=>px(i)+","+py(wk[m][k]/wk[m].n*100)).join(" ")}"/>`+wks.map((m,i)=>`<circle cx="${px(i)}" cy="${py(wk[m][k]/wk[m].n*100)}" r="3.2" fill="${col}"/>`).join("");
+    let g=[0,mx/2,mx].map(v=>`<line x1="34" x2="${W-20}" y1="${py(v)}" y2="${py(v)}" stroke="var(--sep)"/><text x="30" y="${py(v)+3}" text-anchor="end">${Math.round(v)}%</text>`).join("");
+    g+=line("ns","#2BA3A3")+line("la","#D2449A")+line("ea","#3B5BDB");
+    g+=wks.map((m,i)=>`<text x="${px(i)}" y="${H-8}" text-anchor="middle">w/c ${+m.slice(8)} ${new Date(m+"T12:00:00Z").toLocaleString("en-GB",{month:"short",timeZone:"UTC"})}</text>`).join("");
+    h+=`<div class="ihd">Week by week <span class="sub">% of shifts</span></div><div class="card"><svg class="ichart" viewBox="0 0 ${W} ${H}">${g}</svg>
+      <div class="ilegend"><span><i style="background:#2BA3A3"></i>No-shows</span><span><i style="background:#D2449A"></i>Late</span><span><i style="background:#3B5BDB"></i>Left early</span></div></div>`;
+  }
+  // by venue
+  const vb={};R.forEach(o=>{vb[o.venue]=vb[o.venue]||{n:0,ns:0,la:0,ea:0};const v=vb[o.venue];v.n++;if(o.noshow)v.ns++;if(o.late)v.la++;if(o.early)v.ea++;});
+  h+=`<div class="ihd">By venue</div><div class="card iscroll"><table class="itab"><thead><tr><th>Venue</th><th>Shifts</th><th>No-shows</th><th>Late</th><th>Left early</th></tr></thead><tbody>${
+    BV.filter(v=>vb[v]).map(v=>{const x=vb[v];const c=(a)=>`${a} <span class="f">${(a/x.n*100).toFixed(0)}%</span>`;return `<tr><td>${v}</td><td>${x.n}</td><td>${c(x.ns)}</td><td>${c(x.la)}</td><td>${c(x.ea)}</td></tr>`;}).join("")}</tbody></table></div>`;
+  // per person
+  const pp={};R.forEach(o=>{const p=pp[o.emp]=pp[o.emp]||{n:0,ns:0,la:0,lm:0,ea:0,ov:0};p.n++;if(o.noshow)p.ns++;if(o.late){p.la++;p.lm+=o.late;}if(o.early)p.ea++;p.ov+=o.over;});
+  const csv=[["Person","Shifts","No-shows","% no-shows","Late","% late","Avg mins late","Left early","% left early","Stayed late h"]];
+  const people=Object.keys(pp).sort((a,b)=>(pp[b].ns*3+pp[b].la+pp[b].ea)-(pp[a].ns*3+pp[a].la+pp[a].ea));
+  const tr=people.map(p=>{const x=pp[p];const pc=a=>(a/x.n*100).toFixed(0)+"%";
+    csv.push([p,x.n,x.ns,pc(x.ns),x.la,pc(x.la),x.la?Math.round(x.lm/x.la):"",x.ea,pc(x.ea),(x.ov/60).toFixed(2)]);
+    return `<tr data-who="${pESC(p)}"><td>${pESC(p)}</td><td>${x.n}</td><td${x.ns?' class="up"':""}>${x.ns} <span class="f">${pc(x.ns)}</span></td><td${x.la/x.n>.25?' class="up"':""}>${x.la} <span class="f">${pc(x.la)}</span></td><td>${x.la?Math.round(x.lm/x.la)+"m":"—"}</td><td>${x.ea} <span class="f">${pc(x.ea)}</span></td><td>${x.ov?iH(x.ov/60):"—"}</td></tr>`;}).join("");
+  ICSV={name:"cuadrilla-attendance-"+D.from+"-to-"+D.to,rows:csv};
+  h+=`<div class="ihd">Per person <span class="sub">tap a name to see their shifts</span>${iCsvBtn()}</div><div class="card iscroll"><table class="itab"><thead><tr><th>Person</th><th>Shifts</th><th>No-shows</th><th>Late</th><th>Avg late</th><th>Left early</th><th>Stayed late</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+  // issue list
+  const iss=R.filter(o=>(o.noshow||o.late||o.early||o.over||o.moved)&&(!IWHO||o.emp===IWHO)).sort((a,b)=>(b.r.s||"")<(a.r.s||"")?-1:1);
+  const fm=x=>x?String(x).slice(11,16):"—";
+  h+=`<div class="ihd">${IWHO?pESC(IWHO)+"'s shifts with something to note":"Every shift with something to note"} <span class="sub">${iss.length}</span></div><div class="card">${
+    iss.slice(0,IWHO?200:80).map(o=>`<div class="iflag">${o.noshow?'<span class="chip open">NO-SHOW</span>':o.late?`<span class="chip" style="background:var(--warnbg);color:var(--warn)">LATE ${o.late}m</span>`:o.early?`<span class="chip">LEFT ${o.early}m EARLY</span>`:o.moved?`<span class="chip">DIFFERENT TIMES</span>`:`<span class="chip">+${o.over}m OVER</span>`}
+      <span><b>${pESC(IWHO?"":o.emp)}</b>${IWHO?"":" · "}${stDate(o.d)} · rota ${fm(o.r.s)}–${fm(o.r.e)}${o.t?` · clocked ${fm(o.t.s)}–${o.t.e?fm(o.t.e):"on"}`:""}</span><span class="w">${pESC(o.area)}</span></div>`).join("")||'<p class="note" style="text-align:left;margin:6px">Nothing to note — everyone on time ✦</p>'}${!IWHO&&iss.length>80?`<p class="note" style="text-align:left;margin:8px 2px">Showing the latest 80 — tap a name above to see all of theirs.</p>`:""}</div>
+  <p class="note" style="text-align:left;margin-top:10px">Unlike Deputy's version, open and empty shifts aren't counted as no-shows, shifts in the Sick area count as absence (People page), and the 18-hour kitchen typos are left out.</p>`;
+  return h;
+}
+/* ---------- 3 · Hours: daily breakdown + compliance (Deputy keeps these behind Analytics+) ---------- */
+function iHours(D){
+  const days=iDays(D),byWeek=days.length>14;
+  const cols=byWeek?[...new Set(days.map(d=>monday(d)))]:days;
+  const P={};
+  D.ts.forEach(t=>{const k=byWeek?monday(t.d):t.d;const p=P[t.emp]=P[t.emp]||{a:{},s:{},ah:0,sh:0,c:0};p.a[k]=(p.a[k]||0)+(t.h||0);p.ah+=t.h||0;p.c+=t.c||0;});
+  D.ro.forEach(r=>{if(!r.emp||r.h>16)return;const k=byWeek?monday(r.d):r.d;const p=P[r.emp]=P[r.emp]||{a:{},s:{},ah:0,sh:0,c:0};p.s[k]=(p.s[k]||0)+r.h;p.sh+=r.h;});
+  const people=Object.keys(P).sort((a,b)=>P[b].ah-P[a].ah);
+  const lab=k=>{const x=new Date(k+"T12:00:00Z");return byWeek?"w/c "+x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"}):DOW[(x.getUTCDay()+6)%7].slice(0,2)+" "+x.getUTCDate();};
+  const csv=[["Person",...cols.map(lab),"Rota h","Actual h","Actual £"]];
+  const tr=people.map(p=>{const x=P[p];csv.push([p,...cols.map(k=>(x.a[k]||0).toFixed(2)),x.sh.toFixed(2),x.ah.toFixed(2),x.c.toFixed(2)]);
+    return `<tr><td>${pESC(p)}</td>${cols.map(k=>{const a=x.a[k]||0,s=x.s[k]||0;const hot=byWeek&&a>48;return `<td${hot?' class="up"':""} title="rota ${fH(s)} h">${a?fH(Math.round(a*10)/10):s?'<span class="f">·</span>':""}</td>`;}).join("")}<td class="f">${fH(Math.round(x.sh*10)/10)}</td><td><b>${fH(Math.round(x.ah*10)/10)}</b></td><td>${gbp(x.c)}</td></tr>`;}).join("");
+  const tot=cols.map(k=>people.reduce((u,p)=>u+(P[p].a[k]||0),0));
+  ICSV={name:"cuadrilla-hours-"+D.from+"-to-"+D.to,rows:csv};
+  let h=`<div class="ihd">Hours worked, ${byWeek?"week":"day"} by ${byWeek?"week":"day"} <span class="sub">from timesheets · hover for the rota figure</span>${iCsvBtn()}</div>
+    <div class="card iscroll"><table class="itab"><thead><tr><th>Person</th>${cols.map(k=>`<th>${lab(k)}</th>`).join("")}<th>Rota</th><th>Actual</th><th>Cost</th></tr></thead><tbody>${tr}
+    <tr class="g"><td>Total</td>${tot.map(v=>`<td>${fH(Math.round(v))}</td>`).join("")}<td>${fH(Math.round(people.reduce((u,p)=>u+P[p].sh,0)))}</td><td>${fH(Math.round(people.reduce((u,p)=>u+P[p].ah,0)))}</td><td>${gbp(people.reduce((u,p)=>u+P[p].c,0))}</td></tr></tbody></table></div>`;
+  // compliance: UK Working Time rules + house rules (12h rest, 5 days)
+  const flags=[];
+  const per={};D.ts.forEach(t=>{if(t.s&&t.e&&(t.h||0)<=16&&iMin(t.e)-iMin(t.s)<=18*60)(per[t.emp]=per[t.emp]||[]).push(t);});
+  Object.keys(per).forEach(p=>{const L0=per[p].sort((a,b)=>a.s<b.s?-1:1);
+    // sheets less than 5h apart are one working day (split shifts, clock-out-and-back) — rest is measured between working days
+    const L=[];L0.forEach(t=>{const last=L[L.length-1];if(last&&iMin(t.s)-iMin(last.e)<300){if(t.e>last.e)last.e=t.e;}else L.push({d:t.d,s:t.s,e:t.e});});
+    for(let i=1;i<L.length;i++){const rest=(iMin(L[i].s)-iMin(L[i-1].e))/60;
+      if(rest>=0&&rest<11)flags.push([0,"UNDER 11H REST",p,`${fH(Math.round(rest*10)/10)} h between ${stDate(L[i-1].e.slice(0,10))} ${L[i-1].e.slice(11,16)} and ${stDate(L[i].d)} ${L[i].s.slice(11,16)}`,"the law: 11 h"]);
+      else if(rest>=11&&rest<12)flags.push([2,"UNDER 12H REST",p,`${fH(Math.round(rest*10)/10)} h before ${stDate(L[i].d)}`,"house rule: 12 h"]);}
+    L0.forEach(t=>{if((t.h||0)>6&&!t.br)flags.push([1,"NO BREAK",p,`${fH(Math.round(t.h*10)/10)} h on ${stDate(t.d)} with no break recorded`,"the law: 20 min over 6 h"]);});
+    const wk={};L0.forEach(t=>{const m=monday(t.d);wk[m]=wk[m]||{h:0,d:new Set()};wk[m].h+=t.h||0;wk[m].d.add(t.d);});
+    Object.keys(wk).forEach(m=>{if(wk[m].h>48)flags.push([1,"OVER 48H",p,`${fH(Math.round(wk[m].h))} h in the week of ${stDate(m)}`,"48 h average limit"]);
+      if(wk[m].d.size>5)flags.push([2,wk[m].d.size+" DAYS",p,`worked ${wk[m].d.size} days in the week of ${stDate(m)}`,"house rule: max 5"]);});});
+  flags.sort((a,b)=>a[0]-b[0]);
+  h+=`<div class="ihd">Rules check <span class="sub">${flags.length} flag${flags.length===1?"":"s"} · working-time law and your house rules</span></div><div class="card">${
+    flags.slice(0,120).map(f=>`<div class="iflag"><span class="chip"${f[0]===0?' style="background:var(--warnbg);color:var(--warn)"':""}>${f[1]}</span><span><b>${pESC(f[2])}</b> · ${f[3]}</span><span class="w">${f[4]}</span></div>`).join("")||'<p class="note" style="text-align:left;margin:6px">Nothing broken — rest, breaks and weekly hours all fine ✦</p>'}</div>
+  <p class="note" style="text-align:left;margin-top:10px">Deputy sells this (Daily hours breakdown, Hours &amp; cost summary, Penalty &amp; overtime) as Analytics+. Over-48h is flagged per week; the legal limit is an average over 17 weeks, so a flag means "watch", not "breach". Breaks come from what Deputy recorded on the sheet.</p>`;
+  return h;
+}
+/* ---------- 4 · Sales by hour vs staff on (new — Deputy can't do this) ---------- */
+function iByHour(D){
+  const days=iDays(D).filter(d=>D.sales[d]);
+  if(!days.length)return '<div class="card"><p class="note" style="text-align:left;margin:6px">No Square sales in this range yet.</p></div>';
+  const HRS=[10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2];
+  const S={},T={},N={};// [dow][hr]
+  for(let w=0;w<7;w++){S[w]={};T[w]={};N[w]=0;}
+  days.forEach(d=>{const w=(new Date(d+"T12:00:00Z").getUTCDay()+6)%7;N[w]++;(D.sales[d].h||[]).forEach((v,hr)=>S[w][hr]=(S[w][hr]||0)+v);});
+  const dset=new Set(days);
+  D.ts.forEach(t=>{if(!dset.has(t.d)||!t.s)return;const w=(new Date(t.d+"T12:00:00Z").getUTCDay()+6)%7;
+    const a=iMin(t.s),b=t.e?iMin(t.e):iMinNow(),base=iMin(t.d+"T00:00");
+    for(let m=Math.floor(a/60)*60;m<b;m+=60){const ov=Math.min(b,m+60)-Math.max(a,m);if(ov<=0)continue;
+      const hr=((Math.floor((m-base)/60))%24+24)%24;T[w][hr]=(T[w][hr]||0)+ov/60;}});
+  const lagS=(w,hr)=>((S[w][(hr+1)%24]||0)+(S[w][(hr+2)%24]||0))/2/(N[w]||1);
+  const lagT=(w,hr)=>((T[w][hr]||0)+(T[w][(hr+1)%24]||0))/2/(N[w]||1);
+  const val=(w,hr)=>{if(!N[w])return null;const s=(S[w][hr]||0)/N[w],t=(T[w][hr]||0)/N[w];
+    return IHEAT==="sales"?s:IHEAT==="staff"?t:(lagT(w,hr)>=.5?lagS(w,hr)/lagT(w,hr):null);};
+  let mx=0;for(let w=0;w<7;w++)HRS.forEach(hr=>{const v=val(w,hr);if(v!=null&&v>mx)mx=v;});
+  const col=v=>{if(v==null)return"transparent";const k=Math.max(.06,v/(mx||1));return IHEAT==="staff"?`rgba(59,91,219,${k*.85})`:`rgba(215,96,77,${k*.9})`;};
+  const fmt=v=>v==null?"":IHEAT==="staff"?(v>=.05?(Math.round(v*10)/10).toString():""):v>=1000?(v/1000).toFixed(1)+"k":v>=1?Math.round(v):"";
+  let g=`<span class="hl"></span>`+HRS.map(hr=>`<span class="hl">${String(hr).padStart(2,"0")}</span>`).join("");
+  for(let w=0;w<7;w++){g+=`<span class="hl" style="justify-content:start">${DOW[w]} <i class="f" style="font-style:normal;font-weight:600">×${N[w]}</i></span>`+HRS.map(hr=>{const v=val(w,hr);return `<span style="background:${col(v)}" title="${DOW[w]} ${hr}:00 · avg sales ${gbp((S[w][hr]||0)/(N[w]||1))} · avg staff on ${(Math.round((T[w][hr]||0)/(N[w]||1)*10)/10)}">${fmt(v)}</span>`;}).join("");}
+  // best/worst slots by sales per staff hour (only where ≥3 people on)
+  const slots=[];for(let w=0;w<7;w++)if(N[w])HRS.forEach(hr=>{const s=lagS(w,hr),t=lagT(w,hr);if(t>=3&&s>=50)slots.push({w,hr,s,t,r:s/t});});
+  slots.sort((a,b)=>a.r-b.r);
+  const sl=o=>`<b>${DOW[o.w]} ${String(o.hr).padStart(2,"0")}:00–${String((o.hr+2)%24).padStart(2,"0")}:00</b> — ${fH(Math.round(o.t*10)/10)} people on, ${gbp(o.r)} of takings each per hour`;
+  let h=`<div class="ibar"><div class="seg" id="i-heat">${[["sales","Average sales"],["staff","People on the clock"],["perhead","Sales per person"]].map(x=>`<button data-h="${x[0]}" aria-pressed="${IHEAT===x[0]}">${x[1]}</button>`).join("")}</div></div>
+  <div class="ihd">${IHEAT==="sales"?"Average takings in each hour":IHEAT==="staff"?"Average people on the clock in each hour":"Sales per person on the clock, each hour"} <span class="sub">weekday × hour · ×N = how many of that day are in the range</span></div>
+  <div class="card iscroll"><div class="heat" style="grid-template-columns:74px repeat(${HRS.length},minmax(34px,1fr));min-width:680px">${g}</div></div>`;
+  if(slots.length>=4)h+=`<div class="ihd">Where the hours could move</div><div class="card isay">
+    ${slots.slice(0,3).map(o=>`<div><span class="ic">▼</span><span>Quiet for the team on: ${sl(o)}</span></div>`).join("")}
+    ${slots.slice(-3).reverse().map(o=>`<div><span class="ic">▲</span><span>Stretched on: ${sl(o)}</span></div>`).join("")}</div>`;
+  h+=`<p class="note" style="text-align:left;margin-top:10px">Not in Deputy at all: Square takings by the hour against who was actually on the clock. Hours after midnight belong to the night before. Takings land when the bill is paid, usually an hour or two after people sit down — so "sales per person" and the suggestions compare who's on in a 2-hour window with what's paid an hour later.</p>`;
+  return h;
+}
+/* ---------- 5 · People: birthdays, leave, Bradford ---------- */
+function iBradford(D){
+  const SICK=/sick|absen|unauth|emergenc|no.?show/i;
+  const byP={};
+  const addDay=(p,d)=>{(byP[p]=byP[p]||new Set()).add(d);};
+  D.leave.filter(l=>l.st==="approved"&&SICK.test(l.rule)&&l.s<=today()).forEach(l=>{for(let d=l.s;d<=l.e&&d<=today();d=addDays(d,1))addDay(l.emp,d);});
+  D.sick.forEach(x=>addDay(x.emp,x.d));
+  return Object.keys(byP).map(p=>{const ds=[...byP[p]].sort();let S=0,prev=null;ds.forEach(d=>{if(!prev||addDays(prev,1)!==d)S++;prev=d;});
+    const Dd=ds.length,B=S*S*Dd;return {p,S,D:Dd,B,band:B>400?3:B>200?2:B>50?1:0,last:ds[ds.length-1]};}).sort((a,b)=>b.B-a.B);
+}
+function iPeople(D){
+  const t=today();
+  const LV=D.leave;
+  const pend=LV.filter(l=>l.st==="pending"),up=LV.filter(l=>l.st==="approved"&&l.s>t);
+  const dOf=l=>l.days!=null&&l.days>0?l.days:Math.round((Date.parse(l.e)-Date.parse(l.s))/864e5)+1;
+  const taken=LV.filter(l=>l.st==="approved"&&l.s<=t);
+  const BR=iBradford(D);const BN=["Low","Initial","Medium","Serious"];
+  const tile=(k,v,s,w)=>`<div class="tile"><div class="k">${k}</div><div class="v"${w?' style="color:var(--warn)"':""}>${v}</div><div class="s">${s}</div></div>`;
+  let h=`<div class="itiles">
+    ${tile("Birthdays this month",'<span id="i-bdn">…</span>','<span id="i-bds">from the team list</span>')}
+    ${tile("Work anniversaries",'<span id="i-ann">…</span>',"this month")}
+    ${tile("Holiday requests waiting",pend.length,pend.length?"also in Today › Needs you":"none waiting",pend.length)}
+    ${tile("Leave coming up",up.length,up.length?"next: "+pESC(first(up.sort((a,b)=>a.s<b.s?-1:1)[0].emp))+" "+stDate(up[0].s):"nobody booked")}
+    ${tile("Days off taken",Math.round(taken.reduce((u,l)=>u+dOf(l),0)),"approved leave, last 12 months")}
+    ${tile("Bradford watch",BR.filter(b=>b.band>=2).length,"people at Medium or Serious",BR.some(b=>b.band>=2))}
+  </div>
+  <div class="ihd">Birthdays & anniversaries <span class="sub">this month and next</span></div><div class="card" id="i-bday"><p class="note" style="text-align:left;margin:6px">Reading the team…</p></div>`;
+  // leave table per person
+  const LP={};LV.forEach(l=>{const x=LP[l.emp]=LP[l.emp]||{t:0,u:0,p:0,types:{}};const n=dOf(l);
+    if(l.st==="approved"&&l.s<=t){x.t+=n;x.types[l.rule||"Leave"]=(x.types[l.rule||"Leave"]||0)+n;}else if(l.st==="approved")x.u+=n;else if(l.st==="pending")x.p+=n;});
+  const lp=Object.keys(LP).sort((a,b)=>(LP[b].t+LP[b].u+LP[b].p)-(LP[a].t+LP[a].u+LP[a].p));
+  const csv=[["Person","Taken (12 months)","Booked ahead","Waiting","By type","Bradford S","Bradford D","Bradford score","Band"]];
+  const bm={};BR.forEach(b=>bm[b.p]=b);
+  [...new Set([...lp,...BR.map(b=>b.p)])].forEach(p=>{const x=LP[p]||{t:0,u:0,p:0,types:{}},b=bm[p];csv.push([p,x.t,x.u,x.p,Object.entries(x.types).map(e=>e[0]+" "+e[1]).join("; "),b?b.S:0,b?b.D:0,b?b.B:0,b?BN[b.band]:"Low"]);});
+  ICSV={name:"cuadrilla-leave-bradford",rows:csv};
+  h+=`<div class="ihd">Leave by person <span class="sub">last 12 months and ahead</span>${iCsvBtn()}</div><div class="card iscroll"><table class="itab"><thead><tr><th>Person</th><th>Taken</th><th>Booked ahead</th><th>Waiting</th><th>Taken by type</th></tr></thead><tbody>${
+    lp.map(p=>{const x=LP[p];return `<tr><td>${pESC(p)}</td><td>${x.t||"—"}</td><td>${x.u||"—"}</td><td${x.p?' class="up"':""}>${x.p||"—"}</td><td style="text-align:left;white-space:normal" class="f">${Object.entries(x.types).map(e=>pESC(e[0])+" "+e[1]).join(" · ")||"—"}</td></tr>`;}).join("")||'<tr><td colspan="5" class="f">No leave on record.</td></tr>'}</tbody></table></div>`;
+  h+=`<div class="ihd">Bradford factor <span class="sub">sickness spells² × days · last 12 months</span></div><div class="card iscroll"><table class="itab"><thead><tr><th>Person</th><th>Spells (S)</th><th>Days (D)</th><th>Score</th><th>Concern</th><th>Last absence</th></tr></thead><tbody>${
+    BR.map(b=>`<tr><td>${pESC(b.p)}</td><td>${b.S}</td><td>${b.D}</td><td><b>${b.B}</b></td><td><span class="band b${b.band}">${BN[b.band]}</span></td><td class="f">${stDate(b.last)}</td></tr>`).join("")||'<tr><td colspan="6" class="f">No sickness recorded in the last 12 months.</td></tr>'}</tbody></table></div>
+  <p class="note" style="text-align:left;margin-top:10px">Bradford (Deputy sells it with Analytics+ and HR): Low ≤50, Initial 51–200, Medium 201–400, Serious 400+. We count approved leave whose type is sickness or absence, plus shifts put in a Sick area on the rota. Use it to start a conversation, not to decide anything on its own; protected absences (pregnancy, disability) shouldn't count.</p>`;
+  return h;
+}
+async function iPeopleBirthdays(){
+  const el=document.getElementById("i-bday");if(!el)return;
+  let ps=null;
+  try{ps=LIVE?await peopleLoad():null;}catch(e){}
+  if(!ps)ps=[{name:"Emma Spencer",dob:"1995-12-21",start:"2024-03-02"},{name:"Iliane Rodrigues",dob:"1998-12-23",start:"2025-12-10"},{name:"Tiana C",dob:"2005-01-05",start:"2023-01-18"}];
+  const t=today(),m0=+t.slice(5,7),m1=m0%12+1,y=+t.slice(0,4);
+  const ev=[];
+  ps.forEach(p=>{
+    if(p.dob){const mm=+p.dob.slice(5,7);if(mm===m0||mm===m1){const yr=mm<m0?y+1:y;ev.push({d:yr+p.dob.slice(4),k:"🎂",t:`${pESC(p.name)} turns ${yr-+p.dob.slice(0,4)}`,m:mm});}}
+    if(p.start){const mm=+p.start.slice(5,7),yrs=(mm<m0?y+1:y)-+p.start.slice(0,4);if((mm===m0||mm===m1)&&yrs>=1){const yr=mm<m0?y+1:y;ev.push({d:yr+p.start.slice(4),k:"✦",t:`${pESC(p.name)} — ${yrs} year${yrs>1?"s":""} with us`,m:mm,a:1});}}});
+  ev.sort((a,b)=>a.d<b.d?-1:1);
+  const bd=ev.filter(e=>!e.a&&e.m===m0),an=ev.filter(e=>e.a&&e.m===m0);
+  const n1=document.getElementById("i-bdn"),n2=document.getElementById("i-ann"),n3=document.getElementById("i-bds");
+  if(n1)n1.textContent=bd.length;if(n2)n2.textContent=an.length;
+  if(n3)n3.textContent=ev.filter(e=>!e.a&&e.m===m1).length+" more next month";
+  el.innerHTML=ev.map(e=>`<div class="iflag"><span class="chip"${e.d<t?' style="opacity:.5"':""}>${e.k} ${stDate(e.d)}</span><span>${e.t}</span>${e.d===t?'<span class="w" style="color:var(--good);font-weight:700">today!</span>':e.d<t?'<span class="w">passed</span>':""}</div>`).join("")||'<p class="note" style="text-align:left;margin:6px">No birthdays or anniversaries this month or next.</p>';
+}
+/* ---------- wiring ---------- */
+document.getElementById("i-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;IPAGE=b.dataset.p;IWHO=null;renderInsights();});
+document.getElementById("i-range").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;IRANGE=b.dataset.r;renderInsights();});
+["i-from","i-to"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{
+  const f=document.getElementById("i-from").value,t=document.getElementById("i-to").value;
+  if(!f||!t)return;if(t<f){toast("The end is before the start");return;}
+  if((Date.parse(t)-Date.parse(f))/864e5>62){toast("Two months at most");return;}
+  IRANGE="custom";renderInsights();}));
+document.getElementById("i-refresh").onclick=()=>renderInsights(true);
+document.getElementById("i-body").addEventListener("click",e=>{
+  if(e.target.closest("#i-csv")){iDownload();return;}
+  const tl=e.target.closest("#i-tol button[data-t]");if(tl){ITOL=+tl.dataset.t;renderInsights();return;}
+  const hm=e.target.closest("#i-heat button[data-h]");if(hm){IHEAT=hm.dataset.h;renderInsights();return;}
+  if(e.target.closest("#i-who-x")){IWHO=null;renderInsights();return;}
+  const w=e.target.closest("tr[data-who]");if(w){IWHO=w.dataset.who;renderInsights().then(()=>{const x=[...document.querySelectorAll("#i-body .ihd")].pop();if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});}
+});
+if(document.getElementById("v-insights").classList.contains("on"))renderInsights();
 </script>
 </body>
 </html>
