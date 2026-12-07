@@ -761,7 +761,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.22 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.22.1 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -992,6 +992,7 @@ function renderAll(focusDate){
   document.getElementById("daytag").textContent=DOW[(d.getUTCDay()+6)%7]+" "+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
   renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
   if(document.getElementById("v-build").classList.contains("on"))bSync();
+  if(document.getElementById("v-insights").classList.contains("on")&&typeof renderInsights==="function")renderInsights();
 }
 let MONEY={};
 let ROTAMON=null;
