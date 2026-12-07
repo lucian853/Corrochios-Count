@@ -2689,12 +2689,14 @@ function iHours(D){
   // compliance: UK Working Time rules + house rules (12h rest, 5 days)
   const flags=[];
   const per={};D.ts.forEach(t=>{if(t.s&&t.e&&(t.h||0)<=16&&iMin(t.e)-iMin(t.s)<=18*60)(per[t.emp]=per[t.emp]||[]).push(t);});
-  Object.keys(per).forEach(p=>{const L=per[p].sort((a,b)=>a.s<b.s?-1:1);
+  Object.keys(per).forEach(p=>{const L0=per[p].sort((a,b)=>a.s<b.s?-1:1);
+    // sheets less than 5h apart are one working day (split shifts, clock-out-and-back) — rest is measured between working days
+    const L=[];L0.forEach(t=>{const last=L[L.length-1];if(last&&iMin(t.s)-iMin(last.e)<300){if(t.e>last.e)last.e=t.e;}else L.push({d:t.d,s:t.s,e:t.e});});
     for(let i=1;i<L.length;i++){const rest=(iMin(L[i].s)-iMin(L[i-1].e))/60;
       if(rest>=0&&rest<11)flags.push([0,"UNDER 11H REST",p,`${fH(Math.round(rest*10)/10)} h between ${stDate(L[i-1].e.slice(0,10))} ${L[i-1].e.slice(11,16)} and ${stDate(L[i].d)} ${L[i].s.slice(11,16)}`,"the law: 11 h"]);
       else if(rest>=11&&rest<12)flags.push([2,"UNDER 12H REST",p,`${fH(Math.round(rest*10)/10)} h before ${stDate(L[i].d)}`,"house rule: 12 h"]);}
-    L.forEach(t=>{if((t.h||0)>6&&!t.br)flags.push([1,"NO BREAK",p,`${fH(Math.round(t.h*10)/10)} h on ${stDate(t.d)} with no break recorded`,"the law: 20 min over 6 h"]);});
-    const wk={};L.forEach(t=>{const m=monday(t.d);wk[m]=wk[m]||{h:0,d:new Set()};wk[m].h+=t.h||0;wk[m].d.add(t.d);});
+    L0.forEach(t=>{if((t.h||0)>6&&!t.br)flags.push([1,"NO BREAK",p,`${fH(Math.round(t.h*10)/10)} h on ${stDate(t.d)} with no break recorded`,"the law: 20 min over 6 h"]);});
+    const wk={};L0.forEach(t=>{const m=monday(t.d);wk[m]=wk[m]||{h:0,d:new Set()};wk[m].h+=t.h||0;wk[m].d.add(t.d);});
     Object.keys(wk).forEach(m=>{if(wk[m].h>48)flags.push([1,"OVER 48H",p,`${fH(Math.round(wk[m].h))} h in the week of ${stDate(m)}`,"48 h average limit"]);
       if(wk[m].d.size>5)flags.push([2,wk[m].d.size+" DAYS",p,`worked ${wk[m].d.size} days in the week of ${stDate(m)}`,"house rule: max 5"]);});});
   flags.sort((a,b)=>a[0]-b[0]);
