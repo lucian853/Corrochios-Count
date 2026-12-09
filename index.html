@@ -373,6 +373,31 @@ function sizeTxt(s){return s?(s>=10000?(s/1000)+"L":s+"ml"):""}
 function lineFor(pid,area){const k=pid+"~"+area;if(k in S.local)return S.local[k].line||undefined;return S.lines[k]}
 function otherAreas(pid){let t=0,n=0;for(const a of AREAS){if(a.id===S.area)continue;const l=lineFor(pid,a.id);if(l&&typeof l.qty==="number"){t+=l.qty;n++}}return n?t:null}
 
+/* Put new list HTML on screen without rebuilding what has not changed.
+   Rebuilding the whole list at every sync made every bottle picture reload and blink. */
+let LISTH=null,LISTF=null;
+function setList(h){
+  const list=$("list");
+  if(h===LISTH)return; // identical to what is on screen
+  LISTH=h;
+  const t=document.createElement("template");t.innerHTML=h; // parsed aside: nothing loads from here
+  const nw=[...t.content.querySelectorAll(".row")];
+  const ids=nw.map(r=>r.dataset.p),hs=nw.map(r=>r.outerHTML);
+  nw.forEach(r=>r.replaceWith(document.createElement("hr")));
+  const frame=t.innerHTML; // everything that is not a product row
+  const old=[...list.querySelectorAll(".row")];
+  const same=nw.length>0&&frame===LISTF&&old.length===ids.length&&old.every((r,j)=>r.dataset.p===ids[j]&&typeof r._h==="string");
+  LISTF=frame;
+  if(!same){list.innerHTML=h;[...list.querySelectorAll(".row")].forEach((r,j)=>{r._h=hs[j]});return}
+  // same rows in the same order: swap only the rows whose content changed, and keep their loaded picture
+  old.forEach((r,j)=>{
+    if(r._h===hs[j])return;
+    r.insertAdjacentHTML("afterend",hs[j]);const n=r.nextElementSibling;n._h=hs[j];
+    const oi=r.querySelector("img.rimg"),ni=n.querySelector("img.rimg");
+    if(oi&&ni&&oi.dataset.o===ni.dataset.o&&oi.complete&&oi.naturalWidth)ni.replaceWith(oi);
+    r.remove();
+  });
+}
 function render(){
   renderAreas();
   const items=visibleItems();
@@ -385,7 +410,7 @@ function render(){
   const done=S.area?items.filter(i=>lineFor(i.id,S.area)).length:0;
   $("progtext").textContent=S.area?`${done} of ${items.length} lines counted in ${AREAS.find(a=>a.id===S.area).n}`:"Pick the area you are counting";
   $("progbar").style.width=items.length?(done/items.length*100)+"%":"0";
-  const list=$("list"),msg=$("msg");
+  const list={set innerHTML(h){setList(h)}},msg=$("msg"); // setList keeps unchanged rows (and their pictures) as they are
   msg.innerHTML="";renderForm();
   $("addopen").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!!S.form;
   $("scbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!scok();
@@ -428,7 +453,7 @@ function rowHtml(i){
   const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
   const dis=S.canWrite?"":"disabled";
   const pimg=imgFor(i.id);
-  const img=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:"";
+  const img=pimg?`<img class="rimg" src="${esc(pimg)}" data-o="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:"";
   const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Slide or tap at how full the open bottle of ${esc(i.n)} is">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
   const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
@@ -597,8 +622,11 @@ function applyServer(d,confirmed){
   for(const k of Object.keys(S.local)){const lo=S.local[k];const sv=S.lines[k];if(lo.done&&!pending.has(k)&&JSON.stringify(lo.line?lo.line.parts:null)===JSON.stringify(sv?(sv.parts||[sv.qty]):null))Reflect.deleteProperty(S.local,k)}
   const a=document.activeElement;const fid=a&&a.id;
   render();
-  if(fid&&$(fid)&&fid!=="q"&&!fid.startsWith("v")){$(fid).focus();const v=$(fid).value;try{$(fid).setSelectionRange(v.length,v.length)}catch(e){}}
-  else if(fid&&$(fid))$(fid).focus();
+  const fe=fid&&$(fid);
+  if(fe&&document.activeElement!==fe){ // only when the redraw replaced the box being typed in
+    fe.focus();
+    if(fid!=="q"&&!fid.startsWith("v")){const v=fe.value;try{fe.setSelectionRange(v.length,v.length)}catch(e){}}
+  }
 }
 function openSetup(){
   $("setup").hidden=false;
