@@ -583,7 +583,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
   .btn:active,.day:active,.tab:active{transform:none}
 }
 /* ===== v0.23 — everything that looks tappable is tappable ===== */
-.row[data-sref],.mwk[data-sref],.lane i[data-sref],.lane i[data-bi],.tgrid[data-tk],.lv[data-lv],.lv[data-rq],.nd[data-nd],#me-hero[data-sref],.itiles .tile[data-ip],.heat span[data-slot],.ichart rect[data-day],.brand,#navprof,#t-sum .tile[data-tf],#t-sum .tile[data-go]{cursor:pointer}
+.row[data-sref],.mwk[data-sref],.lane i[data-sref],.lane i[data-bi],.tgrid[data-tk],.lv[data-lv],.lv[data-rq],.nd[data-nd],#me-hero[data-sref],.itiles .tile[data-ip],.itiles .tile[data-mset],.heat span[data-slot],.ichart rect[data-day],.brand,#navprof,#t-sum .tile[data-tf],#t-sum .tile[data-go]{cursor:pointer}
 .row[data-sref]:active,.mwk[data-sref]:active,.lv[data-lv]:active,.lv[data-rq]:active,.nd[data-nd]:active,.tgrid[data-tk]:active{opacity:.7}
 #t-sum .tile[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:-2px}
 .chip{pointer-events:none}
@@ -598,6 +598,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
 .sheetacts .btn{min-height:40px}
 .xven.small{margin-top:14px}
 .ihd.anchor{scroll-margin-top:12px}
+#mir-q{flex:1;min-width:0;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;color:var(--txt);outline:none}#mir-q:focus{border-color:var(--gold)}
 @media (max-width:460px){
   body{font-size:15px}
   .note{font-size:12.5px}
@@ -719,6 +720,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
         <button data-p="hours" aria-pressed="false">Hours &amp; rules</button>
         <button data-p="byhour" aria-pressed="false">Sales by hour</button>
         <button data-p="people" aria-pressed="false">People &amp; leave</button>
+        <button data-p="deputy" aria-pressed="false">Everything in Deputy</button>
       </div>
     </div>
     <div class="ibar">
@@ -787,11 +789,12 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
         <button class="btn" id="s-demo">Use demo data</button>
       </div>
       <p class="note" id="s-whoami" style="text-align:left;margin:14px 2px 0"></p>
+      <div id="s-phone" style="display:none;margin-top:12px"><button class="btn" id="s-link">Copy a link for my phone</button><p class="note" style="text-align:left;margin:8px 2px 0">Open the link on your phone and it connects with your code — no typing. Send it only to yourself.</p></div>
       <p class="note" style="text-align:left;margin:10px 2px 0">Your code decides what you see — staff get the rota and their own shifts, supervisors also see holiday requests, managers also see sales and labour. Everything is read-only: Deputy stays the system of record.</p>
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.23 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.24 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -2022,6 +2025,10 @@ async function openProfile(pid,pname){
     h+=pCard("Last weeks on the clock",`<div style="display:flex;gap:8px;align-items:flex-end;height:64px;padding-top:4px">`+
       d.recent.map(w=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,Math.round(w.hours/mx*44))}px;background:linear-gradient(180deg,var(--gold),#b8860b);border-radius:5px 5px 2px 2px"></div><div style="font-size:10px;color:var(--faint);margin-top:4px">${+w.mon.slice(8)}/${+w.mon.slice(5,7)}</div><div style="font-size:11px;font-weight:700">${fH(w.hours)}h</div></div>`).join("")+`</div>`);
   }
+  if(d.agreements&&d.agreements.length)h+=pCard("Contract — managers only",d.agreements.filter(a=>a.active).concat(d.agreements.filter(a=>!a.active)).slice(0,3).map(a=>pLine(pESC(String(a.contract||"Agreement"))+(a.active?"":' <span style="color:var(--faint);font-weight:400">(ended)</span>'),[a.hoursWeek?a.hoursWeek+" h/wk":"",a.annual?pMoney(a.annual)+"/yr":a.baseRate?pMoney(a.baseRate)+"/h":"",a.since?"since "+a.since:""].filter(Boolean).join(" · ")||"—")).join(""));
+  if(d.training&&d.training.length)h+=pCard("Training",d.training.map(t=>pLine(pESC(t.module),(t.expires?(t.expires<today()?'<span style="color:var(--warn)">expired '+t.expires+"</span>":"to "+t.expires):t.date||"—"))).join(""));
+  if(d.unavail&&d.unavail.length)h+=pCard("Can't work",d.unavail.slice(0,10).map(u=>pLine(u.recurring?"Every week":stDate(u.date)+(u.end&&u.end>u.date?" – "+stDate(u.end):""),pESC(u.comment||"unavailable"))).join(""));
+  if(d.journal&&d.journal.length)h+=pCard("Journal — managers only",d.journal.slice(0,8).map(j=>`<div style="padding:5px 0;border-top:1px solid var(--sep);font-size:13px"><div style="color:var(--faint);font-size:11px">${j.date||""}${j.cat?" · "+pESC(String(j.cat)):""}</div><div>${pESC(j.text)}</div></div>`).join(""));
   h+='<p class="note" style="text-align:left;margin:4px 2px 0">Mirrored read-only from Deputy — edits still happen there.</p>';
   body.innerHTML=h;
 }
@@ -2422,8 +2429,14 @@ document.getElementById("s-prev").onchange=e=>{
 };
 
 /* ================= boot ================= */
+try{const qp=new URLSearchParams(location.search).get("c");if(qp){const o=JSON.parse(atob(qp.replace(/-/g,"+").replace(/_/g,"/")));if(o&&o.url&&o.code){CFG.url=o.url;CFG.code=o.code;LS.set(CFG);history.replaceState(null,"",location.pathname+(location.hash||""));}}}catch(e){}
 document.getElementById("s-url").value=CFG.url||"";
 document.getElementById("s-code").value=CFG.code||"";
+{const sp=document.getElementById("s-phone"),sl=document.getElementById("s-link");
+ if(sp)sp.style.display=(CFG.url&&CFG.code)?"":"none";
+ if(sl)sl.onclick=async()=>{const c=btoa(JSON.stringify({url:CFG.url,code:CFG.code})).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const link=location.origin+location.pathname+"?c="+c+"#tonight";
+   try{if(navigator.share){await navigator.share({title:"La Cuadrilla",url:link});return;}}catch(e){}
+   try{await navigator.clipboard.writeText(link);toast("Link copied — paste it to yourself and open it on the phone");}catch(e){prompt("Copy this link",link);}};}
 demoWeek();
 if(CFG.url&&CFG.code)loadLive().catch(err=>toast("Live connection failed — showing demo"));
 fromHash();
@@ -2549,6 +2562,9 @@ function iSeg(){
 async function renderInsights(force){
   const el=document.getElementById("i-body");if(!el)return;
   iSeg();
+  const bar=document.getElementById("i-range");if(bar)bar.style.display=IPAGE==="deputy"?"none":"";
+  ["i-from","i-to"].forEach(id=>{const x=document.getElementById(id);if(x)x.style.display=IPAGE==="deputy"?"none":"";});
+  if(IPAGE==="deputy"){return iMirror(force);}
   if(IBUSY)return;IBUSY=true;
   if(!INS||INSKEY!==(LIVE?"L":"D")+iRange(IRANGE).join("|")||force)el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Crunching the numbers… a month takes about 10–20 seconds the first time, then it\'s instant.</p></div>';
   let D;
@@ -2852,7 +2868,53 @@ document.getElementById("i-range").addEventListener("click",e=>{const b=e.target
   if((Date.parse(t)-Date.parse(f))/864e5>62){toast("Two months at most");return;}
   IRANGE="custom";renderInsights();}));
 document.getElementById("i-refresh").onclick=()=>renderInsights(true);
+/* ---------- 6 · Everything in Deputy — the mirror ---------- */
+let MIR_IDX=null,MIR_SET=null,MIR_DATA={},MIR_Q="",MIR_ALL=false;
+const MIR_DEMO={at:new Date().toISOString(),sets:[["Employee","People","Everyone in Deputy, active and past, with contact and addresses",31],["EmployeeAgreement","Contracts & pay","Pay rule, base rate, salary and contract per person",34],["Leave","Leave","Every holiday and leave request, any status",88],["Journal","Journal notes","Managers' notes on people (praise, warnings, incidents)",12],["TrainingRecord","Training records","Who holds which training, and when it expires",9],["Memo","News feed","Posts in Deputy's news feed",41],["Task","Tasks","Tasks set and ticked in Deputy",17],["RosterSwap","Shift swaps","Swaps requested and approved in Deputy",6],["OperationalUnit","Areas","Areas within each location",14],["PayRules","Pay rules","Hourly rates and salary rules",7]].map(x=>({set:x[0],label:x[1],what:x[2],n:x[3]}))};
+const MIR_HIDE=/^(_|Creator$|Modified$|Created$|Id$|.*Object$)/;
+function mirFmt(v){if(v==null||v==="")return '<span style="color:var(--faint)">—</span>';if(typeof v==="boolean")return v?"yes":"no";if(typeof v==="object")return '<span style="color:var(--faint)">'+pESC(JSON.stringify(v)).slice(0,60)+'</span>';const t=String(v);const m=/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(t);if(m)return m[1]+" "+m[2];return pESC(t.length>80?t.slice(0,80)+"…":t);}
+async function iMirror(force){
+  const el=document.getElementById("i-body"),st=document.getElementById("i-status");
+  if(!MIR_IDX||force){
+    el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Reading what Deputy holds… the first look takes up to a minute, then it is cached.</p></div>';
+    if(st)st.textContent=LIVE?"Reading Deputy…":"Sample";
+    try{MIR_IDX=LIVE&&atLeast("mgr")?await api({fn:"mirrorindex",force:force?1:""}):MIR_DEMO;}
+    catch(e){el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Couldn\'t read it: '+pESC(e.message)+(String(e.message).includes("unknown fn")?" — the backend needs its v0.17 update.":"")+'</p></div>';return;}
+    if(force)MIR_DATA={};
+  }
+  if(st)st.textContent=(LIVE?"Live · ":"Sample · ")+"as of "+stDate(MIR_IDX.at.slice(0,10))+" "+MIR_IDX.at.slice(11,16);
+  if(!MIR_SET){
+    const tot=MIR_IDX.sets.reduce((u,x)=>u+(x.n||0),0);
+    let h=`<div class="ihd anchor">Everything Deputy holds <span class="sub">${MIR_IDX.sets.length} datasets · ${tot.toLocaleString("en-GB")} records · read-only mirror · tap one to open it</span></div><div class="itiles">`;
+    h+=MIR_IDX.sets.map(x=>`<div class="tile" data-mset="${x.set}"><div class="k">${pESC(x.label)}</div><div class="v"${x.err?' style="color:var(--warn);font-size:14px"':""}>${x.err?"can't read":x.n==null?"—":x.n.toLocaleString("en-GB")}</div><div class="s">${pESC(x.what)}</div></div>`).join("");
+    h+=`</div><div class="card isay"><div><span class="ic">✦</span><span>Rota and timesheets are not listed here because the app already mirrors them live (Today, Rota, Times, Insights). Everything else Deputy's API exposes is above. Nothing is written back.</span></div></div>`;
+    el.innerHTML=h;return;
+  }
+  const def=MIR_IDX.sets.find(x=>x.set===MIR_SET)||{label:MIR_SET,what:""};
+  let D=MIR_DATA[MIR_SET];
+  if(!D){
+    el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Reading '+pESC(def.label)+'…</p></div>';
+    try{D=LIVE&&atLeast("mgr")?await api({fn:"mirror",set:MIR_SET}):{set:MIR_SET,n:def.n||0,rows:[],fetched:new Date().toISOString(),demo:true};}
+    catch(e){el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Couldn\'t read it: '+pESC(e.message)+'</p><p style="margin:6px"><button class="btn" data-mset="">‹ All datasets</button></p></div>';return;}
+    MIR_DATA[MIR_SET]=D;
+  }
+  const rows=D.rows||[];
+  const keysAll=[];rows.slice(0,200).forEach(r=>Object.keys(r).forEach(k=>{if(!keysAll.includes(k))keysAll.push(k);}));
+  const keys=MIR_ALL?keysAll:keysAll.filter(k=>!MIR_HIDE.test(k)).slice(0,9);
+  const q=MIR_Q.trim().toLowerCase();
+  const show=q?rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)):rows;
+  ICSV=[keysAll].concat(show.map(r=>keysAll.map(k=>typeof r[k]==="object"&&r[k]!=null?JSON.stringify(r[k]):r[k])));
+  let h=`<div class="ihd anchor"><button class="btn" data-mset="" style="margin-right:10px">‹ All</button>${pESC(def.label)} <span class="sub">${show.length.toLocaleString("en-GB")}${q?" of "+rows.length.toLocaleString("en-GB"):""} records${D.capped?" (first "+rows.length+")":""} · ${pESC(def.what)}</span>${iCsvBtn()}</div>`;
+  h+=`<div class="ibar" style="margin-bottom:10px"><input type="search" id="mir-q" placeholder="Search in ${pESC(def.label)}…" value="${pESC(MIR_Q)}" style="flex:1;min-width:0"><button class="btn" id="mir-all" aria-pressed="${MIR_ALL}">${MIR_ALL?"Key columns":"All "+keysAll.length+" columns"}</button></div>`;
+  if(D.demo)h+=`<div class="card"><p class="note" style="text-align:left;margin:6px">Sample — the rows appear once connected to the backend.</p></div>`;
+  else if(!show.length)h+=`<div class="card"><p class="note" style="text-align:left;margin:6px">${q?"Nothing matches.":"Deputy holds nothing in this set."}</p></div>`;
+  else h+=`<div class="card iscroll"><table class="itab"><thead><tr>${keys.map(k=>`<th>${pESC(k.replace(/([a-z])([A-Z])/g,"$1 $2"))}</th>`).join("")}</tr></thead><tbody>${show.slice(0,400).map(r=>`<tr>${keys.map(k=>`<td>${mirFmt(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>${show.length>400?`<p class="note" style="text-align:left;margin:6px">Showing the first 400 — search to narrow, or export the CSV for all ${show.length}.</p>`:""}</div>`;
+  el.innerHTML=h;
+  const qi=document.getElementById("mir-q");if(qi){qi.oninput=()=>{MIR_Q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;iMirror().then(()=>{const n=document.getElementById("mir-q");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});},250);};}
+  const ab=document.getElementById("mir-all");if(ab)ab.onclick=()=>{MIR_ALL=!MIR_ALL;iMirror();};
+}
 document.getElementById("i-body").addEventListener("click",e=>{
+  const ms=e.target.closest("[data-mset]");if(ms){MIR_SET=ms.dataset.mset||null;MIR_Q="";MIR_ALL=false;iMirror();return;}
   if(e.target.closest("#i-csv")){iDownload();return;}
   const tl=e.target.closest("#i-tol button[data-t]");if(tl){ITOL=+tl.dataset.t;renderInsights();return;}
   const hm=e.target.closest("#i-heat button[data-h]");if(hm){IHEAT=hm.dataset.h;renderInsights();return;}
