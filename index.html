@@ -585,7 +585,7 @@ function applyServer(d,confirmed){
   else{const m={};(d.lines||[]).forEach(l=>{if(l&&l.key)m[l.key]={pid:l.pid,area:l.area,qty:l.qty,parts:l.parts,unit:l.unit,by:l.by,at:l.at}});S.lines=m}
   S.added=(d.added||[]).filter(a=>a&&a.n).map(a=>({id:a.id,n:a.n,type:a.type,u:a.u||"b",s:a.s?Number(a.s):null}));
   const sz={};(d.sizes||[]).forEach(x=>{if(x&&x.pid&&x.ml)sz[x.pid]={ml:Number(x.ml)}});S.sizes=sz;
-  if(Array.isArray(d.barcodes)){const bc={};d.barcodes.forEach(x=>{if(x&&x.code&&x.pid)bc[x.code]=x.pid});BC=Object.assign(bc,BC);try{ls("cc-bc",JSON.stringify(BC))}catch(e){}}
+  if(Array.isArray(d.barcodes)){const bc={};d.barcodes.forEach(x=>{if(x&&x.code&&x.pid)bc[x.code]=x.pid});const miss=Object.keys(BC).filter(c=>!bc[c]&&!QUEUE.some(w=>w.t==="barcode"&&w.code===c));BC=Object.assign(bc,BC);try{ls("cc-bc",JSON.stringify(BC))}catch(e){}if(miss.length){const at=new Date().toISOString();miss.forEach(c=>QUEUE.push({t:"barcode",code:c,pid:BC[c],by:API.name||"",at}));try{ls("cc-q",JSON.stringify(QUEUE))}catch(e){}syncSoon(1500)}}
   // confirmed writes: mark their rows saved, unless a newer write for the same line is still queued
   const pending=new Set(QUEUE.filter(w=>w.t==="line").map(w=>w.key));
   (confirmed||[]).forEach(w=>{
