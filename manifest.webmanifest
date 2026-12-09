@@ -1,7 +1,7 @@
 {
-  "name": "Corrochio's Count",
-  "short_name": "Corrochio's",
-  "description": "Bar stock counting for Corrochio's Dalston",
+  "name": "La Bodega",
+  "short_name": "La Bodega",
+  "description": "Corrochio's stock counting",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
