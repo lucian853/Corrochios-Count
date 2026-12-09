@@ -7,7 +7,13 @@ window.CATNOCUT=["N006"];
 /* Products added by hand during a count (ids start with A): checked pictures, so a phone photo from scanning is not used. */
 Object.assign(window.CATIMG,{
 "Amx7npc6mhfzr":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil/1024w/attribute_rule_images/s/076/58350_source_1796296829.jpg?compression=lossy",
-"Amxg3k17ui3kr":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil/1024w/attribute_rule_images/t/271/55390_source_1796292638.jpg?compression=lossy"
+"Amxg3k17ui3kr":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil/1024w/attribute_rule_images/t/271/55390_source_1796292638.jpg?compression=lossy",
+"Amx7osh88vsz7":"https://drydrinker.com/cdn/shop/files/39683.jpg?v=1786444976&width=800",
+"Amxg6g065d40q":"https://www.inn-express.com/images/ww/product/9641.jpg",
+"Amxg2ipni7w31":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil/1024w/attribute_rule_images/i/258/60225_source_1795982486.jpg?compression=lossy",
+"P143":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil/1024w/attribute_rule_images/i/258/60225_source_1795982486.jpg?compression=lossy",
+"Amxg49ay89rt8":"https://www.natureshealthbox.co.uk/cdn/shop/files/cac6_0bc7df4b-b92a-4fae-8c79-cd12be7bb0ba.jpg?v=1791661147",
+"P309":"https://www.natureshealthbox.co.uk/cdn/shop/files/cac6_0bc7df4b-b92a-4fae-8c79-cd12be7bb0ba.jpg?v=1791661147"
 });
 /* Added products that are the same bottle as a catalog product share its picture. */
 [["Amxg3n2c8bl0x","P264"],["Amx7n4hu1cilg","P332"],["Amx7n52whnrp6","P330"],["Amx7n6coy0oun","P329"],["Amx7n7450ie1z","P331"],["Amx7nao1r4s8k","P325"],["Amx82k270o3il","P310"],["Amx82ot4fef0q","P310"],["Amx7wgldg9riw","P265"],["Amx7wnd13duak","P261"],["Amx7x121iadzq","P286"],["Amx7rf1t7zwv0","P067"],["Amx84v6xi7m94","P012"],["Amx7m1vk1xq8n","P029"],["Amx850pqxeuh4","P030"],["Amx7nnhrj37mr","P066"],["Amx7qzouxbqxn","P064"],["Amxg3fp5lkdka","P122"],["Amx7j0tuvmcuu","P104"],["Amx7jhvok2k71","P103"],["Amx7p65b9rjjk","P101"],["Amx7p8l4msnoh","P102"]].forEach(function(x){if(window.CATIMG[x[1]])window.CATIMG[x[0]]=window.CATIMG[x[1]]});
