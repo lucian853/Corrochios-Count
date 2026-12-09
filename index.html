@@ -102,9 +102,15 @@ main{position:relative;z-index:1}
 .row{display:grid;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
 .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .tot{flex:none;font:600 13px var(--body);padding:4px 10px;border-radius:999px;background:transparent;color:var(--muted);border:1.5px dashed rgba(245,243,238,.4);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rside{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.rimg{width:80px;height:98px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
+.rside{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.rimg{width:92px;height:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
 .rimg.cut{background:transparent;border:0;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+.meta .tot{font-size:12px;padding:3px 9px}
+.gauge{position:relative;width:92px;height:120px;touch-action:none}
+.gauge .rimg{width:100%;height:100%}
+.gauge .gfill{position:absolute;left:4px;right:4px;bottom:2px;height:0;background:linear-gradient(180deg,rgba(244,196,48,.45),rgba(244,196,48,.15));border-top:2.5px solid var(--accent);border-radius:4px;pointer-events:none;opacity:0;transition:opacity .15s linear}
+.gauge .glab{position:absolute;right:100%;margin-right:4px;font:700 15px var(--body);color:var(--accent);pointer-events:none;transform:translateY(-50%);opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.gauge.on .gfill,.gauge.on .glab{opacity:1}
 .pname .pu{font:500 12px var(--body);color:var(--muted);white-space:nowrap}
 .row.done .tot{background:var(--good);border:1.5px solid var(--good);color:#083322}
 .row.zero .tot{background:var(--glass2);color:var(--fg);border:1.5px solid var(--line)}
@@ -148,6 +154,11 @@ main{position:relative;z-index:1}
 .meta .new{color:var(--accent);font-weight:600}
 .szb{font:600 12px var(--body);padding:2px 9px;border-radius:999px;border:1px dashed rgba(244,196,48,.6);background:transparent;color:var(--accent);cursor:pointer}
 .szb.set{border-style:solid;border-color:var(--line);color:var(--fg)}
+.tstrip{display:flex;gap:4px}
+.tstrip button{flex:1;height:30px;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.04);cursor:pointer;padding:0}
+.tstrip button i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(244,196,48,.5),rgba(244,196,48,.2));border-top:2px solid var(--accent)}
+.tstrip button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px var(--body);color:var(--fg)}
+.tstrip button:disabled{opacity:.4;cursor:default}
 .szp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .szp .lbl{width:100%;font-size:12px;color:var(--muted)}
 .szp button{font:600 13px var(--body);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
@@ -210,8 +221,8 @@ body:not(.picking) .here{padding:8px 12px}
 body:not(.picking) .here b{font-size:16px}
 .pickart{width:min(44vw,200px);margin:6px auto 0;display:block;border:1px solid var(--line);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:center;box-shadow:0 14px 36px rgba(0,0,0,.55);background:#C9093933}
 /* presses: everything pressable dips, 120ms, strong ease-out */
-.entry button,.pick button,#vgo,.vspeak,.vacts button,.szp button,.tbar button,.addp .acts button,.setup button,.vhead button,.admin button,.vlangb,.here button,.addbtn,.pt,.types button,.valt button,.vopt,.vbtn,.szb{transition:transform .12s var(--eo),background .15s linear}
-.entry button:active,.pick button:active,#vgo:active,.vspeak:active,.vacts button:active,.szp button:active,.tbar button:active,.addp .acts button:active,.setup button:active,.vhead button:active,.admin button:active,.vlangb:active,.here button:active,.addbtn:active,.pt:active,.types button:active,.valt button:active,.vopt:active,.vbtn:active,.szb:active{transform:scale(.96)}
+.entry button,.tstrip button,.pick button,#vgo,.vspeak,.vacts button,.szp button,.tbar button,.addp .acts button,.setup button,.vhead button,.admin button,.vlangb,.here button,.addbtn,.pt,.types button,.valt button,.vopt,.vbtn,.szb{transition:transform .12s var(--eo),background .15s linear}
+.entry button:active,.tstrip button:active,.pick button:active,#vgo:active,.vspeak:active,.vacts button:active,.szp button:active,.tbar button:active,.addp .acts button:active,.setup button:active,.vhead button:active,.admin button:active,.vlangb:active,.here button:active,.addbtn:active,.pt:active,.types button:active,.valt button:active,.vopt:active,.vbtn:active,.szb:active{transform:scale(.96)}
 .entry button:disabled{box-shadow:none}
 /* one-time entrance on load */
 body.boot header,body.boot main .wrap>*{animation:rise .45s var(--eo) backwards}
@@ -411,27 +422,26 @@ function rowHtml(i){
   const canSize=S.canWrite&&(i.u==="b"||i.u==="s");
   const szBtn=canSize?(size?`<button type="button" class="szb set" data-act="sz" aria-label="Change size of ${esc(i.n)}">${esc(size)} ✎</button>`:`<button type="button" class="szb" data-act="sz">+ add size</button>`):"";
   const szPick=canSize&&S.sizeOpen===i.id?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-act="szset" data-ml="${m}">${m}</button>`).join("")}<input class="szin" id="sz-${i.id}" inputmode="numeric" placeholder="other" value="${esc(S.sizeDraft)}" aria-label="Other size in ml"><button type="button" data-act="szset">Save</button><button type="button" data-act="sz">Cancel</button></div>`:"";
-  const tnOpen=S.canWrite&&S.tenthOpen===i.id&&i.u==="b";
-  const tn=tnOpen?`<div class="tenths"><span class="lbl">Tap how full the open bottle is — it adds that much</span><div class="tbar">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-act="tn" data-v="0.${x}" aria-label="Add 0.${x} of a bottle"><i style="height:${x*10}%"></i><span>.${x}</span></button>`).join("")}</div></div>`:"";
+  const tn=i.u==="b"&&!imgFor(i.id)?`<div class="tstrip" role="group" aria-label="Tap how full the open bottle is — it adds that much">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-act="tn" data-v="0.${x}" aria-label="Add 0.${x} of a bottle" ${S.canWrite?"":"disabled"}><i style="height:${x*10}%"></i><span>.${x}</span></button>`).join("")}</div>`:"";
   const cls=counted?(total>0?" done":" zero"):"";
   const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
   const dis=S.canWrite?"":"disabled";
   const pimg=imgFor(i.id);
-  const rimg=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:"";
-  const metaBits=`${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
+  const img=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:"";
+  const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Slide or tap at how full the open bottle of ${esc(i.n)} is">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
+  const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
     <div class="rtop"><div><div class="pname">${esc(i.n)} <small class="pu">${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</small></div>
-      ${metaBits?`<div class="meta">${metaBits}</div>`:""}
+      <div class="meta">${metaBits}</div>
       ${counted&&total>0?`<div class="parts">${parts.map((x,j)=>`<button type="button" class="pt" data-act="rm" data-j="${j}" aria-label="Remove ${fmt(x)}" ${dis}>${fmt(x)} <span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>')}${parts.length>1?` <span class="eq">= ${fmt(total)}</span>`:""}</div>`:""}</div>
-      <div class="rside"><span class="tot">${badge}</span>${rimg}</div></div>${szPick}${tn}
+      ${rimg}</div>${szPick}
     <div class="entry"><span class="st ${st}" title="${st}"></span>
       <input id="in-${i.id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Amount to add for ${esc(i.n)}" value="${esc(S.draft[key]||"")}" placeholder="amount" ${dis}>
       <button type="button" class="add" data-act="add" ${dis}>Add</button>
       <button type="button" data-act="one" aria-label="Add one full ${esc(i.n)}" ${dis}>+1</button>
-      ${i.u==="b"?`<button type="button" data-act="tenths" aria-label="Add part of a bottle of ${esc(i.n)}" aria-expanded="${S.tenthOpen===i.id}" ${dis}>◪</button>`:""}
       <span class="sp"></span>
       ${counted?`<button type="button" data-act="undo" aria-label="Undo last number for ${esc(i.n)}" ${dis}>${total>0?"Undo "+fmt(parts[parts.length-1]):"Undo"}</button>`:`<button type="button" data-act="none" ${dis}>None here</button>`}
-    </div></div>`;
+    </div>${tn}</div>`;
 }
 let RECENT={};try{RECENT=JSON.parse(ls("cc-recent")||"{}")||{}}catch(e){RECENT={}}
 function markRecent(pid){RECENT[pid]=Date.now();try{const c={},now=Date.now();for(const k in RECENT)if(now-RECENT[k]<86400000)c[k]=RECENT[k];RECENT=c;ls("cc-recent",JSON.stringify(RECENT))}catch(e){}}
@@ -471,6 +481,25 @@ function act(row,what,btn){
 $("list").addEventListener("input",e=>{if(e.target.classList.contains("szin")){S.sizeDraft=e.target.value;return}if(e.target.tagName!=="INPUT")return;const pid=e.target.closest(".row").dataset.p;S.draft[pid+"~"+S.area]=e.target.value});
 $("list").addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key==="Enter"){e.preventDefault();act(e.target.closest(".row"),e.target.classList.contains("szin")?"szset":"add")}});
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;act(b.closest(".row"),b.dataset.act,b)});
+// slide (or tap) on the bottle picture to add how full the open bottle is
+let GA=null;
+function gFrac(g,ev){const r=g.getBoundingClientRect();let f=1-(ev.clientY-r.top)/r.height;f=Math.round(f*10)/10;return Math.max(.1,Math.min(.9,f))}
+function gShow(g,f){g.classList.add("on");const fl=g.querySelector(".gfill"),lb=g.querySelector(".glab");fl.style.height=(f*100)+"%";lb.style.bottom=(f*100)+"%";lb.textContent="."+Math.round(f*10)}
+$("list").addEventListener("pointerdown",e=>{
+  const g=e.target.closest(".gauge");if(!g||!S.canWrite)return;
+  e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}
+  GA={g,id:g.dataset.g,t:Date.now(),y:e.clientY,moved:false};gShow(g,gFrac(g,e));
+});
+$("list").addEventListener("pointermove",e=>{if(!GA)return;if(Math.abs(e.clientY-GA.y)>6)GA.moved=true;gShow(GA.g,gFrac(GA.g,e))});
+$("list").addEventListener("pointerup",e=>{
+  if(!GA)return;const{g,id,t,moved}=GA;GA=null;g.classList.remove("on");
+  const dur=Date.now()-t;
+  // a clean tap, or a deliberate slide; a fast flick (attempted scroll) adds nothing
+  if(moved&&dur<280)return;
+  const f=gFrac(g,e);const cur=partsOf(lineFor(id,S.area))||[];
+  commit(id,cur.filter(x=>x>0).concat([f]));
+});
+$("list").addEventListener("pointercancel",()=>{if(GA){GA.g.classList.remove("on");GA=null}});
 
 function renderForm(){
   const w=$("addwrap");const f=S.form;
