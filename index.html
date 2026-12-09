@@ -218,7 +218,6 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
     <div class="tools">
       <input type="search" id="q" placeholder="Find a product" aria-label="Find a product">
       <button type="button" id="qx" class="vbtn" hidden aria-label="Clear the search">✕</button>
-      <button type="button" id="vbtn" class="vbtn" hidden>🎤 Voice</button>
       <button type="button" id="scbtn" class="vbtn" hidden>📷 Scan</button>
       <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
     </div>
@@ -243,7 +242,6 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
       <span><b>Kegs:</b> full kegs plus your best guess of the open one (0.5 = half). <b>Litre lines:</b> litres left.</span>
       <span>Count each area separately. Totals across areas are added up for the report. All sizes are in ml.</span>
       <span><b>Not on the list?</b> Tap "Add a product", give it a name and a type, then count it like any other line.</span>
-      <span><b>Voice:</b> tap 🎤 Voice and say the product and the amount, like "Ocho Blanco two and a half". Pause, and it goes in — keep talking, product after product. On a phone where the Speak button doesn't appear, tap the box, tap the 🎤 key on your keyboard once, and talk the same way.</span>
       <span><b>Scan:</b> tap 📷 Scan and point the camera at the barcode. The first time a bottle is scanned you tell it which product it is — after that, scanning brings the product up on its own, on every phone.</span>
     </div></details>
     <div class="admin" id="admin" hidden>
@@ -259,7 +257,6 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
   </div>
 </main>
 
-<div class="vsheet" id="vsheet" hidden></div>
 <div class="vsheet" id="scsheet" hidden></div>
 
 <div class="setup" id="setup" hidden>
@@ -326,11 +323,9 @@ function render(){
   const list=$("list"),msg=$("msg");
   msg.innerHTML="";renderForm();
   $("addopen").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!!S.form;
-  $("vbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite);
-  $("scbtn").hidden=$("vbtn").hidden||!scok();
+  $("scbtn").hidden=!(S.db&&S.catalog&&S.current&&S.area&&S.canWrite)||!scok();
   $("qx").hidden=!S.q;
   if(!S.area&&SC.open){SC.open=false;renderScan()}
-  if(!S.area&&V.open){V.open=false;renderVoice()}
   if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
   if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
   if(!S.area){list.innerHTML=`<div class="pick"><img class="pickart" src="sketch.jpg" alt="">`+`<h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":"not started"}</small></button>`}).join("")}</div>`;return}
@@ -540,12 +535,7 @@ $("sgo").addEventListener("click",async()=>{
   }catch(e){$("serr").textContent="Couldn't reach it. Check the link and your signal, then try again.";$("sgo").disabled=false}
 });
 
-/* ---- Voice entry: say the product and the amount, the page finds the line and adds it ---- */
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-let DICT=null; // Claude's own dictation capability, when the page runs inside claude.ai
-const V={open:false,listening:false,srFail:false,sr:null,text:"",heard:"",err:"",qty:null,results:[],sel:null,saved:null,skel:false,skelSr:null,autoTimer:0,lang:ls("cc-vlang")||"en-GB"};
-const vsrok=()=>(!!DICT||!!SRC)&&!V.srFail;
-const vauto=()=>!vsrok();
+/* ---- Voice entry removed 9 Dec 2026 (archived: project files stocktake/app/voice-feature-archive.md). The matchers below stay: the scanner uses them. ---- */
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,cero:0,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
 const VUNITS=["bottle","bottles","can","cans","keg","kegs","litre","litres","liter","liters","botella","botellas","lata","latas","barril","barriles","litro","litros"];
 function vtokens(s){
@@ -611,163 +601,6 @@ function vmatch(q){
   res.sort((a,b)=>b.sc-a.sc);
   return res.slice(0,5);
 }
-function vbest(text){
-  const t=vtokens(text);if(!t.length)return null;
-  const cands=[{q:null,name:t}];
-  const tr=vqty(t);if(tr.q!==null&&tr.name.length)cands.push(tr);
-  if(visnum(t[0])&&Number(t[0])<100&&t.length>1){ // "2 bottles of ocho blanco"
-    let j=1,q=Number(t[0]);
-    if(t[j]==="and"&&(t[j+1]==="a"||t[j+1]==="an")&&t[j+2]==="half"){q+=0.5;j+=3}
-    else if(t[j]==="y"&&(t[j+1]==="media"||t[j+1]==="medio")){q+=0.5;j+=2}
-    while(j<t.length&&VUNITS.includes(t[j]))j++;
-    if(t[j]==="of"||t[j]==="de")j++;
-    if(j<t.length)cands.push({q,name:t.slice(j)});
-  }
-  let best=null;
-  for(const c of cands){
-    const res=vmatch(c.name);const sc=res.length?res[0].sc:-1;
-    if(!best||sc>best.sc+0.001||(sc>best.sc-0.001&&c.q!==null&&best.q===null))best={q:c.q,res,sc};
-  }
-  return best;
-}
-function vsave(it,q){
-  const cur=partsOf(lineFor(it.id,S.area))||[];
-  const parts=cur.filter(x=>x>0).concat([Math.round(q*100)/100]);
-  commit(it.id,parts);
-  V.saved={pid:it.id,n:it.n,q,total:sum(parts)};V.sel=null;V.qty=q;
-  V.results=V.results.filter(r=>r.it.id!==it.id);
-  renderVoice();
-}
-function vundo(){
-  const s=V.saved;if(!s)return null;
-  const cur=partsOf(lineFor(s.pid,S.area))||[];const p=cur.slice(0,-1);
-  commit(s.pid,p.length?p:null);V.saved=null;return s;
-}
-function vrun(text){
-  clearTimeout(V.autoTimer);
-  V.heard=text;V.saved=null;V.sel=null;V.err="";
-  const p=vbest(text);
-  V.qty=p?p.q:null;V.results=p?p.res:[];
-  const top=V.results[0];
-  if(top&&V.qty!==null&&top.sc>=3&&(V.results.length===1||top.sc-V.results[1].sc>=1)){vsave(top.it,V.qty);return}
-  renderVoice();
-}
-function vstartSR(){
-  if(V.srFail)return;
-  if(DICT){
-    V.err="";V.heard="";V.saved=null;V.sel=null;V.results=[];V.listening=true;renderVoice();
-    DICT.start().catch(e=>{
-      V.listening=false;
-      if(e&&e.code==="not_granted"){V.srFail=true;V.err="Voice is switched off for this page, so talk through the box instead: tap it, tap the 🎤 key on your keyboard, and speak. Each product is entered on its own when you pause."}
-      else if(e&&e.code!=="dismissed")V.err="Couldn't start the mic. Try again, or tap the box and use the 🎤 key on your keyboard.";
-      renderVoice();
-    });
-    return;
-  }
-  if(!SRC)return;
-  try{
-    const r=new SRC();V.sr=r;r.lang=V.lang;r.interimResults=true;r.maxAlternatives=1;
-    r.onresult=e=>{
-      let fin="",tmp="";
-      for(const res of e.results){if(res.isFinal)fin+=res[0].transcript+" ";else tmp+=res[0].transcript+" "}
-      if(fin.trim()){V.listening=false;try{r.stop()}catch(x){}V.text="";vrun(fin.trim())}
-      else{V.heard=tmp.trim();const h=document.getElementById("vstate");if(h){h.hidden=false;h.textContent=V.heard?'Hearing: "'+V.heard+'"':"Listening…"}}
-    };
-    r.onerror=e=>{
-      V.listening=false;
-      if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){V.srFail=true;V.err="This browser won't give the page its mic, so talk through your keyboard instead: tap the box, tap the 🎤 key, and speak. Each product is entered on its own when you pause — no buttons to press."}
-      else if(e.error!=="aborted")V.err="Didn't catch that. Tap Speak and try again, or use the box below.";
-      renderVoice();
-    };
-    r.onend=()=>{if(V.listening){V.listening=false;renderVoice()}};
-    V.err="";V.heard="";V.saved=null;V.sel=null;V.results=[];V.listening=true;renderVoice();
-    r.start();
-  }catch(e){V.listening=false;V.srFail=true;V.err="Talk through your keyboard here: tap the box, tap the 🎤 key, and speak. Each product is entered on its own when you pause.";renderVoice()}
-}
-function vresHtml(){
-  if(V.saved){const s=V.saved;
-    return `<div class="vcard ok"><span><b>✓ ${esc(s.n)}</b> — added ${fmt(s.q)}, total here now <b>${fmt(s.total)}</b></span>
-      <div class="vacts"><button type="button" id="vundo">Undo</button>${vsrok()&&!V.listening?`<button type="button" id="vnext" class="go">🎤 Next product</button>`:""}</div>
-      ${V.results.length?`<div class="valt"><span>Wrong one? Move it to:</span>${V.results.slice(0,3).map(r=>`<button type="button" data-vmove="${r.it.id}">${esc(r.it.n)}</button>`).join("")}</div>`:""}</div>`}
-  if(V.sel){const it=V.sel;
-    return `<div class="vcard"><span><b>${esc(it.n)}</b> — how many ${UNIT[it.u]}?</span>
-      <div class="vacts"><input id="vq" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="vqadd" class="go">Add</button><button type="button" id="vq1">+1</button><button type="button" id="vqback">Back</button></div></div>`}
-  if(V.results.length)
-    return `<div class="vpick"><div class="vhint">${V.qty!==null?`Adding <b>${fmt(V.qty)}</b> — tap the right product:`:"Tap the product, then type the amount:"}</div>${V.results.map(r=>`<button type="button" class="vopt" data-vpick="${r.it.id}"><span>${esc(r.it.n)}</span><small>${esc((r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,"")))}</small></button>`).join("")}</div>`;
-  if(V.heard)return `<div class="vhint">Nothing on the list sounds like "${esc(V.heard)}". Say it again using the name on the label, or type it.</div>`;
-  return "";
-}
-function renderVoice(){
-  const sh=$("vsheet");
-  document.body.classList.toggle("hasvoice",V.open);
-  if(!V.open){sh.hidden=true;sh.innerHTML="";V.skel=false;clearTimeout(V.autoTimer);if(DICT&&V.listening){try{DICT.stop()}catch(e){}}if(V.sr){try{V.sr.stop()}catch(e){}V.sr=null}V.listening=false;return}
-  sh.hidden=false;
-  const srOk=vsrok();
-  // the input must survive re-renders: iPhone keyboard dictation dies if its field is replaced
-  if(!V.skel||V.skelSr!==srOk){
-    V.skel=true;V.skelSr=srOk;
-    sh.innerHTML=`<div class="vhead"><b>Count by voice</b><span id="varea"></span>${srOk?`<button type="button" id="vlang" class="vlangb" aria-label="Listening language">${V.lang==="es-ES"?"ES":"EN"}</button>`:""}<button type="button" id="vclose" aria-label="Close voice entry">✕</button></div>
-    <div class="vrow">${srOk?`<button type="button" class="vspeak" id="vspeak">🎤 Speak</button>`:""}
-      <input id="vin" autocomplete="off" enterkeyhint="go" placeholder="${srOk?"or type it here":"Tap the 🎤 key on your keyboard, then talk"}" value="${esc(V.text)}" aria-label="Product and amount"><button type="button" id="vgo">Go</button></div>
-    <div class="vhint err" id="verr" hidden></div>
-    <div class="vhint" id="vstate" hidden></div>
-    <div id="vres"></div>`;
-    if(!srOk){const i=$("vin");if(i)i.focus()}
-  }
-  const area=AREAS.find(a=>a.id===S.area);const va=document.getElementById("varea");if(va)va.textContent=area?area.n:"";
-  const sp=$("vspeak");if(sp){sp.textContent=V.listening?"■ Stop":"🎤 Speak";sp.classList.toggle("on",V.listening)}
-  const er=document.getElementById("verr");er.hidden=!V.err;er.textContent=V.err;
-  const st=document.getElementById("vstate");
-  if(V.listening){st.hidden=false;st.textContent='Listening… say the product, then the amount: "Ocho Blanco two and a half". Pause, and it goes in — keep going, product after product.'}
-  else if(V.heard){st.hidden=false;st.textContent='Heard: "'+V.heard+'"'}
-  else{st.hidden=true;st.textContent=""}
-  document.getElementById("vres").innerHTML=vresHtml();
-  if(V.sel){const q=$("vq");if(q)q.focus()}
-}
-$("vbtn").addEventListener("click",()=>{
-  V.open=true;V.saved=null;V.sel=null;V.results=[];V.heard="";V.err="";V.text="";
-  if(vsrok())vstartSR();else renderVoice();
-});
-$("vsheet").addEventListener("click",e=>{
-  const id=e.target.id;
-  if(id==="vclose"){V.open=false;renderVoice();return}
-  if(id==="vlang"){V.lang=V.lang==="es-ES"?"en-GB":"es-ES";ls("cc-vlang",V.lang);const was=V.listening;if(V.sr){try{V.sr.stop()}catch(x){}V.sr=null}V.listening=false;V.skel=false;if(was&&!DICT)vstartSR();else renderVoice();return}
-  if(id==="vspeak"){if(V.listening){V.listening=false;if(DICT){try{DICT.stop()}catch(x){}}if(V.sr){try{V.sr.stop()}catch(x){}}renderVoice()}else vstartSR();return}
-  if(id==="vgo"){const inp=$("vin");const t=inp?inp.value.trim():"";if(!t)return;if(vauto()&&inp){inp.value="";V.text=""}else V.text=inp.value;vrun(t);return}
-  if(id==="vundo"){vundo();renderVoice();return}
-  if(id==="vnext"){V.saved=null;V.heard="";vstartSR();return}
-  if(id==="vqback"){V.sel=null;renderVoice();return}
-  if(id==="vqadd"||id==="vq1"){
-    if(!V.sel)return;
-    const n=id==="vq1"?1:Number(String(($("vq")||{}).value||"").replace(",",".").trim());
-    if(!isFinite(n)||n<0||($("vq")&&$("vq").value.trim()===""&&id==="vqadd")){const q=$("vq");if(q)q.focus();return}
-    vsave(V.sel,n);return}
-  const pick=e.target.closest("[data-vpick]");
-  if(pick){const it=itemById(pick.dataset.vpick);if(!it)return;
-    if(V.qty!==null)vsave(it,V.qty);else{V.sel=it;renderVoice()}return}
-  const mv=e.target.closest("[data-vmove]");
-  if(mv){const it=itemById(mv.dataset.vmove);if(!it)return;const prev=vundo();vsave(it,prev?prev.q:(V.qty||1));return}
-});
-$("vsheet").addEventListener("keydown",e=>{
-  if(e.key!=="Enter")return;
-  if(e.target.id==="vin"){e.preventDefault();const t=e.target.value.trim();if(!t)return;if(vauto()){e.target.value="";V.text=""}else V.text=e.target.value;vrun(t)}
-  if(e.target.id==="vq"){e.preventDefault();const b=$("vqadd");if(b)b.click()}
-});
-$("vsheet").addEventListener("input",e=>{
-  if(e.target.id!=="vin")return;
-  V.text=e.target.value;
-  if(!vauto())return;
-  // hands-free: while dictating with the keyboard mic, a 1.6s pause enters the product on its own
-  clearTimeout(V.autoTimer);
-  const val=e.target.value;
-  if(!val.trim())return;
-  V.autoTimer=setTimeout(()=>{
-    const inp=$("vin");
-    if(!inp||inp.value!==val||!val.trim())return;
-    inp.value="";V.text="";
-    vrun(val.trim());
-  },1600);
-});
 
 /* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
 let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
@@ -814,7 +647,7 @@ function scResHtml(){
 }
 function renderScan(){
   const sh=$("scsheet");
-  document.body.classList.toggle("hasvoice",V.open||SC.open);
+  document.body.classList.toggle("hasvoice",SC.open);
   if(!SC.open){sh.hidden=true;sh.innerHTML="";SC.skel=false;scStop();return}
   sh.hidden=false;
   if(!SC.skel){
@@ -897,7 +730,6 @@ function scStop(){
   if(SC.reader){try{SC.reader.reset()}catch(e){}SC.reader=null}
 }
 $("scbtn").addEventListener("click",()=>{
-  if(V.open){V.open=false;renderVoice()}
   SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";
   renderScan();scStart();
 });
