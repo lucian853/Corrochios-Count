@@ -1,6 +1,6 @@
 {
-  "name": "La Bodega",
-  "short_name": "La Bodega",
+  "name": "Mr B",
+  "short_name": "Mr B",
   "description": "Corrochio's stock counting",
   "start_url": "./",
   "scope": "./",
