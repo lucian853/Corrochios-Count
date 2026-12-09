@@ -65,7 +65,18 @@ body.picking .progress,body.picking .chips,body.picking .tools,body.picking .vie
 .chip[aria-pressed="true"]{color:var(--ink);background:linear-gradient(180deg,#FFD75E,#EFB91C);border-color:rgba(244,196,48,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(244,196,48,.25);animation:pop .3s var(--eo)}
 @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
 .chip small{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
+#sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:40;background:rgba(16,16,24,.96);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 44px rgba(0,0,0,.6);overflow:hidden}
+#sugg[hidden]{display:none}
+#sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.06);color:var(--fg);font:500 15px var(--body);text-align:left;cursor:pointer}
+#sugg button:last-child{border-bottom:0}
+#sugg img,.sgph{flex:none;width:34px;height:34px;object-fit:contain;background:#fff;border-radius:7px}
+#sugg img.cut{background:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.sgph{background:var(--glass2)}
+.sgt{display:flex;flex-direction:column;min-width:0}
+.sgt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgt small{color:var(--muted);font-size:12px}
+.sgnone{padding:10px 12px;color:var(--muted);font:500 14px var(--body)}
 .tools input[type=search]{flex:1 1 160px;min-width:0;font:16px var(--body);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
 .views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);padding:4px;box-shadow:none}
@@ -87,6 +98,10 @@ main{position:relative;z-index:1}
 .row{display:grid;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
 .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .tot{flex:none;font:600 13px var(--body);padding:4px 10px;border-radius:999px;background:transparent;color:var(--muted);border:1.5px dashed rgba(245,243,238,.4);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rside{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rimg{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:9px}
+.rimg.cut{background:transparent;border:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.5))}
+.pname .pu{font:500 12px var(--body);color:var(--muted);white-space:nowrap}
 .row.done .tot{background:var(--good);border:1.5px solid var(--good);color:#083322}
 .row.zero .tot{background:var(--glass2);color:var(--fg);border:1.5px solid var(--line)}
 .parts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums;margin-top:6px}
@@ -96,14 +111,14 @@ main{position:relative;z-index:1}
 .row:last-child{border-bottom:0}
 .row.done,.row.zero{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
 .pname{font-weight:600;font-size:16px;min-width:0;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-top:2px;align-items:center}
 .meta .q{color:var(--accent)}
 .meta .other{color:var(--fg)}
 .entry{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.entry button{height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 15px var(--body);cursor:pointer;white-space:nowrap}
+.entry button{height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px var(--body);cursor:pointer;white-space:nowrap}
 .entry button.add{background:linear-gradient(180deg,#FFD75E,#EFB91C);border-color:rgba(244,196,48,.8);color:var(--ink);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px rgba(244,196,48,.22)}
 .entry button:disabled{opacity:.4;cursor:default}
-.entry input{width:0;flex:1 1 92px;max-width:110px;height:44px;text-align:center;font:600 18px var(--body);font-variant-numeric:tabular-nums;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
+.entry input{width:0;flex:1 1 86px;max-width:104px;height:40px;text-align:center;font:600 17px var(--body);font-variant-numeric:tabular-nums;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
 .entry .sp{flex:1}
 .entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .st{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
@@ -220,6 +235,7 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
     <div class="tools">
       <input type="search" id="q" placeholder="Find a product" aria-label="Find a product">
       <button type="button" id="qx" class="vbtn" hidden aria-label="Clear the search">✕</button>
+      <div id="sugg" hidden></div>
       <button type="button" id="scbtn" class="vbtn" hidden>📷 Scan</button>
       <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
     </div>
@@ -294,8 +310,27 @@ function renderAreas(){
 $("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.view="all";render();window.scrollTo({top:0})}});
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view="all";render();window.scrollTo({top:0})});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.group=b.dataset.g;ls("bc-group",S.group);render();window.scrollTo({top:0})});
-$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();render()});
-$("qx").addEventListener("click",()=>{$("q").value="";S.q="";render();window.scrollTo({top:0})});
+function hideSugg(){const sg=$("sugg");sg.hidden=true;sg.innerHTML=""}
+function renderSugg(v){
+  const sg=$("sugg");const txt=v.trim();
+  $("qx").hidden=!txt&&!S.q;
+  if(!txt){hideSugg();if(S.q){S.q="";render()}return}
+  const opts=vmatch(vtokens(txt)).slice(0,6);
+  if(!opts.length){sg.innerHTML=`<div class="sgnone">Nothing matches yet — keep typing, or add it below</div>`;sg.hidden=false;return}
+  sg.innerHTML=opts.map(r=>{const im=imgFor(r.it.id);
+    return `<button type="button" data-sg="${r.it.id}">${im?`<img src="${esc(im)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:`<span class="sgph"></span>`}<span class="sgt"><b>${esc(r.it.n)}</b><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></span></button>`}).join("");
+  sg.hidden=false;
+}
+$("q").addEventListener("input",e=>{renderSugg(e.target.value)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){S.q=e.target.value.trim().toLowerCase();hideSugg();render();e.target.blur()}});
+$("sugg").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-sg]");if(!b)return;
+  const it=itemById(b.dataset.sg);if(!it)return;
+  $("q").value=it.n;S.q=it.n.toLowerCase();hideSugg();render();
+  requestAnimationFrame(()=>{const inp=$("in-"+it.id);if(inp){inp.scrollIntoView({block:"center"});inp.focus({preventScroll:true})}});
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".tools"))hideSugg()});
+$("qx").addEventListener("click",()=>{$("q").value="";S.q="";hideSugg();render();window.scrollTo({top:0})});
 $("showq").addEventListener("change",e=>{S.showQ=e.target.checked;render()});
 $("views").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render();window.scrollTo({top:0})});
 
@@ -366,11 +401,14 @@ function rowHtml(i){
   const cls=counted?(total>0?" done":" zero"):"";
   const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
   const dis=S.canWrite?"":"disabled";
+  const pimg=imgFor(i.id);
+  const rimg=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:"";
+  const metaBits=`${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
-    <div class="rtop"><div><div class="pname">${esc(i.n)}</div>
-      <div class="meta"><span>${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}</div>
+    <div class="rtop"><div><div class="pname">${esc(i.n)} <small class="pu">${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</small></div>
+      ${metaBits?`<div class="meta">${metaBits}</div>`:""}
       ${counted&&total>0?`<div class="parts">${parts.map((x,j)=>`<button type="button" class="pt" data-act="rm" data-j="${j}" aria-label="Remove ${fmt(x)}" ${dis}>${fmt(x)} <span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>')}${parts.length>1?` <span class="eq">= ${fmt(total)}</span>`:""}</div>`:""}</div>
-      <span class="tot">${badge}</span></div>${szPick}${tn}
+      <div class="rside"><span class="tot">${badge}</span>${rimg}</div></div>${szPick}${tn}
     <div class="entry"><span class="st ${st}" title="${st}"></span>
       <input id="in-${i.id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Amount to add for ${esc(i.n)}" value="${esc(S.draft[key]||"")}" placeholder="amount" ${dis}>
       <button type="button" class="add" data-act="add" ${dis}>Add</button>
