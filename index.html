@@ -727,7 +727,8 @@ $("clink").addEventListener("click",async()=>{
 const bcKey=c=>String(c==null?"":c).trim().replace(/^0+(?=.)/,"");
 let BC={};try{const raw=JSON.parse(ls("cc-bc")||"{}");Object.keys(raw).forEach(c=>{BC[bcKey(c)]=raw[c]})}catch(e){BC={}}
 let IMG={};try{IMG=JSON.parse(ls("cc-img")||"{}")}catch(e){IMG={}}
-function imgFor(pid){return IMG[pid]||(window.CATIMG&&window.CATIMG[pid])||null}
+// the checked catalog picture wins; a photo a phone picked up while scanning is only used when the catalog has none
+function imgFor(pid){const c=window.CATIMG&&window.CATIMG[pid];if(c)return c;if((window.CATNOIMG||[]).includes(pid))return null;return IMG[pid]||null}
 function saveImg(pid,url){if(!url)return;IMG[pid]=url;try{ls("cc-img",JSON.stringify(IMG))}catch(e){}}
 const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:"",ocr:null};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
@@ -740,13 +741,16 @@ function ccErr(el){
 function ccCut(el){
   try{
     if(el.dataset.cut)return;el.dataset.cut="1";
-    const w=el.naturalWidth,h=el.naturalHeight;if(!w||!h||w*h>600000)return;
+    if(NOCUT.has(el.getAttribute("src")))return; // pictures the cutout is known to spoil stay on their white card
+    let w=el.naturalWidth,h=el.naturalHeight;if(!w||!h)return;
+    const k=Math.min(1,Math.sqrt(600000/(w*h)));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k)); // big pictures are cut at a smaller size
     const c=document.createElement("canvas");c.width=w;c.height=h;
-    const x=c.getContext("2d");x.drawImage(el,0,0);
+    const x=c.getContext("2d");x.drawImage(el,0,0,w,h);
     const d=x.getImageData(0,0,w,h);const p=d.data;
-    const lit=i=>p[i]>232&&p[i+1]>232&&p[i+2]>232;
+    const lit=i=>p[i+3]>250&&p[i]>232&&p[i+1]>232&&p[i+2]>232;
     // must look like a packshot: all four corners near-white
     const corn=[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4];
+    if(corn.every(i=>p[i+3]<8)){el.classList.add("cut");return} // already a transparent cutout: show it as one
     if(!corn.every(lit))return;
     const seen=new Uint8Array(w*h);const st=[];
     for(let i=0;i<w;i++){st.push(i,(h-1)*w+i)}
@@ -759,6 +763,17 @@ function ccCut(el){
       if(qx>0)st.push(q-1);if(qx<w-1)st.push(q+1);
       if(qy>0)st.push(q-w);if(qy<h-1)st.push(q+w);
     }
+    // only keep a clean cutout: if the white leaked inside the bottle (clear glass, white bottles) or almost
+    // nothing is left, show the plain picture on its white card instead of a half-eaten bottle
+    let area=0,rows=0,holed=0;const gapMin=Math.max(3,Math.round(w*.02));
+    for(let y=0;y<h;y++){
+      let first=-1,last=-1;const o=y*w;
+      for(let xx=0;xx<w;xx++){if(p[(o+xx)*4+3]!==0){if(first<0)first=xx;last=xx;area++}}
+      if(first<0)continue;rows++;
+      let run=0,mx=0;for(let xx=first;xx<=last;xx++){if(p[(o+xx)*4+3]===0){run++;if(run>mx)mx=run}else run=0}
+      if(mx>=gapMin)holed++;
+    }
+    if(area<w*h*.03||!rows||holed>rows*.05)return;
     // soften the edge one pixel in
     for(let q=0;q<w*h;q++){
       const i=q*4;if(p[i+3]===0)continue;
@@ -770,6 +785,7 @@ function ccCut(el){
     el.src=c.toDataURL("image/png");el.classList.add("cut");
   }catch(e){} // tainted canvas or anything else: keep the plain picture
 }
+const NOCUT=new Set((window.CATNOCUT||[]).map(id=>window.CATIMG&&window.CATIMG[id]).filter(Boolean));
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
 function scPickHtml(opts){
   const lk=SC.lookup;
