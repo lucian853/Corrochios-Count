@@ -12,6 +12,7 @@
 <script src="catalog.js"></script>
 <script src="catalog-images.js"></script>
 <script src="scanner.js" defer></script>
+<script src="ocr/tesseract.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,520;9..144,640&display=swap">
 <style>
@@ -698,7 +699,7 @@ let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
 let IMG={};try{IMG=JSON.parse(ls("cc-img")||"{}")}catch(e){IMG={}}
 function imgFor(pid){return IMG[pid]||(window.CATIMG&&window.CATIMG[pid])||null}
 function saveImg(pid,url){if(!url)return;IMG[pid]=url;try{ls("cc-img",JSON.stringify(IMG))}catch(e){}}
-const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:""};
+const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:"",ocr:null};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 /* Live cutout: if the picture allows it, strip the white studio background so only the bottle shows. */
 function ccErr(el){
@@ -766,14 +767,68 @@ function scResHtml(){
   if(SC.code){
     const lk=SC.lookup;
     const opts=SC.q?vmatch(vtokens(SC.q)):(SC.lookupRes||[]);
+    const word=lk&&lk.src==="ocr"?"label looks like":"barcode says";
     const hint=lk==="busy"?"Reading the barcode…"
-      :(lk&&lk.label?(opts.length&&!SC.q?`The barcode says <b>${esc(lk.label)}</b> — tap the right one:`:`The barcode says <b>${esc(lk.label)}</b>. Tap it below to add it, or type another name:`)
+      :(lk&&lk.label?(opts.length&&!SC.q?`The ${word} <b>${esc(lk.label)}</b> — tap the right one:`:`The ${word} <b>${esc(lk.label)}</b>. Tap it below to add it, or type another name:`)
       :`<b>New barcode.</b> Which product is this? Tell it once — every scan after this knows it.`);
     return `<div class="vcard"><span>${hint}</span>
       <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
       ${scPickHtml(opts)}
+      <div class="vacts"><button type="button" id="scocr" ${SC.ocr==="busy"?"disabled":""}>${SC.ocr==="busy"?"Reading the label…":"📷 Point the camera at the label and tap here"}</button></div>
       <div class="vacts"><button type="button" id="scaddnew">+ Not on the list — add it as a new product</button></div></div>`}
   return "";
+}
+// --- read the label with OCR (Tesseract, vendored in ocr/, runs on the phone) ---
+let OCRW=null;
+async function ocrWorker(){
+  if(OCRW)return OCRW;
+  const base=new URL("ocr/",location.href).href;
+  OCRW=await Tesseract.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true});
+  return OCRW;
+}
+const OCRSTOP=new Set(["the","and","alc","vol","abv","hecho","por","con","una","del","los","las","est","produced","bottled","product","distilled","imported","premium","original","edition","reserva","750ml","700ml","500ml","100"]);
+function ocrMatch(words){
+  const res=[];
+  for(const it of allItems()){
+    const nt=it.vt||(it.vt=[...new Set(vtokens(it.n).concat(vtokens(it.o||"")))]);
+    let sc=0,hit=0;
+    for(const w of words){
+      let best=0;
+      for(const t of nt){
+        let s=0;
+        if(w===t)s=2;
+        else if((t.startsWith(w)&&w.length>=4)||(w.startsWith(t)&&t.length>=4))s=1.2;
+        else if(w.length>=5&&lev1(w,t))s=1;
+        if(s>best)best=s;
+      }
+      if(best>0)hit++;sc+=best;
+    }
+    let cover=0;for(const t of nt){if(t.length>=3&&words.some(w=>w===t||(w.length>=5&&lev1(w,t))))cover++}
+    sc+=cover*0.6;
+    if(hit>=1&&sc>=2)res.push({it,sc});
+  }
+  res.sort((a,b)=>b.sc-a.sc);
+  return res.slice(0,4);
+}
+async function scOcr(){
+  const v=document.getElementById("scv");
+  if(!v||!v.videoWidth){SC.err="The camera picture isn't ready yet — try again in a second.";renderScan();return}
+  if(typeof Tesseract==="undefined"){SC.err="Label reading isn't loaded yet — give it a few seconds and try again.";renderScan();return}
+  SC.ocr="busy";SC.err="";renderScan();
+  try{
+    const c=document.createElement("canvas");
+    const w=Math.min(1100,v.videoWidth);const h=Math.round(v.videoHeight*w/v.videoWidth);
+    c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+    const wk=await ocrWorker();
+    const {data}=await wk.recognize(c);
+    const words=[...new Set(vtokens(data.text||"").filter(t=>t.length>=3&&!visnum(t)&&!OCRSTOP.has(t)))].slice(0,10);
+    SC.ocr=null;
+    if(!words.length){SC.err="Couldn't read any words — hold the label steady in the picture and tap again.";renderScan();return}
+    const got=ocrMatch(words);
+    SC.q="";SC.lookup={label:words.slice(0,5).join(" "),img:null,src:"ocr"};SC.lookupRes=got;
+    if(!got.length)SC.err="Read \""+words.slice(0,5).join(" ")+"\" but nothing on the list matches — type the name instead.";
+    renderScan();
+  }catch(e){SC.ocr=null;SC.err="Label reading failed — type the name instead.";renderScan()}
 }
 function renderScan(){
   const sh=$("scsheet");
@@ -875,6 +930,7 @@ $("scsheet").addEventListener("click",e=>{
     S.form={v:Date.now(),n:nm,type:"",u:"b",s:"",err:""};render();
     const n=$("fn");if(n){n.focus();n.scrollIntoView({block:"center"})}
     return}
+  if(id==="scocr"){scOcr();return}
   if(id==="scsz"){SC.szOpen=!SC.szOpen;SC.szDraft="";renderScan();return}
   if(id==="scszx"){SC.szOpen=false;SC.szDraft="";renderScan();return}
   const mlb=e.target.closest("[data-scml]");
