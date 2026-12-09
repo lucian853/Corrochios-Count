@@ -227,10 +227,14 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-conten
   box-shadow:0 2px 14px rgba(244,196,48,.35)}
 .tab{position:relative;z-index:1;border:0;background:transparent;color:var(--dim);font-size:13px;font-weight:600;
   padding:10px 20px;border-radius:18px;cursor:pointer;display:flex;gap:7px;align-items:center;white-space:nowrap}
-@media (max-width:460px){ /* six tabs still fit a phone when a manager is signed in */
-  .tab{padding:10px 12px;font-size:12.5px;gap:5px}
-  nav{padding-left:8px;padding-right:8px}
-  .tab .tl{display:none}.tab[aria-pressed="true"] .tl{display:inline}}
+@media (max-width:460px){ /* phone: icon above an always-visible name, six tabs still fit */
+  .tab{flex-direction:column;gap:3px;padding:7px 4px 6px;font-size:10.5px;letter-spacing:.01em;min-width:44px;min-height:48px;justify-content:center;border-radius:14px;flex:1 1 0}
+  .tab .ti{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;flex:none}
+  .tab .ti svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tab .tl{display:inline;line-height:1}
+  nav{padding-left:6px;padding-right:6px}
+  .tabbar{width:100%;display:flex}
+  .tab .nbad{position:absolute;top:3px;left:calc(50% + 4px);margin:0}}
 .tab[aria-pressed="true"]{color:#17130a}
 .tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .note{color:var(--faint);font-size:11.5px;font-weight:500;text-align:center;margin:26px 12px 0;line-height:1.5}
@@ -578,6 +582,32 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
   #toast{transform:translateX(-50%);transition:opacity .25s ease}
   .btn:active,.day:active,.tab:active{transform:none}
 }
+/* ===== v0.23 — everything that looks tappable is tappable ===== */
+.row[data-sref],.mwk[data-sref],.lane i[data-sref],.lane i[data-bi],.tgrid[data-tk],.lv[data-lv],.lv[data-rq],.nd[data-nd],#me-hero[data-sref],.itiles .tile[data-ip],.heat span[data-slot],.ichart rect[data-day],.brand,#navprof,#t-sum .tile[data-tf],#t-sum .tile[data-go]{cursor:pointer}
+.row[data-sref]:active,.mwk[data-sref]:active,.lv[data-lv]:active,.lv[data-rq]:active,.nd[data-nd]:active,.tgrid[data-tk]:active{opacity:.7}
+#t-sum .tile[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:-2px}
+.chip{pointer-events:none}
+.sheetk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+.sheetk>div{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.sheetk .k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.sheetk .v{font-size:15.5px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.25}
+.sheetk .v .sub{font-size:12px;color:var(--dim);font-weight:500}
+.sheetp{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--txt)}
+.sheetp.warn{color:var(--warn)}
+.sheetacts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sheetacts .btn{min-height:40px}
+.xven.small{margin-top:14px}
+.ihd.anchor{scroll-margin-top:12px}
+@media (max-width:460px){
+  body{font-size:15px}
+  .note{font-size:12.5px}
+  .row,.mwk,.lv,.nd{min-height:44px}
+  .row .who .n,.mwk .inf .n{font-size:15px}
+  .row .who .d,.mwk .inf .d{font-size:12.5px}
+  .btn{min-height:40px}
+  .tile .k{font-size:11px}
+  .chip{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -713,7 +743,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     <div class="card">
       <div style="display:flex;gap:8px">
         <button class="btn gold" id="req-btn">Request time off</button>
-        <button class="btn" data-toast="Tap ⇄ on a shift in Your week to put it up for grabs">Swap a shift</button>
+        <button class="btn" id="swap-pick">Swap a shift</button>
       </div>
       <div id="me-reqs"></div>
     </div>
@@ -761,7 +791,7 @@ html[data-theme=day] #xmodal .sheet{background:#E9D4C4}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.22.1 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.23 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1159,7 +1189,7 @@ function renderTonight(date){
   let tilesHtml;
   if(atLeast("mgr")){
     tilesHtml=tOn+tOpen+
-     `<div class="tile" data-go="${rotaGo}"><div class="k">${date===today()?"Sales so far":"Sales"}</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
+     `<div class="tile" data-go="insights"><div class="k">${date===today()?"Sales so far":"Sales"}</div><div class="v" id="cu-sales">—</div><div class="s" id="s-sales">${LIVE?"fetching from Square…":"live after connect"}</div></div>
       <div class="tile" data-go="times"><div class="k">Labour vs budget</div><div class="v" id="cu-lab">—</div><div class="s" id="s-lab">${LIVE?"true cost, real rates":"live after connect"}</div><div class="s" id="s-lab2"></div></div>`;
   }else if(atLeast("super")){
     const hrs=list.reduce((t,s)=>s.open?t:t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
@@ -1215,6 +1245,7 @@ function paintMoneyTiles(date){
   }).catch(()=>{});
 }
 /* who's in today: the rota, with each person's clock state beside them */
+const sref=(s,d)=>{const i=(WEEK[d]||[]).indexOf(s);return i<0?"":`data-sref="${d}|${i}"`;};
 function paintWhosIn(date){
   const list=WEEK[date]||[];const g=groupByVenue(list);
   const sh=date===today()?TODAYSH:null;
@@ -1227,7 +1258,7 @@ function paintWhosIn(date){
       const [cls,rl]=roleOf(s);
       const chip=cls==="m"?`<span class="chip mgr">${rl}</span>`:cls==="b"?`<span class="chip bar">${rl}</span>`:cls==="o"?`<span class="chip open">OPEN</span>`:`<span class="chip">${rl}</span>`;
       const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
-      h+=`<div class="row"><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${s.comment||s.area||""}</div></div>${ck||chip}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
+      h+=`<div class="row" ${sref(s,date)}><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${s.comment||s.area||""}</div></div>${ck||chip}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
     }
     h+="</div>";
   }
@@ -1251,7 +1282,7 @@ function openBreakdown(){
     h+=g[vn].sort((a,b)=>a.start<b.start?-1:1).map(s=>{
       const [cls,rl]=roleOf(s);
       const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
-      return `<div class="row"><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${rl}${s.comment?" · "+s.comment:""}</div></div>${ck}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;}).join("");
+      return `<div class="row" ${sref(s,date)}><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${rl}${s.comment?" · "+s.comment:""}</div></div>${ck}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;}).join("");
   }
   h+=`<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn gold" data-xgo="${atLeast("mgr")?"build":"rota"}">Open the rota ›</button>${atLeast("super")?'<button class="btn" data-xgo="times">Timesheets ›</button>':""}</div>`;
   document.getElementById("xm-body").innerHTML=h;
@@ -1289,8 +1320,8 @@ function needsItems(n,opts){
   opts=opts||{};
   const it=[];
   if(opts.open){const l=(WEEK[today()]||[]).filter(s=>s.open);
-    if(l.length)it.push(`<div class="nd"><div class="ic">⚠️</div><div style="flex:1"><div class="tag">Open shifts</div><div class="t">${l.length} shift${l.length>1?"s":""} today still need${l.length>1?"":"s"} cover</div><div class="w">${l.map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);}
-  (n.leave||[]).forEach(l=>it.push(`<div class="nd"><div class="ic">🏖</div><div style="flex:1"><div class="tag">Holiday request · Deputy</div><div class="t">${l.emp} — ${spanTxt(l.start,l.end)}</div><div class="w">${l.comment?"“"+pESC(l.comment)+"” · ":""}approve or decline it in Deputy</div><div class="acts"><a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ↗</a></div></div></div>`));
+    if(l.length)it.push(`<div class="nd" data-nd="open"><div class="ic">⚠️</div><div style="flex:1"><div class="tag">Open shifts</div><div class="t">${l.length} shift${l.length>1?"s":""} today still need${l.length>1?"":"s"} cover</div><div class="w">${l.map(s=>venueOf(s)+" "+(s.area||"")+" "+fmtT(s.start)).join(" · ")}</div></div></div>`);}
+  (n.leave||[]).forEach((l,i)=>it.push(`<div class="nd" data-nd="leave:${i}"><div class="ic">🏖</div><div style="flex:1"><div class="tag">Holiday request · Deputy</div><div class="t">${l.emp} — ${spanTxt(l.start,l.end)}</div><div class="w">${l.comment?"“"+pESC(l.comment)+"” · ":""}approve or decline it in Deputy</div><div class="acts"><a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ↗</a></div></div></div>`));
   (n.requests||[]).forEach(r=>it.push(`<div class="nd"><div class="ic">📨</div><div style="flex:1"><div class="tag">Time off · in the app</div><div class="t">${first(r.who)} asks for ${spanTxt(r.from,r.to)}</div>${r.note?`<div class="w">“${pESC(r.note)}”</div>`:""}<div class="acts"><button class="btn gold" data-dec="reqdecide" data-id="${r.id}" data-ok="1">Approve</button><button class="btn" data-dec="reqdecide" data-id="${r.id}" data-ok="">Decline</button></div></div></div>`));
   (n.swaps||[]).forEach(s=>it.push(`<div class="nd"><div class="ic">⇄</div><div style="flex:1"><div class="tag">Swap</div><div class="t">${first(s.takenBy)} takes ${first(s.who)}'s ${stDate(s.date)} shift</div><div class="w">${pESC(s.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="swapdecide" data-id="${s.id}" data-ok="1">Approve</button><button class="btn" data-dec="swapdecide" data-id="${s.id}" data-ok="">Decline</button></div></div></div>`));
   (n.claims||[]).forEach(c=>it.push(`<div class="nd"><div class="ic">✋</div><div style="flex:1"><div class="tag">Open shift offer</div><div class="t">${first(c.who)} offers to cover ${stDate(c.date)}</div><div class="w">${pESC(c.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="claimdecide" data-id="${c.id}" data-ok="1">Approve</button><button class="btn" data-dec="claimdecide" data-id="${c.id}" data-ok="">Decline</button></div></div></div>`));
@@ -1404,7 +1435,7 @@ function dayCards(date,list){
       const br=s.breakMins||0;
       const net=Math.max(0,b-a-br/60);
       const tip=odd?` title="${fmtT(s.start)} → ${fmtT(s.end)} next day — ${fH(b-a)} h. Looks like a typo in Deputy."`:"";
-      h+=`<div class="sh"><div class="nm">${first(s.emp)}</div><div class="lane grid" style="--gp:${gp}">${nowPos!=null?`<b class="nowl" style="left:${nowPos}%"></b>`:""}<i class="${odd?"odd":cls==="m"?"m":cls==="b"?"b":cls==="o"?"open":""}" style="left:${l.toFixed(1)}%;width:${Math.min(100-l,w).toFixed(1)}%;animation-delay:${80+li++*45}ms"${tip}>${odd?`⚠ ${fmtT(s.start)} → ${fmtT(s.end)} next day — ${fH(b-a)} h, check Deputy`:fmtT(s.start)+"–"+fmtT(s.end)}</i></div><div class="shh">${s.open?"—":odd?"?":fH(net)+" h"}${odd?'<span class="bk w">typo?</span>':br?`<span class="bk">${br}m break</span>`:""}</div></div>`;
+      h+=`<div class="sh"><div class="nm">${first(s.emp)}</div><div class="lane grid" style="--gp:${gp}">${nowPos!=null?`<b class="nowl" style="left:${nowPos}%"></b>`:""}<i class="${odd?"odd":cls==="m"?"m":cls==="b"?"b":cls==="o"?"open":""}" ${s._bi!=null?`data-bd="${date}" data-bi="${s._bi}"`:sref(s,date)} style="left:${l.toFixed(1)}%;width:${Math.min(100-l,w).toFixed(1)}%;animation-delay:${80+li++*45}ms"${tip}>${odd?`⚠ ${fmtT(s.start)} → ${fmtT(s.end)} next day — ${fH(b-a)} h, check Deputy`:fmtT(s.start)+"–"+fmtT(s.end)}</i></div><div class="shh">${s.open?"—":odd?"?":fH(net)+" h"}${odd?'<span class="bk w">typo?</span>':br?`<span class="bk">${br}m break</span>`:""}</div></div>`;
     }
     h+="</div>";
   }
@@ -1476,9 +1507,11 @@ function paintClock(b){
 function renderMe(){
   const me=myName();
   const mine=[];
-  Object.keys(WEEK).sort().forEach(d=>(WEEK[d]||[]).forEach(s=>{if(!s.open&&isMe(s.emp))mine.push(Object.assign({date:d},s));}));
+  Object.keys(WEEK).sort().forEach(d=>(WEEK[d]||[]).forEach((s,i)=>{if(!s.open&&isMe(s.emp))mine.push(Object.assign({date:d,_i:i},s));}));
   const next=mine.find(s=>s.date>today()||(s.date===today()&&new Date(s.end)>new Date()));
   const hero=document.getElementById("me-hero");
+  MYSHIFTS=mine;
+  if(next)hero.dataset.sref=next.date+"|"+next._i;else delete hero.dataset.sref;
   if(!me){hero.innerHTML=`<div class="sub">Pick your name in Settings and this page becomes yours</div>
     <button class="clockbtn btn gold" style="margin-top:12px" id="goto-settings">Open Settings</button>`;}
   else if(next){
@@ -1495,7 +1528,7 @@ function renderMe(){
   const tot=mine.reduce((t,s)=>t+(hourOf(s.end,s.date)-hourOf(s.start,s.date)),0);
   wk.innerHTML=(mine.map(s=>{const dt=new Date(s.date+"T12:00:00Z");
     const h=hourOf(s.end,s.date)-hourOf(s.start,s.date);
-    return `<div class="mwk"><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
+    return `<div class="mwk" data-sref="${s.date}|${s._i}"><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
       <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div>
       <div class="d">${s.comment||s.area||""}</div></div>
       <div class="hrs">${(+h.toFixed(1))} h</div>${s.date>=today()?`<button class="swp" data-swap="${s.date}" data-desc="${venueOf(s)} ${fmtT(s.start)}–${fmtT(s.end)}" aria-label="Put this shift up for grabs" title="Can't make it? Put it up for grabs">⇄</button>`:""}</div>`;}).join("")||'<p class="note" style="margin:6px;text-align:left">Nothing rostered for you this week.</p>')
@@ -1522,9 +1555,10 @@ function renderMyLeave(me){
   const draw=ls=>{
     const t=today();
     const up=(ls||[]).filter(l=>l.end>=t&&l.status!==3&&l.status!==2).sort((a,b)=>a.start<b.start?-1:1).slice(0,5);
-    el.innerHTML=up.length?up.map(l=>{
+    MYLV_SHOWN=up;
+    el.innerHTML=up.length?up.map((l,i)=>{
       const chip=l.status===0?'<span class="chip mgr">PENDING</span>':'<span class="chip bar">APPROVED</span>';
-      return `<div class="lv"><div>${fDate(l.start)}${l.end>l.start?" – "+fDate(l.end):""}${l.comment?`<div class="w">${l.comment}</div>`:""}</div>${chip}</div>`;
+      return `<div class="lv" data-lv="${i}"><div>${fDate(l.start)}${l.end>l.start?" – "+fDate(l.end):""}${l.comment?`<div class="w">${l.comment}</div>`:""}</div>${chip}</div>`;
     }).join(""):'<p class="note" style="margin:6px;text-align:left">No time off booked.</p>';
   };
   if(!LIVE){draw([{start:"2026-12-22",end:"2026-12-26",status:1},{start:"2027-01-15",end:"2027-01-16",status:0,comment:"Waiting on a manager"}]);return;}
@@ -1537,7 +1571,7 @@ function renderMyLeave(me){
 /* ===== the app's own people flows — requests, swap pool, claims, availability =====
    All of it is La Cuadrilla's own data. Deputy is never written: an approved
    request or swap still gets entered in Deputy by a manager, as today. */
-let MYSTUFF=null,AVSEL=new Set(),AVTIMER=null;
+let MYSTUFF=null,AVSEL=new Set(),AVTIMER=null,MYSHIFTS=[],MYLV_SHOWN=[],RQ_SHOWN=[],TSHOWN={},TFILTER="";
 const ST_CHIP={pending:'<span class="chip mgr">WAITING</span>',approved:'<span class="chip bar">APPROVED</span>',
   declined:'<span class="chip open">DECLINED</span>',open:'<span class="chip mgr">IN THE POOL</span>',
   taken:'<span class="chip mgr">NEEDS AN OK</span>',asked:'<span class="chip mgr">ASKED</span>'};
@@ -1551,8 +1585,8 @@ function paintStuff(){
   const S=MYSTUFF;
   // my requests
   const rq=document.getElementById("me-reqs");
-  if(rq){const rs=(S&&S.requests||[]).slice(-5).reverse();
-    rq.innerHTML=rs.length?rs.map(r=>`<div class="lv"><div>${stDate(r.from)}${r.to>r.from?" – "+stDate(r.to):""}${r.note?`<div class="w">${r.note}</div>`:""}</div>${ST_CHIP[r.status]||r.status}</div>`).join(""):"";}
+  if(rq){const rs=(S&&S.requests||[]).slice(-5).reverse();RQ_SHOWN=rs;
+    rq.innerHTML=rs.length?rs.map((r,i)=>`<div class="lv" data-rq="${i}"><div>${stDate(r.from)}${r.to>r.from?" – "+stDate(r.to):""}${r.note?`<div class="w">${r.note}</div>`:""}</div>${ST_CHIP[r.status]||r.status}</div>`).join(""):"";}
   // the pool
   const pl=document.getElementById("me-pool");
   if(pl){
@@ -1594,7 +1628,7 @@ document.getElementById("me-pool").addEventListener("click",async e=>{
   try{await apiPost({fn:"swaptake",id:b.dataset.take});toast("Yours once a supervisor confirms — they've been told");await loadMyStuff(true);}
   catch(err){toast("Couldn't: "+err.message);b.disabled=false;b.textContent="Take it";}
 });
-document.getElementById("me-week").addEventListener("click",async e=>{
+document.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-swap]");if(!b)return;
   if(!(LIVE&&CFG.who)){toast("Demo — the pool works once connected");return;}
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Can't make it?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="⇄";}},4000);return;}
@@ -1664,7 +1698,8 @@ function tRow(t,opts){
     :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">⟲</button>`:""}`
     :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
   const sub=[t.area,t.comment?"“"+pESC(t.comment)+"”":""].filter(Boolean).join(" · ");
-  return `<div class="tgrid"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div>
+  const tk=t.id||(t.emp+"|"+t.start);TSHOWN[tk]=t;
+  return `<div class="tgrid" data-tk="${pESC(String(tk))}"><div class="av${t.onClock?" b":""}">${ini(t.emp)}</div>
     <div class="tc n">${pESC(t.emp)}${sub?`<span class="sub">${sub}</span>`:""}</div>
     <div class="tc c-ros">${t.rs?fmtT(t.rs)+"–"+fmtT(t.re||""):'<span class="tc f">—</span>'}${opts.date?`<span class="sub">${stDate(t.date)}</span>`:""}</div>
     <div class="tc">${fmtT(t.start||"")}</div><div class="tc">${t.onClock?"…":fmtT(t.end||"")}</div>
@@ -1704,10 +1739,10 @@ async function renderTimes(){
   const late=ts.filter(t=>t.rs&&minsBetween(t.start,t.rs)>5).length;
   const cost=ts.reduce((u,t)=>u+(t.cost||t.est||0),0),fin=ts.filter(t=>!t.onClock),exact=fin.length&&fin.every(t=>t.cost);
   sum.innerHTML=
-   `<div class="tile"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
-    <div class="tile"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}${toA?" · "+toA+" to approve":""}</div></div>
+   `<div class="tile" data-tf="on" aria-pressed="${TFILTER==="on"}"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
+    <div class="tile" data-tf="" aria-pressed="${TFILTER===""}"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}${toA?" · "+toA+" to approve":""}</div></div>
     <div class="tile"><div class="k">Late · no-shows</div><div class="v"${late||ns.length?' style="color:var(--warn)"':''}>${late} · ${ns.length}</div><div class="s">${late||ns.length?"against the rota":"everyone on time"}</div></div>`
-   +(atLeast("mgr")?`<div class="tile"><div class="k">What the day cost</div><div class="v">${cost?(exact?"":"≈")+gbp(cost):"—"}</div><div class="s">${!fin.length?"once people clock out":exact?"approved, priced by Deputy":"≈ = estimate until approved"}</div></div>`
+   +(atLeast("mgr")?`<div class="tile" data-go="insights"><div class="k">What the day cost</div><div class="v">${cost?(exact?"":"≈")+gbp(cost):"—"}</div><div class="s">${!fin.length?"once people clock out":exact?"approved, priced by Deputy":"≈ = estimate until approved"}</div></div>`
      :`<div class="tile" data-tp="approve" style="cursor:pointer"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">this day · tap for all</div></div>`);
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
@@ -1715,7 +1750,7 @@ async function renderTimes(){
   if(apIds.length>=2)abtns.push(`<button class="btn gold" id="t-apall" data-ids="${apIds.join(",")}">Approve all ${apIds.length}</button>`);
   if(atLeast("mgr"))abtns.push(`<button class="btn" id="t-csv">Export the week</button>`,`<button class="btn" id="t-eod">Night summary</button>`);
   act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
-  el.innerHTML=ts.length||ns.length?T_HEAD+ts.map(t=>tRow(t)).join("")+ns.map(tNoShow).join(""):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
+  el.innerHTML=ts.length||ns.length?T_HEAD+(TFILTER==="on"?ts.filter(t=>t.onClock):ts).map(t=>tRow(t)).join("")+(TFILTER?"":ns.map(tNoShow).join("")):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
 }
 async function renderApprove(){
   const el=document.getElementById("ta-list"),sum=document.getElementById("ta-sum"),act=document.getElementById("ta-actions");
@@ -1744,7 +1779,11 @@ async function renderReqs(){
   const it=needsItems(NEEDS,{});
   el.innerHTML=it.join("")||'<p class="note" style="text-align:left;margin:6px">No requests waiting — holidays, time off, swaps and open-shift offers land here.</p>';
 }
-document.getElementById("t-sum").addEventListener("click",e=>{const t=e.target.closest("[data-tp]");if(t){TPAGE=t.dataset.tp;renderTimes();}});
+document.getElementById("t-sum").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tp]");if(t){TPAGE=t.dataset.tp;renderTimes();return;}
+  const f=e.target.closest("[data-tf]");if(f){TFILTER=f.dataset.tf;renderTimes();return;}
+  const g=e.target.closest('[data-go="insights"]');if(g&&atLeast("mgr")){const d=document.getElementById("t-date").value||today();iGoDay(d);}
+});
 async function approveMany(b,label){
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
   if(!b.dataset.armed){b.dataset.armed="1";const was=b.textContent;b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=was;}},4000);return;}
@@ -2154,7 +2193,7 @@ function bDay(){
   const live=!(BMODE==="draft"&&DRAFT);
   let list;
   if(live)list=WEEK[d]||[];
-  else list=[].concat(...(DRAFT.days[d]||[]).map(s=>(s.segs||[]).filter(g=>g.s&&g.e).map(g=>({emp:s.emp,open:!s.emp,venue:s.venue,area:g.a,comment:s.note,
+  else list=[].concat(...(DRAFT.days[d]||[]).map((s,si)=>(s.segs||[]).filter(g=>g.s&&g.e).map(g=>({_bi:si,emp:s.emp,open:!s.emp,venue:s.venue,area:g.a,comment:s.note,
     start:d+"T"+g.s+":00",end:(g.e<=g.s?addDays(d,1):d)+"T"+g.e+":00"}))));
   const sm=daySum(d,list),m=moneyOf(d),tg=moneyTag(d,m);
   const dt=new Date(d+"T12:00:00Z");
@@ -2317,6 +2356,8 @@ addEventListener("resize",moveInd);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
 document.getElementById("gear").onclick=()=>show("settings");
+document.querySelectorAll(".brand").forEach(b=>b.onclick=()=>{show("tonight");try{location.hash="tonight"}catch(e){}});
+{const np=document.getElementById("navprof");if(np)np.onclick=()=>{show("me");try{location.hash="me"}catch(e){}};}
 const themebtn=document.getElementById("themebtn");
 function applyTheme(){
   const t=CFG.theme||"day"; // V24 warm glass is the house look; ☾ flips to dusk
@@ -2347,9 +2388,10 @@ document.querySelectorAll('input[type="date"]').forEach(i=>i.addEventListener("c
 // Today tiles go somewhere when tapped
 document.getElementById("tiles").addEventListener("click",e=>{
   const t=e.target.closest(".tile[data-go]");if(!t)return;
-  const go=t.dataset.go;
+  let go=t.dataset.go;
   if(go==="alerts"){const a=document.getElementById("alerts");if(a)a.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(go==="times"&&!atLeast("super"))return;
+  if(go==="insights"){if(!atLeast("mgr"))return;if(typeof IRANGE!=="undefined"){IRANGE="thisweek";IPAGE="overview";}}
   if(go==="rota"&&atLeast("mgr"))go="build";
   show(go);try{location.hash=go}catch(e){}
 });
@@ -2360,7 +2402,7 @@ document.getElementById("weekmoney").addEventListener("click",e=>{
   document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));
   renderDay(d);
 });
-function fromHash(){let v=(location.hash||"").replace("#","");if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
+function fromHash(){let v=(location.hash||"").replace("#","");if(!v)v="tonight";if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
@@ -2557,17 +2599,17 @@ function iOverview(D){
   const acS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.c||0),0),ahS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.h||0),0);
   const pct=sales?acS/sales*100:null,spl=ahS?sales/ahS:null;
   const open=D.ro.filter(r=>!r.emp);
-  const tile=(k,v,s,st)=>`<div class="tile"><div class="k">${k}</div><div class="v"${st?` style="${st}"`:""}>${v}</div><div class="s">${s}</div></div>`;
+  const tile=(k,v,s,st,ip)=>`<div class="tile"${ip?` data-ip="${ip}"`:""}><div class="k">${k}</div><div class="v"${st?` style="${st}"`:""}>${v}</div><div class="s">${s}</div></div>`;
   let h=`<div class="itiles">
-    ${tile("Scheduled hours",iH(sh),open.length?`+ ${iH(open.reduce((u,r)=>u+r.h,0))} in ${open.length} open shifts`:"no open shifts")}
-    ${tile("Actual hours",iH(ah),"clocked in Deputy")}
-    ${tile("Hour variance",iVar(iPct(ah,sh)),"actual vs rota")}
-    ${tile("Scheduled cost",gbp(sc),"at real rates, salaries included")}
-    ${tile("Actual cost",gbp(ac),"timesheets × real rates")}
-    ${tile("Cost variance",iVar(iPct(ac,sc)),"actual vs rota")}
-    ${tile("Sales",gbp(sales),salesDays.length+" trading days · Square, card takings")}
-    ${tile("Sales per labour hour",spl?gbp(spl):"—","what each paid hour brought in")}
-    ${tile("Labour %",pct!=null?pct.toFixed(1)+"%":"—","target "+D.target+"%",pct!=null?`color:${pct>D.target?"var(--warn)":"var(--good)"}`:"")}
+    ${tile("Scheduled hours",iH(sh),open.length?`+ ${iH(open.reduce((u,r)=>u+r.h,0))} in ${open.length} open shifts`:"no open shifts","","hours")}
+    ${tile("Actual hours",iH(ah),"clocked in Deputy · tap for the hours matrix","","hours")}
+    ${tile("Hour variance",iVar(iPct(ah,sh)),"actual vs rota · tap for attendance","","attend")}
+    ${tile("Scheduled cost",gbp(sc),"at real rates, salaries included","","#i-table")}
+    ${tile("Actual cost",gbp(ac),"timesheets × real rates · tap for the breakdown","","#i-table")}
+    ${tile("Cost variance",iVar(iPct(ac,sc)),"actual vs rota","","#i-table")}
+    ${tile("Sales",gbp(sales),salesDays.length+" trading days · Square, card takings","","byhour")}
+    ${tile("Sales per labour hour",spl?gbp(spl):"—","what each paid hour brought in · tap for hour by hour","","byhour")}
+    ${tile("Labour %",pct!=null?pct.toFixed(1)+"%":"—","target "+D.target+"% · tap for day by day",pct!=null?`color:${pct>D.target?"var(--warn)":"var(--good)"}`:"","#i-chart")}
   </div>`;
   if(D.salesErr)h+=`<p class="note" style="text-align:left;margin:-4px 2px 10px">Square didn't answer (${pESC(D.salesErr)}) — sales are missing for now.</p>`;
   // what stands out
@@ -2586,7 +2628,7 @@ function iOverview(D){
   if(M.unros.length)say.push(["?",`<b>${M.unros.length}</b> timesheet${M.unros.length>1?"s":""} with no rostered shift behind ${M.unros.length>1?"them":"it"} (${iH(M.unros.reduce((u,t)=>u+(t.h||0),0))}).`]);
   if(say.length)h+=`<div class="card isay">${say.map(s=>`<div><span class="ic">${s[0]}</span><span>${s[1]}</span></div>`).join("")}</div>`;
   // daily chart: sales bar with the labour it cost inside, % on top
-  h+=`<div class="ihd">Day by day <span class="sub">sales, what the team cost, and labour %</span></div><div class="card">${iDayChart(days,per,D.target)}
+  h+=`<div class="ihd anchor" id="i-chart">Day by day <span class="sub">sales, what the team cost, and labour % · tap a day to open its timesheets</span></div><div class="card">${iDayChart(days,per,D.target)}
     <div class="ilegend"><span><i style="background:var(--gold)"></i>Sales</span><span><i style="background:#C64834"></i>Actual labour</span><span><i style="background:none;border:1.5px dashed var(--dim)"></i>Rota cost</span><span style="color:var(--faint)">% = labour ÷ sales · target ${D.target}%</span></div></div>`;
   // venue › area › person table
   const G={};
@@ -2601,7 +2643,7 @@ function iOverview(D){
     Object.keys(G[v].a).sort().forEach(a=>{const A=G[v].a[a];tb+=row("g2",a,A,v,a);
       Object.keys(A.p).sort((x,y)=>(A.p[y].ac+A.p[y].sc)-(A.p[x].ac+A.p[x].sc)).forEach(p=>tb+=row("p",p,A.p[p],v,a,p));});});
   ICSV={name:"cuadrilla-hours-costs-"+D.from+"-to-"+D.to,rows:csv};
-  h+=`<div class="ihd">Hours & costs by venue, area and person <span class="sub">rota vs timesheets</span>${iCsvBtn()}</div>
+  h+=`<div class="ihd anchor" id="i-table">Hours & costs by venue, area and person <span class="sub">rota vs timesheets</span>${iCsvBtn()}</div>
     <div class="card iscroll"><table class="itab"><thead><tr><th>Where / who</th><th>Rota h</th><th>Actual h</th><th>Var</th><th>Rota £</th><th>Actual £</th><th>Var</th></tr></thead><tbody>${tb}</tbody></table></div>
     <p class="note" style="text-align:left;margin-top:10px">Costs use real pay rates and count salaried managers by the hour (annual ÷ 52 ÷ 45) — Deputy shows £0 for unapproved sheets and salaried staff. Sales are Square card takings excluding tips, trading day 6am to 6am. Rota cost only: no NI or pension.</p>`;
   return h;
@@ -2616,6 +2658,7 @@ function iDayChart(days,per,target){
     if(p.sc)g+=`<rect x="${x-bw/2+1}" y="${y(p.sc)}" width="${bw-2}" height="${H-24-y(p.sc)}" rx="3" fill="none" stroke="var(--dim)" stroke-dasharray="3 2"/>`;
     if(p.ac)g+=`<rect x="${x-bw/2+3}" y="${y(p.ac)}" width="${bw-6}" height="${H-24-y(p.ac)}" rx="3" fill="#C64834"/>`;
     if(p.sales&&p.ac){const pc=p.ac/p.sales*100;g+=`<text class="lbl" x="${x}" y="${y(Math.max(p.sales,p.sc))-5}" text-anchor="middle" style="fill:${pc>target?"var(--warn)":"var(--good)"}">${pc.toFixed(0)}%</text>`;}
+    g+=`<rect data-day="${d}" x="${x-(W-pad*2)/days.length/2}" y="0" width="${(W-pad*2)/days.length}" height="${H}" fill="transparent"><title>${stDate(d)} · open the timesheets</title></rect>`;
     const dt=new Date(d+"T12:00:00Z");if(days.length<=16||dt.getUTCDay()===1||i===0)g+=`<text x="${x}" y="${H-8}" text-anchor="middle">${days.length<=16?DOW[(dt.getUTCDay()+6)%7].slice(0,2)+" ":""}${dt.getUTCDate()}</text>`;});
   return `<div class="iscroll"><svg class="ichart" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,900)}px">${g}</svg></div>`;
 }
@@ -2727,7 +2770,7 @@ function iByHour(D){
   const col=v=>{if(v==null)return"transparent";const k=Math.max(.06,v/(mx||1));return IHEAT==="staff"?`rgba(59,91,219,${k*.85})`:`rgba(215,96,77,${k*.9})`;};
   const fmt=v=>v==null?"":IHEAT==="staff"?(v>=.05?(Math.round(v*10)/10).toString():""):v>=1000?(v/1000).toFixed(1)+"k":v>=1?Math.round(v):"";
   let g=`<span class="hl"></span>`+HRS.map(hr=>`<span class="hl">${String(hr).padStart(2,"0")}</span>`).join("");
-  for(let w=0;w<7;w++){g+=`<span class="hl" style="justify-content:start">${DOW[w]} <i class="f" style="font-style:normal;font-weight:600">×${N[w]}</i></span>`+HRS.map(hr=>{const v=val(w,hr);return `<span style="background:${col(v)}" title="${DOW[w]} ${hr}:00 · avg sales ${gbp((S[w][hr]||0)/(N[w]||1))} · avg staff on ${(Math.round((T[w][hr]||0)/(N[w]||1)*10)/10)}">${fmt(v)}</span>`;}).join("");}
+  for(let w=0;w<7;w++){g+=`<span class="hl" style="justify-content:start">${DOW[w]} <i class="f" style="font-style:normal;font-weight:600">×${N[w]}</i></span>`+HRS.map(hr=>{const v=val(w,hr);return `<span data-slot="${w}|${hr}" style="background:${col(v)}" title="${DOW[w]} ${hr}:00 · avg sales ${gbp((S[w][hr]||0)/(N[w]||1))} · avg staff on ${(Math.round((T[w][hr]||0)/(N[w]||1)*10)/10)}">${fmt(v)}</span>`;}).join("");}
   // best/worst slots by sales per staff hour (only where ≥3 people on)
   const slots=[];for(let w=0;w<7;w++)if(N[w])HRS.forEach(hr=>{const s=lagS(w,hr),t=lagT(w,hr);if(t>=3&&s>=50)slots.push({w,hr,s,t,r:s/t});});
   slots.sort((a,b)=>a.r-b.r);
@@ -2814,9 +2857,117 @@ document.getElementById("i-body").addEventListener("click",e=>{
   const tl=e.target.closest("#i-tol button[data-t]");if(tl){ITOL=+tl.dataset.t;renderInsights();return;}
   const hm=e.target.closest("#i-heat button[data-h]");if(hm){IHEAT=hm.dataset.h;renderInsights();return;}
   if(e.target.closest("#i-who-x")){IWHO=null;renderInsights();return;}
+  const ip=e.target.closest(".tile[data-ip]");if(ip){const p=ip.dataset.ip;if(p[0]==="#"){const a=document.querySelector(p);if(a)a.scrollIntoView({behavior:"smooth",block:"start"});}else{IPAGE=p;renderInsights();}return;}
+  const dy=e.target.closest("rect[data-day]");if(dy){const d=dy.dataset.day;const td=document.getElementById("t-date");if(td)td.value=d;TPAGE="day";TFILTER="";show("times");try{location.hash="times"}catch(err){}return;}
+  const hs=e.target.closest(".heat span[data-slot]");if(hs){openSheet(hs.title.split(" · ")[0],`<p class="sheetp">${pESC(hs.title).replace(/ · /g,"<br>")}</p><p class="sheetp" style="color:var(--dim)">Averages over the days in this range. Switch the view above to compare takings, people on the clock and sales per person for the same hour.</p>`);return;}
   const w=e.target.closest("tr[data-who]");if(w){IWHO=w.dataset.who;renderInsights().then(()=>{const x=[...document.querySelectorAll("#i-body .ihd")].pop();if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});}
 });
 if(document.getElementById("v-insights").classList.contains("on"))renderInsights();
+</script>
+<script>
+/* ===== v0.23 — sheets for rows, phone back-swipe ===== */
+function openSheet(title,html){document.getElementById("xm-title").textContent=title;document.getElementById("xm-body").innerHTML=html;document.getElementById("xmodal").classList.add("on");}
+function closeSheets(){let any=false;document.querySelectorAll("#xmodal.on,#pmodal.on,#rmodal.on,#nmodal.on,#bmodal.on").forEach(m=>{m.classList.remove("on");any=true;});return any;}
+function shiftByRef(ref){const [d,i]=String(ref||"").split("|");const s=(WEEK[d]||[])[+i];return s?Object.assign({date:d,_i:+i},s):null;}
+function personByName(n){if(!n)return null;const ps=PEOPLE||cacheGet("people")||[];return ps.find(p=>p.name===n)||ps.find(p=>first(p.name)===first(n))||null;}
+function dLong(d){const dt=new Date(d+"T12:00:00Z");return DOW[(dt.getUTCDay()+6)%7]+" "+dt.getUTCDate()+" "+dt.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});}
+function openShiftSheet(s){
+  const d=s.date,a=hourOf(s.start,d),b=hourOf(s.end,d),hrs=b-a,odd=hrs>16||hrs<=0;
+  const v=venueOf(s),col=VCOL[v]||"var(--gold)";
+  const sh=d===today()?TODAYSH:null;const t=sh?sheetFor(s,sh):null;
+  const p=personByName(s.emp);
+  const [cls,rl]=roleOf(s);
+  let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="av ${cls==="w"?"":cls}" style="width:40px;height:40px;font-size:14px">${ini(s.emp)}</div><div class="who"><div class="n" style="font-size:16px">${pESC(s.emp||"Open shift")}</div><div class="d"><span class="dot" style="background:${col};display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle"></span>${v}${s.area?" · "+pESC(s.area):""}${rl&&rl!==s.area?" · "+pESC(rl):""}</div></div>${t?clockChip(s,t,d):""}</div>`;
+  h+=`<div class="sheetk"><div><div class="k">When</div><div class="v">${dLong(d)}<br>${fmtT(s.start)} – ${fmtT(s.end)}</div></div><div><div class="k">Hours</div><div class="v">${odd?"check Deputy":fH(hrs)+" h"}${s.breakMins?`<br><span class="sub">${s.breakMins} min break</span>`:""}</div></div></div>`;
+  if(s.comment)h+=`<p class="sheetp">“${pESC(s.comment)}”</p>`;
+  if(odd)h+=`<p class="sheetp warn">This shift runs ${fmtT(s.start)} → ${fmtT(s.end)} the next day, ${fH(hrs)} h. It looks like a typo in Deputy — a manager fixes it there and it corrects here on the next refresh.</p>`;
+  if(atLeast("mgr")&&s.published===false)h+=`<p class="sheetp" style="color:var(--dim)">Not published yet — the team can't see this shift until it's published in Deputy.</p>`;
+  if(s.open)h+=`<p class="sheetp" style="color:var(--dim)">Nobody is on this shift yet. ${atLeast("super")?"Fill it in Deputy, or wait for an offer in Needs you.":"Want it? Use I'll take it on the Rota page."}</p>`;
+  const others=(WEEK[d]||[]).filter(o=>o!==s&&(o._i==null||o._i!==s._i)&&!o.open&&venueOf(o)===v&&hourOf(o.start,d)<b&&hourOf(o.end,d)>a&&!(o.emp===s.emp&&o.start===s.start));
+  if(others.length){h+=`<div class="xven small"><span class="dot" style="background:${col}"></span>With ${s.open?"them":first(s.emp)} at ${v}<span class="ct">${others.length}</span></div>`;
+    h+=others.sort((x,y)=>x.start<y.start?-1:1).map(o=>{const oc=roleOf(o)[0];return `<div class="row" ${sref(o,d)}><div class="av ${oc==="w"?"":oc}">${ini(o.emp)}</div><div class="who"><div class="n">${pESC(o.emp)}</div><div class="d">${pESC(o.area||roleOf(o)[1]||"")}</div></div><div class="tm">${fmtT(o.start)}–${fmtT(o.end)}</div></div>`;}).join("");}
+  const acts=[];
+  if(atLeast("super")&&p&&p.mobile)acts.push(`<a class="btn" href="tel:${String(p.mobile).replace(/\s/g,"")}">Call ${pESC(first(p.name))}</a>`);
+  if(atLeast("mgr")&&p)acts.push(`<button class="btn" data-prof="${p.id}" data-pname="${pESC(p.name)}">Profile ›</button>`);
+  if(atLeast("mgr")&&BMODE==="draft"&&s._bi!=null)acts.push(`<button class="btn gold" data-bedit="${d}|${s._bi}">Edit in the draft ›</button>`);
+  if(atLeast("super"))acts.push(`<a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ↗</a>`);
+  if(acts.length)h+=`<div class="sheetacts">${acts.join("")}</div>`;
+  openSheet(s.open?"Open shift":first(s.emp)+"'s shift",h);
+}
+function openLeaveSheet(l,who){
+  const st=l.status===0?'<span class="chip mgr">PENDING</span>':l.status===1||l.status==null?'<span class="chip bar">APPROVED</span>':l.status===2?'<span class="chip open">DECLINED</span>':'<span class="chip">CANCELLED</span>';
+  const days=Math.round((new Date(l.end+"T12:00:00Z")-new Date(l.start+"T12:00:00Z"))/864e5)+1;
+  let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="who" style="flex:1"><div class="n" style="font-size:16px">${pESC(who||l.emp||myName()||"")}</div><div class="d">time off · ${l.source||"Deputy"}</div></div>${st}</div>`;
+  h+=`<div class="sheetk"><div><div class="k">From</div><div class="v">${dLong(l.start)}</div></div><div><div class="k">To</div><div class="v">${dLong(l.end)}<br><span class="sub">${days} day${days===1?"":"s"}</span></div></div></div>`;
+  if(l.comment)h+=`<p class="sheetp">“${pESC(l.comment)}”</p>`;
+  if(l.status===0)h+=`<p class="sheetp" style="color:var(--dim)">${atLeast("super")?"Approve or decline it in Deputy — that is the record. It disappears from Needs you once decided.":"A manager decides in Deputy. You'll see it change here."}</p>`;
+  const acts=[];
+  if(atLeast("super"))acts.push(`<a class="btn gold" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open in Deputy ↗</a>`);
+  if(acts.length)h+=`<div class="sheetacts">${acts.join("")}</div>`;
+  openSheet("Time off",h);
+}
+function openRequestSheet(r){
+  let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="who" style="flex:1"><div class="n" style="font-size:16px">Time off request</div><div class="d">asked ${r.ts?dLong(r.ts.slice(0,10)):""}</div></div>${ST_CHIP[r.status]||r.status}</div>`;
+  h+=`<div class="sheetk"><div><div class="k">From</div><div class="v">${dLong(r.from)}</div></div><div><div class="k">To</div><div class="v">${dLong(r.to)}</div></div></div>`;
+  if(r.note)h+=`<p class="sheetp">“${pESC(r.note)}”</p>`;
+  if(r.status==="pending")h+=`<p class="sheetp" style="color:var(--dim)">Your managers see it in Needs you. You'll get a notification when it's decided.</p>`;
+  else h+=`<p class="sheetp" style="color:var(--dim)">${r.status==="approved"?"Approved":"Declined"}${r.by?" by "+pESC(first(r.by)):""}${r.decided?" on "+dLong(r.decided.slice(0,10)):""}.${r.status==="approved"?" It is entered in Deputy by a manager, as usual.":""}</p>`;
+  openSheet("Your request",h);
+}
+function openTimesheetSheet(t){
+  const can=LIVE&&atLeast("super")&&t.id&&!t.onClock;
+  let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="av${t.onClock?" b":""}" style="width:40px;height:40px;font-size:14px">${ini(t.emp)}</div><div class="who"><div class="n" style="font-size:16px">${pESC(t.emp)}</div><div class="d">${pESC([t.venue,t.area].filter(Boolean).join(" · "))}${t.date?" · "+dLong(t.date):""}</div></div>${t.onClock?'<span class="clk in"><span class="pulse"></span>ON NOW</span>':t.approved?'<span class="chip bar">APPROVED</span>':'<span class="chip mgr">TO APPROVE</span>'}</div>`;
+  h+=`<div class="sheetk"><div><div class="k">Rostered</div><div class="v">${t.rs?fmtT(t.rs)+" – "+fmtT(t.re||""):"not on the rota"}</div></div><div><div class="k">Clocked</div><div class="v">${fmtT(t.start||"")} – ${t.onClock?"…":fmtT(t.end||"")}</div></div>
+    <div><div class="k">Break · hours</div><div class="v">${t.breakMins!=null?t.breakMins+" min":"—"} · ${t.hours!=null?fH(t.hours)+" h":"—"}</div></div><div><div class="k">Against the rota</div><div class="v">${vsRota(t)||"—"}</div></div>
+    ${atLeast("mgr")?`<div><div class="k">Cost</div><div class="v">${tCost(t)||"—"}</div></div>`:""}</div>`;
+  if(t.comment)h+=`<p class="sheetp">“${pESC(t.comment)}”</p>`;
+  if(t.onClock)h+=`<p class="sheetp" style="color:var(--dim)">Still on the clock — approve once they've clocked out.</p>`;
+  const acts=[];
+  if(can&&!t.approved)acts.push(`<button class="btn gold" data-ap="${t.id}">Approve</button>`);
+  if(can&&t.approved)acts.push(`<button class="btn" data-un="${t.id}">Undo the approval</button>`);
+  if(atLeast("super"))acts.push(`<a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ↗</a>`);
+  if(acts.length)h+=`<div class="sheetacts">${acts.join("")}</div>`;
+  openSheet("Timesheet",h);
+}
+function openSwapPicker(){
+  const up=(MYSHIFTS||[]).filter(s=>s.date>=today());
+  const h=up.length?`<p class="sheetp" style="margin:0 0 8px;color:var(--dim)">Pick the shift you can't make. It goes in the pool for a teammate to take; a supervisor confirms.</p>`+up.map(s=>`<div class="mwk" style="padding:10px 0"><div class="dd"><div class="dw">${DOW[(new Date(s.date+"T12:00:00Z").getUTCDay()+6)%7]}</div><div class="dn">${new Date(s.date+"T12:00:00Z").getUTCDate()}</div></div><div class="inf"><div class="n">${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div><div class="d">${pESC(s.comment||s.area||"")}</div></div><button class="swp" data-swap="${s.date}" data-desc="${venueOf(s)} ${fmtT(s.start)}–${fmtT(s.end)}" aria-label="Put this shift up for grabs">⇄</button></div>`).join("")
+    :`<p class="sheetp">No shifts coming up to swap. ${myName()?"":"Pick your name in Settings first."}</p>`;
+  openSheet("Swap a shift",h);
+}
+function iGoDay(d){if(typeof IRANGE==="undefined")return;const f=document.getElementById("i-from"),t=document.getElementById("i-to");if(f&&t){f.value=d;t.value=d;IRANGE="custom";}IPAGE="overview";show("insights");try{location.hash="insights"}catch(e){}}
+document.addEventListener("click",e=>{
+  if(e.target.closest("button,a,input,select,textarea,.swp,.avd"))return;
+  const r=e.target.closest("[data-sref]");
+  if(r){const s=shiftByRef(r.dataset.sref);if(s)openShiftSheet(s);return;}
+  const bl=e.target.closest(".lane i[data-bi]");
+  if(bl){if(typeof bShow==="function")bShow(bl.dataset.bd,+bl.dataset.bi);return;}
+  const tg=e.target.closest(".tgrid[data-tk]");
+  if(tg){const t=TSHOWN[tg.dataset.tk];if(t)openTimesheetSheet(t);return;}
+  const lv=e.target.closest(".lv[data-lv]");
+  if(lv){const l=MYLV_SHOWN[+lv.dataset.lv];if(l)openLeaveSheet(l);return;}
+  const rq=e.target.closest(".lv[data-rq]");
+  if(rq){const r=RQ_SHOWN[+rq.dataset.rq];if(r)openRequestSheet(r);return;}
+  const nd=e.target.closest(".nd[data-nd]");
+  if(nd){const k=nd.dataset.nd;
+    if(k==="open"){const d=today();SELECTED=d;if(atLeast("mgr")){show("build");try{location.hash="build"}catch(err){}if(typeof bDay==="function")bDay();}else{show("rota");try{location.hash="rota"}catch(err){}renderDay(d);const days=Object.keys(WEEK).sort();document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));}return;}
+    if(k.startsWith("leave:")){const l=(NEEDS&&NEEDS.leave||[])[+k.slice(6)];if(l)openLeaveSheet(l,l.emp);return;}
+  }
+});
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-prof]");if(p){closeSheets();openProfile(p.dataset.prof,p.dataset.pname);return;}
+  const b=e.target.closest("[data-bedit]");if(b){closeSheets();const [d,i]=b.dataset.bedit.split("|");bShow(d,+i);return;}
+  if(e.target.closest("#swap-pick")){openSwapPicker();return;}
+});
+document.getElementById("xm-body").addEventListener("click",e=>{if(e.target.closest("button[data-ap],button[data-un]")){tApproveClick(e).then(()=>closeSheets());}});
+/* phone: swipe in from the left edge = back; the hardware/gesture back closes an open sheet first */
+(function(){
+  let sx=null,sy=null,st=0;
+  addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.clientX<28){sx=t.clientX;sy=t.clientY;st=Date.now();}else sx=null;},{passive:true});
+  addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
+    if(dx>70&&dy<80&&Date.now()-st<700){if(closeSheets())return;if(history.length>1)history.back();else{show("tonight");}}},{passive:true});
+  addEventListener("hashchange",()=>{closeSheets();});
+})();
 </script>
 </body>
 </html>
