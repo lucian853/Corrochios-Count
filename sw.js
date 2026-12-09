@@ -1,5 +1,5 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v15';
+const CACHE = 'cc-v16';
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {
