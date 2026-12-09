@@ -393,7 +393,7 @@ function render(){
   if(!S.area&&SC.open){SC.open=false;renderScan()}
   if(!S.db){list.innerHTML=`<div class="empty"><h2>Not connected yet</h2>Tap below to put in the connection link and code (Lucian has them), then everything saves to the shared count.</div><button type="button" class="addbtn" onclick="openSetup()">Set up this phone</button>`;return}
   if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
-  if(!S.area){list.innerHTML=`<div class="pick"><img class="pickart" src="sketch.jpg" alt="">`+`<h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":"not started"}</small></button>`}).join("")}</div>`;return}
+  if(!S.area){list.innerHTML=`<div class="pick"><img class="pickart" src="sketch.jpg" alt="">`+`<h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":(S.loaded?"not started":"loading…")}</small></button>`}).join("")}</div>`;return}
   if(!S.canWrite)msg.innerHTML=`<div class="note"><b>View only</b>You can see the count but not type into it. Ask Lucian to share the page with you as a Contributor.</div>`;
   document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.view)));
   $("donen").textContent=S.area?`(${items.filter(i=>lineFor(i.id,S.area)).length})`:"";
@@ -574,6 +574,7 @@ async function sync(){
   }
 }
 function applyServer(d,confirmed){
+  S.loaded=true; // the saved lines have arrived at least once
   const changed=!S.current||!d.current||S.current.countId!==(d.current&&d.current.countId);
   if(changed){S.local={};S.status={};S.draft={}} // a different count starts clean
   if(d.current)S.current=d.current;
