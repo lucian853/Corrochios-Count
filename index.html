@@ -810,3 +810,11 @@ $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="s
 })();
 </script>
 <script>document.body.classList.add('boot');setTimeout(function(){document.body.classList.remove('boot')},1100)</script>
+<script>
+/* Keep the screen awake while counting (re-acquired when the app comes back to the front). */
+(function(){let WL=null;
+async function on(){try{if(navigator.wakeLock&&!document.hidden){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!WL)on()});
+addEventListener("click",()=>{if(!WL)on()},{capture:true,passive:true});
+on()})();
+</script>
