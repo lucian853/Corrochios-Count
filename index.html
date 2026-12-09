@@ -253,6 +253,7 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
       </div>
       <div class="arow"><label for="countsel">Or go back to:</label><select id="countsel"></select></div>
       <div class="arow" id="cmsg"></div>
+      <div class="arow"><button type="button" id="clink">Share connection link</button><small id="clinkmsg">for setting up another phone</small></div>
     </div>
   </div>
 </main>
@@ -601,6 +602,12 @@ function vmatch(q){
   res.sort((a,b)=>b.sc-a.sc);
   return res.slice(0,5);
 }
+
+$("clink").addEventListener("click",async()=>{
+  const m=$("clinkmsg");if(!API.u){m.textContent="not connected";return}
+  try{if(navigator.share){await navigator.share({title:"Mr B — connection link",text:API.u});m.textContent="shared";return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(API.u);m.textContent="copied — paste it to Amy"}catch(e){m.textContent=API.u}
+});
 
 /* ---- Barcode scan: first scan teaches the app which product it is; after that it pulls the product up on every phone ---- */
 let BC={};try{BC=JSON.parse(ls("cc-bc")||"{}")}catch(e){BC={}}
