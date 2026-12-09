@@ -334,7 +334,7 @@ function renderSugg(v){
   const opts=vmatch(vtokens(txt)).slice(0,6);
   if(!opts.length){sg.innerHTML=`<div class="sgnone">Nothing matches yet — keep typing, or add it below</div>`;sg.hidden=false;return}
   sg.innerHTML=opts.map(r=>{const im=imgFor(r.it.id);
-    return `<button type="button" data-sg="${r.it.id}">${im?`<img src="${esc(im)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:`<span class="sgph"></span>`}<span class="sgt"><b>${esc(r.it.n)}</b><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></span></button>`}).join("");
+    return `<button type="button" data-sg="${r.it.id}">${im?`<img src="${esc(im)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:`<span class="sgph"></span>`}<span class="sgt"><b>${esc(r.it.n)}</b><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></span></button>`}).join("");
   sg.hidden=false;
 }
 $("q").addEventListener("input",e=>{renderSugg(e.target.value)});
@@ -427,7 +427,7 @@ function rowHtml(i){
   const badge=counted?(total>0?`✓ Counted: ${fmt(total)}`:"✓ None here"):"Not counted";
   const dis=S.canWrite?"":"disabled";
   const pimg=imgFor(i.id);
-  const img=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)">`:"";
+  const img=pimg?`<img class="rimg" src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:"";
   const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Slide or tap at how full the open bottle of ${esc(i.n)} is">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
   const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
@@ -701,6 +701,11 @@ function saveImg(pid,url){if(!url)return;IMG[pid]=url;try{ls("cc-img",JSON.strin
 const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:""};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 /* Live cutout: if the picture allows it, strip the white studio background so only the bottle shows. */
+function ccErr(el){
+  // if the CDN refuses cross-origin loads, retry plain (image shows, just without the cutout)
+  if(el.crossOrigin!=null){el.crossOrigin=null;el.removeAttribute("crossorigin");const s=el.src;el.src="";el.src=s}
+  else el.hidden=true;
+}
 function ccCut(el){
   try{
     if(el.dataset.cut)return;el.dataset.cut="1";
@@ -751,7 +756,7 @@ function scResHtml(){
     const fresh=age!==null&&age<=5;
     const warn=(tot!==null||fresh||oth!==null)?`<div class="vhint${fresh?" err":""}">${fresh?`<b>Careful — you counted this ${age<1?"under a minute":age+" min"} ago.</b> `:""}${tot!==null?`Already counted in this area: <b>${fmt(tot)}</b>. `:""}${oth!==null?`Other areas: ${fmt(oth)}. `:""}Adding puts it on top — it won't overwrite.</div>`:"";
     const pimg=imgFor(it.id);
-    const thumb=pimg?`<img src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="this.hidden=true" onload="ccCut(this)" class="scimg">`:"";
+    const thumb=pimg?`<img src="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)" class="scimg">`:"";
     const dbs=S.sizes[it.id];const ml=(dbs&&dbs.ml)||it.s;
     const szb=(it.u==="b"||it.u==="s")?` <button type="button" class="szb${ml?" set":""}" id="scsz" aria-label="Change size of ${esc(it.n)}">${ml?esc(sizeTxt(ml))+" ✎":"+ add size"}</button>`:"";
     const szp=SC.szOpen?`<div class="szp"><span class="lbl">Bottle size in ml (read it on the label)</span>${[200,330,355,500,700,750,1000].map(m=>`<button type="button" data-scml="${m}">${m}</button>`).join("")}<input class="szin" id="scszin" inputmode="numeric" placeholder="other" value="${esc(SC.szDraft)}" aria-label="Other size in ml"><button type="button" id="scszsave">Save</button><button type="button" id="scszx">Cancel</button></div>`:"";
