@@ -1094,7 +1094,7 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.27 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.27.1 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -2671,9 +2671,23 @@ function show(v){
   if(v==="insights"&&typeof renderInsights==="function")renderInsights();}
 {let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(moveInd);});}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
-tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}});
+tabs.forEach(t=>t.onclick=()=>{const again=t.getAttribute("aria-pressed")==="true";show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}if(again)tabAgain(t.dataset.v);});
+/* tapping the tab you are already on: back to the top, and a fresh read of the rota */
+let AGAINT=0;
+async function tabAgain(v){
+  scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  if(!LIVE||Date.now()-AGAINT<4000)return;AGAINT=Date.now();
+  Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;MYLV=null;MYSTUFF=null;
+  try{
+    if(v==="tonight"||v==="me")await loadWeek(monday(today()),today());
+    else if(v==="rota"||v==="build")await loadWeek(ROTAMON||monday(today()),SELECTED);
+    else show(v);
+    netbar(false);
+    toast("Up to date · "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}));
+  }catch(e){toast("Couldn't refresh just now. Check your connection.");}
+}
 document.getElementById("gear").onclick=()=>show("settings");
-document.querySelectorAll(".brand").forEach(b=>b.onclick=()=>{show("tonight");try{location.hash="tonight"}catch(e){}});
+document.querySelectorAll(".brand").forEach(b=>b.onclick=()=>{const again=document.getElementById("v-tonight").classList.contains("on");show("tonight");try{location.hash="tonight"}catch(e){}if(again)tabAgain("tonight");});
 {const np=document.getElementById("navprof");if(np)np.onclick=()=>{show("me");try{location.hash="me"}catch(e){}};}
 const themebtn=document.getElementById("themebtn");
 const THEMES={"ledger":"#F6F3EC","ledger-night":"#141414","day":"#B9917C","dusk":"#0A0A10"};
