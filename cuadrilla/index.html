@@ -838,6 +838,35 @@ html[data-theme^=ledger] .who .n,html[data-theme^=ledger] .mwk .inf .n{white-spa
   html[data-theme^=ledger] .gear{min-width:38px;padding:4px 2px}
   html[data-theme^=ledger] .badge{padding:3px 6px}
 }
+
+/* ===== v0.27 — out of demo, gate 1: real data or nothing ===== */
+#gate{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
+body.gated #gate{display:flex}
+body.gated .wrap,body.gated nav{display:none}
+#gate .gbox{width:min(420px,100%)}
+#gate .brand{font-size:26px;display:block;margin-bottom:26px;cursor:default}
+#gate h1{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+#gate p{color:var(--dim);font-size:14.5px;line-height:1.5;margin-bottom:14px}
+#gate .gmsg{display:none;border:1.5px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13.5px;font-weight:600;line-height:1.4;margin-bottom:14px}
+#gate .gmsg.on{display:block}
+#gate .gmsg.wait{border-color:var(--line);color:var(--dim)}
+#gate label{display:block;margin-top:4px}
+#gate input{font-size:16px}
+#gate .btn{min-height:46px;padding:0 20px;font-size:14px}
+#gate .grow{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+#gate details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+#gate summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--dim);list-style:none}
+#gate summary::-webkit-details-marker{display:none}
+#gate details[open] summary{margin-bottom:12px}
+#gate .gfoot{margin-top:22px;font-size:12.5px;color:var(--faint)}
+#gate .gfoot a{color:var(--txt);font-weight:700}
+#gate.busy .gform{opacity:.5;pointer-events:none}
+#netbar,#samplebar{display:none;align-items:center;gap:10px;border:1.5px solid var(--warn);color:var(--warn);border-radius:8px;padding:9px 12px;margin:0 0 14px;font-size:13px;font-weight:600;line-height:1.35}
+#netbar.on,body.sample #samplebar{display:flex}
+#netbar span,#samplebar span{flex:1}
+#netbar .btn,#samplebar .btn{flex:none;padding:6px 12px;min-height:36px}
+body.sample #srcbadge{background:var(--warn);color:#fff;border-color:var(--warn)}
+html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);color:#fff;border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -862,16 +891,37 @@ html[data-theme^=ledger] .who .n,html[data-theme^=ledger] .mwk .inf .n{white-spa
  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
 </svg>
 <div class="glow"></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-title"><div class="gbox">
+  <span class="brand">La <em>Cuadrilla</em></span>
+  <h1 id="g-title">Sign in</h1>
+  <p id="g-lead">Open the personal link your manager sent you and this phone signs in by itself. Already have your code? Enter it below.</p>
+  <div class="gmsg" id="g-msg" role="status"></div>
+  <div class="gform">
+    <label for="g-in">Your link or your code</label>
+    <input type="text" id="g-in" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paste the link, or type your code">
+    <div class="grow"><button class="btn gold" id="g-go">Sign in</button><button class="btn" id="g-retry" style="display:none">Try again</button></div>
+    <details id="g-adv"><summary>Set this device up by hand (managers)</summary>
+      <label for="g-url">Backend link</label>
+      <input type="url" id="g-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="g-code">Your code</label>
+      <input type="text" id="g-code" autocapitalize="none" autocomplete="off" spellcheck="false">
+      <div class="grow"><button class="btn" id="g-go2">Connect</button></div>
+    </details>
+  </div>
+  <p class="gfoot">Showing someone what the app does? <a href="?demo" id="g-sample">Open the sample</a>. It uses made-up shifts, never the real rota.</p>
+</div></div>
 <div class="wrap">
   <header>
     <div class="brand">La <em>Cuadrilla</em></div>
     <div class="hr">
-      <span class="badge" id="srcbadge">DEMO</span>
+      <span class="badge" id="srcbadge">…</span>
       <span class="daytag" id="daytag"></span>
       <button class="gear" id="themebtn" aria-label="Switch light or dark"><svg class="svgi" aria-hidden="true"><use href="#i-moon"/></svg></button>
       <button class="gear" id="gear" aria-label="Settings"><svg class="svgi" aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
   </header>
+  <div id="samplebar"><span>Sample data, made up to show the app. This is not the real rota.</span><a class="btn" href="./" id="sample-exit">Leave the sample</a></div>
+  <div id="netbar" role="status"><span id="netbar-t"></span><button class="btn" id="netbar-retry">Try again</button></div>
 
   <section class="view on" id="v-tonight">
     <div class="greet" id="greet"></div>
@@ -1035,7 +1085,8 @@ html[data-theme^=ledger] .who .n,html[data-theme^=ledger] .mwk .inf .n{white-spa
       </select>
       <div style="display:flex;gap:8px;margin-top:4px">
         <button class="btn gold" id="s-save">Save & connect</button>
-        <button class="btn" id="s-demo">Use demo data</button>
+        <button class="btn" id="s-demo">Open the sample</button>
+        <button class="btn" id="s-out">Sign out of this device</button>
       </div>
       <p class="note" id="s-whoami" style="text-align:left;margin:14px 2px 0"></p>
       <div id="s-phone" style="display:none;margin-top:12px"><button class="btn" id="s-link">Copy a link for my phone</button><p class="note" style="text-align:left;margin:8px 2px 0">Open the link on your phone and it connects with your code — no typing. Send it only to yourself.</p></div>
@@ -1043,7 +1094,7 @@ html[data-theme^=ledger] .who .n,html[data-theme^=ledger] .mwk .inf .n{white-spa
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.26 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.27 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1144,6 +1195,8 @@ const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')
 let CFG=LS.k;                 // {url, code, name, theme, who, role, demoRole}
 let WEEK={};                  // dateStr -> [shift]
 let LIVE=false;
+const SAMPLE=new URLSearchParams(location.search).has("demo"); // the sample is only ever shown on purpose
+let OFFLINE=false;            // signed in, but the last read failed: showing the last real data
 let SELECTED=null;            // selected date in rota tab
 
 /* leveled access: the code decides the role, the backend enforces it —
@@ -1257,8 +1310,8 @@ function groupByVenue(list){
   return g;
 }
 function renderAll(focusDate){
-  document.getElementById("srcbadge").textContent=LIVE?"LIVE":"DEMO";
-  document.getElementById("srcbadge").className="badge"+(LIVE?" live":"");
+  document.getElementById("srcbadge").textContent=LIVE?(OFFLINE?"OFFLINE":"LIVE"):"SAMPLE";
+  document.getElementById("srcbadge").className="badge"+(LIVE&&!OFFLINE?" live":"");
   const tb=document.getElementById("tab-build");
   if(tb){tb.style.display=atLeast("mgr")?"":"none";requestAnimationFrame(moveInd);}
   const tt=document.getElementById("tab-times");
@@ -1284,6 +1337,7 @@ let MONEY={};
 let ROTAMON=null;
 /* week cache: paint the last copy at once, then refresh from the backend */
 function cacheGet(k){try{const o=JSON.parse(localStorage.getItem("cuadrilla-cache-"+k)||"null");return o&&o.v;}catch(e){return null;}}
+function cacheTime(k){try{const o=JSON.parse(localStorage.getItem("cuadrilla-cache-"+k)||"null");return o&&o.t||0;}catch(e){return 0;}}
 function cacheSet(k,v){try{localStorage.setItem("cuadrilla-cache-"+k,JSON.stringify({t:Date.now(),v:v}))}catch(e){}}
 async function loadWeek(mon,focus){
   ROTAMON=mon;
@@ -2679,10 +2733,22 @@ document.getElementById("s-save").onclick=async()=>{
   CFG.code=document.getElementById("s-code").value.trim();
   CFG.name=document.getElementById("s-name").value;
   LS.set(CFG);
-  if(CFG.url&&CFG.code){try{await loadLive();show("tonight");}catch(err){toast("Couldn't connect: "+err.message);}}
+  if(CFG.url&&CFG.code){if(SAMPLE){location.href=location.pathname;return;}
+    try{await loadLive();netbar(false);show("tonight");}catch(err){toast(/bad code/i.test(err.message)?"That code isn't recognised":"Couldn't connect: "+err.message);}}
   else{renderMe();toast("Saved");}
 };
-document.getElementById("s-demo").onclick=()=>{PEOPLE=null;try{localStorage.removeItem("cuadrilla-cache-people")}catch(e){}CFG.who="";CFG.role="";LS.set(CFG);demoWeek();show("tonight");toast("Demo data — the real 14–20 Dec week");};
+document.getElementById("s-demo").onclick=()=>{location.href=location.pathname+"?demo";};
+document.getElementById("s-out").onclick=async()=>{
+  if(!confirmTwice(document.getElementById("s-out"),"Tap again to sign out"))return;
+  // stop this device's notifications, but never let that hold up signing out
+  const unsub=(async()=>{try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){try{await apiPost({fn:"pushunsub",endpoint:sub.endpoint});}catch(e){}try{await sub.unsubscribe();}catch(e){}}}}catch(e){}})();
+  await Promise.race([unsub,new Promise(r=>setTimeout(r,1500))]);
+  try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  CFG.code="";CFG.who="";CFG.role="";CFG.vapid="";LS.set(CFG);LIVE=false;WEEK={};PEOPLE=null;
+  location.href=location.pathname;
+};
+function confirmTwice(btn,label){if(btn.dataset.armed==="1")return true;const t=btn.textContent;btn.dataset.armed="1";btn.textContent=label;setTimeout(()=>{btn.dataset.armed="";btn.textContent=t;},3500);return false;}
 document.getElementById("s-prev").onchange=e=>{
   CFG.demoRole=e.target.value;LS.set(CFG);
   if(!LIVE){renderAll(SELECTED||today());toast("Previewing as "+ROLE_NAME[CFG.demoRole]);}
@@ -2697,9 +2763,53 @@ document.getElementById("s-code").value=CFG.code||"";
  if(sl)sl.onclick=async()=>{const c=btoa(JSON.stringify({url:CFG.url,code:CFG.code})).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const link=location.origin+location.pathname+"?c="+c+"#tonight";
    try{if(navigator.share){await navigator.share({title:"La Cuadrilla",url:link});return;}}catch(e){}
    try{await navigator.clipboard.writeText(link);toast("Link copied — paste it to yourself and open it on the phone");}catch(e){prompt("Copy this link",link);}};}
-demoWeek();
-if(CFG.url&&CFG.code)loadLive().catch(err=>toast("Live connection failed — showing demo"));
-fromHash();
+/* ---- gate 1: real data or nothing ---- */
+function gate(msg,kind){const g=document.getElementById("gate"),m=document.getElementById("g-msg");
+  document.body.classList.add("gated");g.classList.toggle("busy",kind==="wait");
+  m.textContent=msg||"";m.className="gmsg"+(msg?" on":"")+(kind==="wait"?" wait":"");
+  document.getElementById("g-retry").style.display=kind==="net"?"":"none";
+  document.getElementById("g-url").value=CFG.url||"";
+  if(kind!=="wait")setTimeout(()=>{try{document.getElementById("g-in").focus({preventScroll:true})}catch(e){}},50);}
+function ungate(){document.body.classList.remove("gated");document.getElementById("gate").classList.remove("busy");}
+function netbar(on){const b=document.getElementById("netbar"),sb=document.getElementById("srcbadge");OFFLINE=!!on;
+  if(LIVE){sb.textContent=on?"OFFLINE":"LIVE";sb.className="badge"+(on?"":" live");}
+  if(!on){b.classList.remove("on");return;}
+  const t=cacheTime("wk-"+(ROTAMON||monday(today())));
+  const when=t?new Date(t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}):"";
+  document.getElementById("netbar-t").textContent="Can't reach the rota right now."+(when?" Showing what loaded "+when+". It may have changed since.":"");
+  b.classList.add("on");}
+async function connect(firstTime){
+  try{await loadLive();netbar(false);ungate();if(firstTime)fromHash();}
+  catch(err){const m=String(err&&err.message||err);
+    if(/bad code/i.test(m)){LIVE=false;CFG.who="";CFG.role="";LS.set(CFG);WEEK={};
+      try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
+      gate("That code isn't recognised. Check it, or ask your manager for a new link.","bad");}
+    else if(firstTime){LIVE=false;gate("Can't reach the rota right now. Check your signal and try again.","net");}
+    else netbar(true);}
+}
+function gateSubmit(raw,url){
+  raw=(raw||"").trim();url=(url||"").trim();
+  const m=raw.match(/[?&]c=([A-Za-z0-9_-]+)/);
+  if(m){try{const o=JSON.parse(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")));if(o&&o.url&&o.code){CFG.url=o.url;CFG.code=o.code;}}catch(e){gate("That link is incomplete. Copy the whole link and paste it again.","bad");return;}}
+  else if(url){if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){gate("That backend link doesn't look right. It ends in /exec.","bad");return;}
+    if(!raw){gate("Add your code as well.","bad");return;}CFG.url=url;CFG.code=raw;}
+  else if(raw){if(!CFG.url){gate("This device hasn't been set up yet. Open your personal link first, or ask your manager to send it again.","bad");return;}CFG.code=raw;}
+  else{gate("Paste your link or type your code.","bad");return;}
+  LS.set(CFG);document.getElementById("s-url").value=CFG.url||"";document.getElementById("s-code").value=CFG.code||"";
+  gate("Connecting…","wait");connect(true);
+}
+document.getElementById("g-go").onclick=()=>gateSubmit(document.getElementById("g-in").value,"");
+document.getElementById("g-in").addEventListener("keydown",e=>{if(e.key==="Enter")gateSubmit(e.target.value,"");});
+document.getElementById("g-go2").onclick=()=>gateSubmit(document.getElementById("g-code").value,document.getElementById("g-url").value);
+document.getElementById("g-retry").onclick=()=>{gate("Connecting…","wait");connect(true);};
+document.getElementById("netbar-retry").onclick=()=>{document.getElementById("netbar-t").textContent="Trying again…";connect(false);};
+addEventListener("online",()=>{if(document.getElementById("netbar").classList.contains("on"))connect(false);});
+if(SAMPLE){document.body.classList.add("sample");demoWeek();fromHash();}
+else if(CFG.url&&CFG.code){
+  const wk=CFG.who?cacheGet("wk-"+monday(today())):null;
+  if(wk&&wk.days){LIVE=true;ROTAMON=monday(today());WEEK=wk.days;if(wk.money)Object.assign(MONEY,wk.money);SELECTED=WEEK[today()]?today():ROTAMON;renderAll(SELECTED);fromHash();connect(false);}
+  else{gate("Connecting…","wait");connect(true);}
+}else gate();
 moveInd();
 (function(){const cur=document.querySelector(".view.on");
   if(cur){const v=cur.id.slice(2);SEENV.add(v);cur.classList.add("anim");setTimeout(()=>cur.classList.remove("anim"),950);}})();
