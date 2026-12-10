@@ -999,6 +999,102 @@ body.msdirty #v-settings{padding-bottom:96px}
   .msstat .big{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){.msbar i,.msin{transition:none}}
+/* ===== v0.30 — who's in, in parts ===== */
+.k-m{background:var(--accg,linear-gradient(135deg,#E0745F,#C64834))}
+.k-a{background:repeating-linear-gradient(135deg,#8C867A 0 3px,#C2BCAE 3px 6px)}
+.k-b{background:var(--good)}
+.k-w{background:var(--txt)}
+.k-k{background:#3B5FBF}
+.k-o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--warn)}
+.av.a{background:repeating-linear-gradient(135deg,#8C867A 0 4px,#A49E91 4px 8px);color:#fff}
+.av.k{background:#3B5FBF;color:#fff}
+html[data-theme^=ledger] .av.a{background:repeating-linear-gradient(135deg,#8C867A 0 4px,#A49E91 4px 8px);color:#fff}
+html[data-theme^=ledger] .av.k{background:#3B5FBF;color:#fff}
+.wkey{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center;font-size:11.5px;font-weight:600;color:var(--dim);padding:0 2px 12px;border-bottom:1px solid var(--sep)}
+.wkey .kg{display:flex;flex-wrap:wrap;gap:5px 11px;align-items:center}
+.wkey .kt{font:700 10px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);min-width:44px}
+.wkey .sw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.wkey .sw i{width:11px;height:11px;border-radius:3px;flex:none}
+.wkey .sw .dot{width:8px;height:8px}
+.wkey .clk{margin:0}
+.wkey .kn{color:var(--faint);font-weight:500}
+.wset{border:0;background:transparent;color:var(--txt);font:700 11.5px var(--disp);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 4px;margin:-6px 0}
+.wall{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--txt);font:700 11.5px var(--disp);padding:6px 11px;border-radius:6px;cursor:pointer;min-height:32px}
+.wall:focus-visible,.wg .vh:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.venue.wg{margin:0;border-bottom:1px solid var(--sep);content-visibility:visible}
+.venue.wg:last-child{border-bottom:0}
+.wg .vh{cursor:pointer;margin:0;padding:13px 2px 11px;user-select:none;-webkit-user-select:none;flex-wrap:wrap;row-gap:2px}
+.wg .vh .wsub,.xven .wsub{color:var(--faint);font-size:12px;font-weight:500}
+.wg .vh .ct .bad,.wsum .bad,.wsum .bad b{color:var(--warn)}
+.wg .vh .chev{display:inline-flex;margin-left:4px;color:var(--dim);transition:transform .2s var(--eo,ease)}
+.wg .vh .chev .svgi{width:16px;height:16px}
+.wg.closed .vh .chev{transform:rotate(-90deg)}
+.wg .wrows{padding-bottom:6px}
+.wg.closed .wrows{display:none}
+.wg .wavs{display:none;flex-wrap:wrap;gap:5px;padding:0 2px 13px 17px;cursor:pointer}
+.wg.closed .wavs{display:flex}
+.wavs .av{width:28px;height:28px;font-size:10px;position:relative}
+.wavs .av.s-in::after,.wavs .av.s-late::after,.wavs .av.s-miss::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--card,var(--bg))}
+.wavs .av.s-late::after,.wavs .av.s-miss::after{background:var(--warn)}
+.wavs .av.s-done{opacity:.55}
+.row.wr{align-items:flex-start}
+.row.wr>.clk,.row.wr>.chip,.row.wr>.tm{margin-top:8px}
+.row.wr .who .d{white-space:normal}
+.pts{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:3px}
+.pt{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:500;color:var(--dim);min-width:0}
+.pt i{width:8px;height:8px;border-radius:2px;flex:none;align-self:center}
+.pt b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt);white-space:nowrap}
+html[data-theme^=ledger] .pt b,html[data-theme^=ledger] .wax,html[data-theme^=ledger] .wck{font-family:var(--mono)}
+html[data-theme^=ledger] .pt b{font-size:11.5px}
+.pt.now span{color:var(--txt);font-weight:700}
+.pt.now::after{content:"now";font:700 9px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--red,var(--warn));border:1.5px solid currentColor;border-radius:3px;padding:0 4px;align-self:center}
+/* who's where */
+.wsum{flex-wrap:wrap;gap:6px 16px;margin:6px 2px 10px}
+#xm-body .wkey{border-bottom:0;padding-bottom:2px}
+.wr.full .wtop{display:flex;align-items:baseline;gap:8px}
+.wr.full .wtop .n{flex:1;min-width:0}
+.row.wr.full.axis{padding:2px 2px 0;border-top:0;min-height:0}
+.wr.full.axis .av{height:0;visibility:hidden}
+.wr.full.axis+.row{border-top:0;padding-top:4px}
+.wax{position:relative;height:13px;font:600 9.5px var(--disp);color:var(--faint)}
+.wax span{position:absolute;top:0;transform:translateX(-50%)}
+.wax span.f{transform:none}
+.wax span.l{transform:translateX(-100%)}
+.wbar{position:relative;height:12px;border-radius:3px;margin:6px 0 6px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/var(--hw,10%) 100%,var(--field)}
+.wbar .sg{position:absolute;top:0;bottom:0;border-radius:2px;box-shadow:0 0 0 1px var(--bg)}
+.wbar .sg.k-o{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.wbar .ckm{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--good);transform:translateX(-50%);box-shadow:0 0 0 1.5px var(--bg);z-index:1}
+.wbar .ckm.late{background:var(--warn)}
+.wbar .ckm.out{background:var(--dim)}
+.wbar .nowl,.wax .nowl{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed var(--red,var(--warn));z-index:2;text-decoration:none}
+.wax .nowl{top:auto;bottom:-2px;height:5px;border-left-style:solid}
+.wax .nowl em{position:absolute;bottom:4px;left:0;transform:translateX(-50%);font-style:normal;font-weight:800;color:var(--red,var(--warn));background:var(--bg);padding:0 3px;white-space:nowrap}
+.wck{font-size:11.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:6px;color:var(--faint)}
+.wck.w-in{color:var(--good)}
+.wck.w-late,.wck.w-miss{color:var(--warn)}
+/* settings: the management order */
+.mstm{display:grid;gap:6px;margin-bottom:6px}
+.mstr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 12px;min-height:48px}
+.mstr .no{font:700 12px var(--mono,ui-monospace,monospace);color:var(--faint);width:2ch}
+.mstr .nm{flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.icb{width:40px;height:40px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.btn.icb .svgi{width:16px;height:16px}
+.btn.icb.dn .svgi{transform:rotate(180deg)}
+.btn.icb:disabled{opacity:.3;cursor:default}
+.mssel{width:auto;max-width:100%;min-height:42px;margin:0;padding:8px 10px;font-size:13.5px;border-radius:8px;flex:0 1 240px}
+.msin input[type=time]{width:auto;text-align:left}
+.mstd{flex-wrap:wrap}
+.mstd button{padding:8px 9px}
+@media(max-width:640px){
+  .wkey{gap:6px 12px;font-size:11px}
+  .wkey .kt{min-width:0;width:100%}
+  .wg .vh .ct{width:100%;margin-left:15px;order:5}
+  .wg .vh .chev{margin-left:auto}
+  .row.wr.multi>.tm{display:none}
+  .wr.full .wtop .tm{display:block}
+  .mstd button{padding:8px 7px;font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){.wg .vh .chev{transition:none}}
 </style>
 </head>
 <body>
@@ -1257,7 +1353,7 @@ body.msdirty #v-settings{padding-bottom:96px}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.29 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.30 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1513,10 +1609,8 @@ async function loadWeek(mon,focus){
   if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;
     SELECTED=(focus&&WEEK[focus])?focus:mon;renderAll(SELECTED);}
   let days=null,money=null,budget;
-  if(atLeast("mgr")){
-    try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;}
-    catch(e){/* older backend: fall through to fn=week */}
-  }
+  try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;if(p.team)setTeam(p.team);}
+  catch(e){/* older backend: fall through to fn=week */}
   if(!days)days=await api({fn:"week",start:mon});
   if(ROTAMON!==mon)return; // they moved on while this loaded
   WEEK=days;
@@ -1631,7 +1725,7 @@ let HERODATE=null,TODAYSH=null,NEEDS=null;
 function renderTonight(date){
   HERODATE=date;
   const list=WEEK[date]||[];
-  const g=groupByVenue(list);
+  const g=groupWho(list,date);
   const open=list.filter(s=>s.open).length;
   const onCount=list.filter(s=>!s.open).length;
   const counts=VENUES.filter(([v])=>g[v]).map(([v])=>v+" "+g[v].filter(s=>!s.open).length).join(" · ");
@@ -1727,45 +1821,228 @@ function paintMoneyTiles(date){
     if(typeof paintWeekBudget==="function")paintWeekBudget();
   }).catch(()=>{});
 }
-/* who's in today: the rota, with each person's clock state beside them */
-const sref=(s,d)=>{const i=(WEEK[d]||[]).indexOf(s);return i<0?"":`data-sref="${d}|${i}"`;};
-function paintWhosIn(date){
-  const list=WEEK[date]||[];const g=groupByVenue(list);
-  const sh=date===today()?TODAYSH:null;
-  let h="";
-  for(const [vn,col] of VENUES){
-    if(!g[vn])continue;
-    const inN=sh?g[vn].filter(s=>{const t=sheetFor(s,sh);return t&&t.onClock;}).length:null;
-    h+=`<div class="venue"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${g[vn].length} shifts${inN!=null?" · "+inN+" clocked in":""}</span></div>`;
-    for(const s of g[vn]){
-      const [cls,rl]=roleOf(s);
-      const chip=cls==="m"?`<span class="chip mgr">${rl}</span>`:cls==="b"?`<span class="chip bar">${rl}</span>`:cls==="o"?`<span class="chip open">OPEN</span>`:`<span class="chip">${rl}</span>`;
-      const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
-      h+=`<div class="row" ${sref(s,date)}><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${s.comment||s.area||""}</div></div>${ck||chip}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
-    }
-    h+="</div>";
-  }
-  document.getElementById("tonight").innerHTML=h||'<p class="note" style="margin:6px">Nothing rostered this day.</p>';
+/* ===== v0.30 — who's in, in parts: what each person does, from when to when =====
+   A shift can have parts (11:00–17:00 Admin, then 17:00–21:00 Manager). Parts come from,
+   in this order: (1) a timed plan written in the shift's note in Deputy ("1.30pm-4 - prep"),
+   (2) the admin time rule kept in OUR settings (TEAM, served with the week), (3) the shift as it is.
+   TEAM.order is the management, most senior first: it also sets the order of the lists. */
+let TEAM=null,TEAMC,WPARTS=new WeakMap(),WFOLD={};
+try{WFOLD=JSON.parse(localStorage.getItem("cuadrilla-wfold")||"{}")||{}}catch(e){WFOLD={}}
+const TEAM_NONE={order:[],adminUntil:"17:00",adminDays:[1,2,3,4,5]};
+const TEAM_SAMPLE={order:["lucian","alina sismanidi","amy mcquarrie"],adminUntil:"17:00",adminDays:[1,2,3,4,5]};
+function teamCfg(){
+  if(TEAM)return TEAM;
+  if(!LIVE)return TEAM_SAMPLE;
+  if(TEAMC===undefined)TEAMC=cacheGet("team")||null;
+  return TEAMC||TEAM_NONE;
 }
-/* the hero opens a quick "who's where" */
+function setTeam(t){
+  if(!t||!Array.isArray(t.order))return;
+  TEAM={order:t.order.map(x=>String(x).toLowerCase()),adminUntil:t.adminUntil||"",adminDays:Array.isArray(t.adminDays)?t.adminDays.map(Number):[]};
+  WPARTS=new WeakMap();
+  if(LIVE)cacheSet("team",TEAM);
+}
+const wEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function teamIdx(n){
+  if(!n)return -1;
+  const f=String(n).trim().toLowerCase(),f1=f.split(" ")[0];
+  return teamCfg().order.findIndex(o=>o===f||(o.indexOf(" ")<0&&o===f1)||(f.indexOf(" ")<0&&o.split(" ")[0]===f));
+}
+/* what kind of work a shift (or a part of one) is: m management · a admin · b bar · k kitchen · w floor · o open */
+const KIND_NAME={m:"Management",a:"Admin",b:"Bar",w:"Floor",k:"Kitchen",o:"Open shift"};
+function kindOf(s){
+  if(s.open)return "o";
+  const a=(s.area||"").toLowerCase();
+  if(/admin|office/.test(a))return "a";
+  if(/manager|duty|supervis/.test(a))return "m";
+  if(/\b(kitchen|kp|porter|chef|pass)\b/.test(a+" "+(s.venue||"").toLowerCase()))return "k";
+  if(/bar/.test(a))return "b";
+  return "w";
+}
+const RANKS=[[/manager|duty|admin|office/,30],[/supervis/,32],[/head chef/,40],[/sous/,42],[/chef|kitchen|pass|grill|cook/,44],[/\bkp\b|porter|wash/,48],
+  [/head bar/,50],[/barback/,56],[/bar/,52],[/waiter|waitress|floor|server|section/,60],[/host|door/,64],[/runner/,66]];
+function rankOf(s){
+  if(s.open)return 99;
+  const i=teamIdx(s.emp);if(i>=0)return i;
+  const a=(s.area||"").toLowerCase();
+  for(const r of RANKS)if(r[0].test(a))return r[1];
+  return 70;
+}
+const isoOff=iso=>{const m=/([+-])(\d\d):?(\d\d)$/.exec(iso||"");if(m)return (m[1]==="-"?-1:1)*(+m[2]*60+ +m[3]);if(/Z$/.test(iso||""))return 0;return -new Date(iso).getTimezoneOffset();};
+const wallT=(ms,iso)=>new Date(ms+isoOff(iso)*6e4).toISOString().slice(11,16);
+const dayMs=s=>Date.parse(s.start.slice(0,10)+"T00:00:00Z")-isoOff(s.start)*6e4;
+const venueIn=t=>/cinco/i.test(t)?"Cinco":/cantina|club|downstairs/i.test(t)?"Cantina":/cocina|upstairs|restaurant|terrace/i.test(t)?"Cocina":null;
+/* a timed plan in the note, one step a line: "1pm Line clean", "1.30pm-4 - prep", "5-cls - Cinco".
+   Strict on purpose: every line must read as a time inside the shift, in order, or the note stays a note. */
+const PLAN_RE=/^[-•*\s]*(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)?\s*(?:(?:-|–|—|to|till|til|until)\s*(?:(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)?|(cls|close|closing|closedown|end|finish))\s*)?[-–—:·\s]*(.*)$/i;
+function planOf(s){
+  const lines=String(s.comment||"").split(/\r?\n|;/).map(x=>x.trim()).filter(Boolean);
+  if(lines.length<2||!s.start||!s.end)return null;
+  const S=Date.parse(s.start),E=Date.parse(s.end),D0=dayMs(s);
+  const pick=(h,m,ap,after)=>{
+    h=+h;m=+(m||0);if(h>24||m>59)return null;
+    const base=ap?[(h%12)+(/pm/i.test(ap)?12:0)]:(h<=12?[h%12,h%12+12]:[h]);
+    const c=[];base.forEach(b=>{c.push(b,b+24);});c.sort((x,y)=>x-y);
+    for(const hh of c){const t=D0+(hh*60+m)*6e4;if(t>=after-6e4&&t<=E+6e4)return t;}
+    return null;
+  };
+  const out=[];let prev=S;
+  for(const ln of lines){
+    const m=PLAN_RE.exec(ln);
+    if(!m||!/[a-z]/i.test(m[8]||"")||!(m[2]||m[3]||m[4]||m[7]))return null;
+    const a=pick(m[1],m[2],m[3],prev);if(a==null)return null;
+    let b=null;
+    if(m[7])b=E;else if(m[4]){b=pick(m[4],m[5],m[6],a+6e4);if(b==null)return null;}
+    out.push({a:a,b:b,label:m[8].trim()});prev=b||a;
+  }
+  out.forEach((p,i)=>{if(p.b==null)p.b=out[i+1]?out[i+1].a:E;});
+  for(let i=0;i<out.length;i++){const p=out[i];if(!(p.b>p.a)||(i&&p.a<out[i-1].b-6e4))return null;}
+  const k=kindOf(s),own=venueOf(s),lab=s.area||KIND_NAME[k];
+  if(out[0].a>S+6e4)out.unshift({a:S,b:out[0].a,label:lab});
+  if(out[out.length-1].b<E-6e4)out.push({a:out[out.length-1].b,b:E,label:lab});
+  out[0].a=Math.max(S,Math.min(out[0].a,S));out[out.length-1].b=Math.min(E,out[out.length-1].b);
+  return out.map(p=>({a:p.a,b:p.b,label:p.label.charAt(0).toUpperCase()+p.label.slice(1),kind:/\badmin|office|paperwork/i.test(p.label)?"a":k,venue:venueIn(p.label)||own,src:"note"}));
+}
+/* the admin time rule: a shift Deputy holds under ADMIN is always cut at the time; a Manager shift is cut
+   only for the people in the management list, on the chosen days */
+function ruleParts(s,date){
+  const k=kindOf(s);if(k!=="m"&&k!=="a")return null;
+  const T=teamCfg();if(!T.adminUntil||!s.start||!s.end)return null;
+  const S=Date.parse(s.start),E=Date.parse(s.end),own=venueOf(s);
+  const hm=T.adminUntil.split(":"),cut=dayMs(s)+(+hm[0]*60+ +hm[1])*6e4;
+  if(!(cut>S+10*6e4&&cut<E-10*6e4))return null;
+  const dow=((new Date(s.start.slice(0,10)+"T12:00:00Z").getUTCDay()+6)%7)+1;
+  if(k==="m"&&!(teamIdx(s.emp)>=0&&T.adminDays.indexOf(dow)>=0))return null;
+  return [{a:S,b:cut,label:"Admin",kind:"a",venue:own,src:"rule"},{a:cut,b:E,label:k==="a"?"Manager":(s.area||"Manager"),kind:"m",venue:own,src:"rule"}];
+}
+function partsOf(s,date){
+  let p=WPARTS.get(s);if(p)return p;
+  if(s.open||!s.start||!s.end)p=[{a:Date.parse(s.start),b:Date.parse(s.end),label:s.area||"Open shift",kind:kindOf(s),venue:venueOf(s),src:"rota"}];
+  else p=planOf(s)||ruleParts(s,date)||[{a:Date.parse(s.start),b:Date.parse(s.end),label:s.area||KIND_NAME[kindOf(s)],kind:kindOf(s),venue:venueOf(s),src:"rota"}];
+  WPARTS.set(s,p);return p;
+}
+/* where someone is: the part they are in now, else the first one still to come, else the last */
+function whereOf(s,date){
+  const ps=partsOf(s,date);if(date!==today())return ps[0].venue;
+  const now=Date.now();
+  const cur=ps.find(p=>now>=p.a&&now<p.b);if(cur)return cur.venue;
+  return (now<ps[0].a?ps[0]:ps[ps.length-1]).venue;
+}
+function groupWho(list,date){
+  const g={};
+  list.forEach(s=>{const v=whereOf(s,date);(g[v]=g[v]||[]).push(s);});
+  for(const v in g)g[v].sort((a,b)=>(rankOf(a)-rankOf(b))||(a.start<b.start?-1:a.start>b.start?1:0)||String(a.emp||"").localeCompare(String(b.emp||"")));
+  return g;
+}
+const avKind=(s,ps)=>{const k=kindOf(s);return k==="a"&&ps.some(p=>p.kind==="m")?"m":k;};
+const VSUB={Cocina:"front of house",Cantina:"the club",Cinco:"the bar",Kitchen:"back of house"};
+function wClock(s,t,date){
+  if(s.open||!s.emp)return null;
+  if(t&&t.onClock){const late=minsBetween(t.start,s.start);
+    return late>5?["late","Clocked in "+fmtT(t.start)+" · "+fMins(late)+" late"]:late<-5?["in","Clocked in "+fmtT(t.start)+" · "+fMins(-late)+" early"]:["in","Clocked in "+fmtT(t.start)+" · on time"];}
+  if(t&&t.end){const late=minsBetween(t.start,s.start);return ["done","Clocked "+fmtT(t.start)+"–"+fmtT(t.end)+(late>5?" · came in "+fMins(late)+" late":"")];}
+  if(date!==today())return null;
+  const ago=Math.round((Date.now()-Date.parse(s.start))/6e4);
+  if(ago>5)return ["miss","Not clocked in · due "+fmtT(s.start)+", "+fMins(ago)+" ago"];
+  return ["soon","Starts "+fmtT(s.start)];
+}
+function wKey(sh,extra){
+  const sw=(k,t)=>`<span class="sw"><i class="k-${k}"></i>${t}</span>`;
+  const T=teamCfg();
+  return `<div class="wkey" id="wkey"><div class="kg"><span class="kt">People</span>${sw("m","Management")}${sw("a","Admin time")}${sw("b","Bar")}${sw("w","Floor")}${sw("k","Kitchen")}${sw("o","Open shift")}</div>
+    <div class="kg"><span class="kt">Areas</span>${VENUES.map(v=>`<span class="sw"><span class="dot" style="background:${v[1]}"></span>${v[0]}</span>`).join("")}</div>
+    ${sh?`<div class="kg"><span class="kt">Clock</span><span class="sw"><span class="clk in">IN</span>on time</span><span class="sw"><span class="clk late">LATE</span>over 5 min</span><span class="sw"><span class="clk miss">NOT IN</span>past the start</span><span class="sw"><span class="clk done">DONE</span>clocked out</span></div>`:""}
+    ${T.adminUntil?`<div class="kg kn">Admin time runs until ${T.adminUntil}, then the floor.${atLeast("mgr")?' <button class="wset" type="button" data-wset="1">Change</button>':""}</div>`:""}${extra||""}</div>`;
+}
+function wParts(s,ps,date){
+  const now=Date.now(),isT=date===today(),own=venueOf(s),one=ps.length<2;
+  return ps.map(p=>`<span class="pt${!one&&isT&&now>=p.a&&now<p.b?" now":""}"><i class="k-${p.kind}"></i>${one?"":`<b>${wallT(p.a,s.start)}–${wallT(p.b,s.start)}</b>`}<span>${wEsc(p.label)}${p.venue!==own&&!venueIn(p.label)?" · "+p.venue:""}</span></span>`).join("");
+}
+function wChip(s){
+  const k=kindOf(s),a=wEsc(s.area||KIND_NAME[k]);
+  return k==="m"||k==="a"?`<span class="chip mgr">${a}</span>`:k==="b"?`<span class="chip bar">${a}</span>`:k==="o"?`<span class="chip open">OPEN</span>`:`<span class="chip">${a}</span>`;
+}
+const sref=(s,d)=>{const i=(WEEK[d]||[]).indexOf(s);return i<0?"":`data-sref="${d}|${i}"`;};
+/* who's in today: folded groups, each person in order of position, with the parts of their shift and their clock state */
+function paintWhosIn(date){
+  const list=WEEK[date]||[];const g=groupWho(list,date);
+  const sh=date===today()?TODAYSH:null;
+  const names=VENUES.filter(v=>g[v[0]]);
+  let h="";
+  for(const [vn,col] of names){
+    const L=g[vn],on=L.filter(s=>!s.open),open=L.length-on.length;
+    const st=sh?on.map(s=>wClock(s,sheetFor(s,sh),date)):[];
+    const inN=st.filter(x=>x&&(x[0]==="in"||x[0]==="late")).length,bad=st.filter(x=>x&&(x[0]==="late"||x[0]==="miss")).length;
+    const closed=names.length>1&&WFOLD[vn]!==false;
+    const ct=on.length+" on"+(open?" · "+open+" open":"")+(sh?" · "+inN+" clocked in":"");
+    h+=`<div class="venue wg${closed?" closed":""}" data-wg="${vn}"><div class="vh" role="button" tabindex="0" aria-expanded="${!closed}"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="wsub">${VSUB[vn]||""}</span><span class="ct">${ct}${bad?` · <b class="bad">${bad} late or not in</b>`:""}</span><i class="chev">${ic("chev")}</i></div>`;
+    h+=`<div class="wavs">${L.map((s,i)=>{const x=sh&&!s.open?st[on.indexOf(s)]:null;return `<span class="av ${avKind(s,partsOf(s,date))}${x?" s-"+x[0]:""}" title="${wEsc(s.emp||"Open shift")}">${ini(s.emp)}</span>`;}).join("")}</div><div class="wrows">`;
+    for(const s of L){
+      const ps=partsOf(s,date),multi=ps.length>1,plan=multi&&ps[0].src==="note";
+      const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
+      const note=multi?(plan?"":s.comment||""):(s.comment||s.area||"");
+      h+=`<div class="row wr${multi?" multi":""}" ${sref(s,date)}><div class="av ${avKind(s,ps)}">${ini(s.emp)}</div><div class="who"><div class="n">${wEsc(s.emp||"Open shift")}</div>${multi?`<div class="pts">${wParts(s,ps,date)}</div>`:""}${note?`<div class="d">${wEsc(note)}</div>`:""}</div>${ck||wChip(s)}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;
+    }
+    h+="</div></div>";
+  }
+  const all=names.length>1?`<button class="wall" id="wall" type="button">${names.some(v=>WFOLD[v[0]]!==false)?"Open all":"Fold all"}</button>`:"";
+  document.getElementById("tonight").innerHTML=h?wKey(!!sh,all)+h:'<p class="note" style="margin:6px">Nothing rostered this day.</p>';
+}
+document.addEventListener("click",e=>{if(!e.target.closest("[data-wset]"))return;
+  document.getElementById("xmodal").classList.remove("on");try{MSPAGE="access";}catch(err){}show("settings");try{location.hash="settings"}catch(err){}});
+{const box=document.getElementById("tonight");
+const fold=vn=>{WFOLD[vn]=WFOLD[vn]!==false?false:true;try{localStorage.setItem("cuadrilla-wfold",JSON.stringify(WFOLD))}catch(e){}paintWhosIn(HERODATE||today());};
+box.addEventListener("click",e=>{
+  if(e.target.closest("#wall")){const anyClosed=!!box.querySelector(".wg.closed");
+    VENUES.forEach(v=>{WFOLD[v[0]]=anyClosed?false:true;});try{localStorage.setItem("cuadrilla-wfold",JSON.stringify(WFOLD))}catch(err){}paintWhosIn(HERODATE||today());return;}
+  const hd=e.target.closest(".wg .vh");if(hd){fold(hd.parentElement.dataset.wg);return;}
+  const av=e.target.closest(".wg.closed .wavs");if(av){fold(av.parentElement.dataset.wg);}
+});
+box.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const hd=e.target.closest(".wg .vh");if(!hd)return;e.preventDefault();const vn=hd.parentElement.dataset.wg;fold(vn);
+  const again=box.querySelector('.wg[data-wg="'+vn+'"] .vh');if(again)again.focus();});}
+/* the "now" marks move on by themselves while Today stays open */
+setInterval(()=>{if(HERODATE===today()&&!document.hidden&&document.getElementById("v-tonight").classList.contains("on")&&!document.getElementById("xmodal").classList.contains("on"))paintWhosIn(HERODATE);},3e5);
+/* the hero opens "who's where": every area, people in order of position, each shift drawn in its parts
+   on the day's clock, with when they clocked in and whether that was on time */
 function openBreakdown(){
   const date=HERODATE||today();
-  const list=WEEK[date]||[];const g=groupByVenue(list);
-  const sh=date===today()?TODAYSH:null;
+  const list=WEEK[date]||[];const g=groupWho(list,date);
+  const sh=date===today()?TODAYSH:null,isT=date===today(),now=Date.now();
   const dt=new Date(date+"T12:00:00Z");
-  document.getElementById("xm-title").textContent=(date===today()?"Today":DOW[(dt.getUTCDay()+6)%7])+" · "+dt.getUTCDate()+" "+dt.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
+  document.getElementById("xm-title").textContent=(isT?"Today":DOW[(dt.getUTCDay()+6)%7])+" · "+dt.getUTCDate()+" "+dt.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});
   const on=list.filter(s=>!s.open);
   const hrs=on.reduce((t,s)=>t+(hourOf(s.end,date)-hourOf(s.start,date)),0);
-  const inNow=sh?on.filter(s=>{const t=sheetFor(s,sh);return t&&t.onClock;}).length:null;
+  const states=sh?on.map(s=>wClock(s,sheetFor(s,sh),date)):[];
+  const inNow=sh?states.filter(x=>x&&(x[0]==="in"||x[0]==="late")).length:null;
+  const lateN=states.filter(x=>x&&x[0]==="late").length,missN=states.filter(x=>x&&x[0]==="miss").length;
   const m=moneyOf(date);
-  let h=`<div class="sum" style="margin:6px 2px 4px"><span><b>${new Set(on.map(s=>s.emp)).size}</b> people</span><span><b>${fH(hrs)} h</b> rostered</span>${inNow!=null?`<span><b>${inNow}</b> on the clock now</span>`:""}${m&&atLeast("mgr")?`<span><b>£${kfmt(m.labour)}</b> labour</span>`:""}</div>`;
-  for(const [vn,col] of VENUES){
-    if(!g[vn])continue;
-    h+=`<div class="xven"><span class="dot" style="background:${col}"></span>${vn}<span class="ct">${g[vn].filter(s=>!s.open).length} on · first in ${fmtT(g[vn].map(s=>s.start).sort()[0])} · last out ${fmtT(g[vn].map(s=>s.end).sort().slice(-1)[0])}</span></div>`;
-    h+=g[vn].sort((a,b)=>a.start<b.start?-1:1).map(s=>{
-      const [cls,rl]=roleOf(s);
-      const ck=sh?clockChip(s,sheetFor(s,sh),date):"";
-      return `<div class="row" ${sref(s,date)}><div class="av ${cls==="w"?"":cls}">${ini(s.emp)}</div><div class="who"><div class="n">${s.emp||"Open shift"}</div><div class="d">${rl}${s.comment?" · "+s.comment:""}</div></div>${ck}<div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>`;}).join("");
+  let h=`<div class="sum wsum"><span><b>${new Set(on.map(s=>s.emp)).size}</b> people</span><span><b>${hrs.toFixed(1).replace(/\.0$/,"")} h</b> rostered</span>${inNow!=null?`<span><b>${inNow}</b> on the clock now</span>`:""}${lateN?`<span class="bad"><b>${lateN}</b> late</span>`:""}${missN?`<span class="bad"><b>${missN}</b> not clocked in</span>`:""}${m&&atLeast("mgr")?`<span><b>£${kfmt(m.labour)}</b> labour</span>`:""}</div>`;
+  if(!list.length){h+='<p class="note" style="margin:6px">Nothing rostered this day.</p>';}
+  else{
+    // one clock for the whole day, from the first start to the last finish, on the hour
+    const H=36e5,a0=Math.floor(Math.min.apply(null,list.map(s=>Date.parse(s.start)))/H)*H,b0=Math.ceil(Math.max.apply(null,list.map(s=>Date.parse(s.end)))/H)*H;
+    const span=Math.max(H,b0-a0),pos=x=>Math.max(0,Math.min(100,(x-a0)/span*100));
+    const ref=list[0].start,nh=Math.round(span/H),step=nh>14?3:nh>7?2:1;
+    const nowIn=isT&&now>a0&&now<b0;
+    let ax="";for(let i=0;i<=nh;i+=step)if(!(nowIn&&Math.abs(i/nh*100-pos(now))<9))ax+=`<span style="left:${(i/nh*100).toFixed(2)}%"${i===0?' class="f"':i+step>nh&&i===nh?' class="l"':""}>${wallT(a0+i*H,ref).slice(0,2)}</span>`;
+    h+=wKey(!!sh);
+    h+=`<div class="wday" style="--hw:${(100/nh).toFixed(3)}%">`;
+    for(const [vn,col] of VENUES){
+      if(!g[vn])continue;
+      const L=g[vn];
+      h+=`<div class="xven"><span class="dot" style="background:${col}"></span>${vn}<span class="wsub">${VSUB[vn]||""}</span><span class="ct">${L.filter(s=>!s.open).length} on · first in ${fmtT(L.map(s=>s.start).sort()[0])} · last out ${fmtT(L.map(s=>s.end).sort().slice(-1)[0])}</span></div>`;
+      h+=`<div class="row wr full axis" aria-hidden="true"><div class="av"></div><div class="who"><div class="wax">${ax}${nowIn?`<u class="nowl" style="left:${pos(now).toFixed(2)}%"><em>${wallT(now,ref)}</em></u>`:""}</div></div></div>`;
+      h+=L.map(s=>{
+        const ps=partsOf(s,date),t=sh?sheetFor(s,sh):null,cs=sh||isT?wClock(s,t,date):null,plan=ps.length>1&&ps[0].src==="note";
+        const segs=ps.map((p,i)=>`<i class="sg k-${p.kind}" style="left:${pos(p.a).toFixed(2)}%;width:${Math.max(.6,pos(p.b)-pos(p.a)).toFixed(2)}%"></i>`).join("");
+        const mk=t?`<u class="ckm ${cs&&cs[0]==="late"?"late":"in"}" style="left:${pos(Date.parse(t.start)).toFixed(2)}%" title="clocked in ${fmtT(t.start)}"></u>${t.end?`<u class="ckm out" style="left:${pos(Date.parse(t.end)).toFixed(2)}%" title="clocked out ${fmtT(t.end)}"></u>`:""}`:"";
+        const note=plan?"":(s.comment||"");
+        return `<div class="row wr full" ${sref(s,date)}><div class="av ${avKind(s,ps)}">${ini(s.emp)}</div><div class="who"><div class="wtop"><div class="n">${wEsc(s.emp||"Open shift")}</div><div class="tm">${fmtT(s.start)}–${fmtT(s.end)}</div></div>
+          <div class="wbar">${segs}${mk}${nowIn?`<u class="nowl" style="left:${pos(now).toFixed(2)}%"></u>`:""}</div>
+          <div class="pts">${wParts(s,ps,date)}</div>${note?`<div class="d">${wEsc(note)}</div>`:""}${cs&&(sh||cs[0]==="soon")&&!(cs[0]==="soon"&&!sh)?`<div class="wck w-${cs[0]}">${cs[0]==="in"?'<span class="pulse"></span>':""}${cs[1]}</div>`:""}</div></div>`;}).join("");
+    }
+    h+="</div>";
+    if(isT&&!sh&&atLeast("super"))h+='<p class="note" style="text-align:left;margin:10px 2px 0">Clock-in times are loading.</p>';
   }
   h+=`<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn gold" data-xgo="${atLeast("mgr")?"build":"rota"}">Open the rota ›</button>${atLeast("super")?'<button class="btn" data-xgo="times">Timesheets ›</button>':""}</div>`;
   document.getElementById("xm-body").innerHTML=h;
@@ -3849,7 +4126,7 @@ const msMonShort=m=>new Date(m+"-15T12:00:00Z").toLocaleString("en-GB",{month:"l
 const msDM=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});};
 const msMonAdd=(m,n)=>{const x=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1));return x.toISOString().slice(0,7);};
 const msMonEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10);
-const msDirty=()=>!!(MS&&MSW&&JSON.stringify(MS.settings.labour)+JSON.stringify(MS.settings.pay)!==JSON.stringify(MSW.labour)+JSON.stringify(MSW.pay));
+const msDirty=()=>!!(MS&&MSW&&JSON.stringify(MS.settings.labour)+JSON.stringify(MS.settings.pay)+JSON.stringify(MS.settings.team||null)!==JSON.stringify(MSW.labour)+JSON.stringify(MSW.pay)+JSON.stringify(MSW.team||null));
 function msPick(list,d){let hit=null;(list||[]).forEach(r=>{if(!r.from||!d||r.from<=d)hit=r;});return hit||(list&&list[0])||null;}
 function msTarget(d,S){const l=(S||MSW).labour,m=l.months?l.months[String(d).slice(0,7)]:null;return m!=null?m:(l.pct||21.6);}
 function msWeekBudget(mon,S){const l=(S||MSW).labour,w=l.weeks&&l.weeks[mon];
@@ -3862,7 +4139,7 @@ function msDemo(){
   return {saved:true,people:["Alina Popa","Ares Molina","Flor Medina","Jack Anderson","Jorge Luque","Lucian","Sanjana","Thomas Reid"],
     access:[{who:"Lucian",role:"mgr"},{who:"Alina Popa",role:"mgr"},{who:"Jack Anderson",role:"super"},{who:"Jorge Luque",role:"staff"},{who:"Thomas Reid",role:"staff"}],
     log:[],settings:{v:1,labour:{pct:21.6,months:{},week:null,weeks:{},kitchen:true,vat:"inc"},
-      pay:{standard:[{from:"",hourly:12.71}],salHours:45,people:{"lucian":[{from:"",salary:38000}],"alina popa":[{from:"",salary:30000}]}},updated:null,by:null}};
+      pay:{standard:[{from:"",hourly:12.71}],salHours:45,people:{"lucian":[{from:"",salary:38000}],"alina popa":[{from:"",salary:30000}]}},team:{order:["lucian","alina popa"],adminUntil:"17:00",adminDays:[1,2,3,4,5]},updated:null,by:null}};
 }
 function msDemoBud(from,to){const days={};let i=0;
   for(let d=from;d<=to;d=addDays(d,1),i++){const dow=(new Date(d+"T12:00:00Z").getUTCDay()+6)%7;
@@ -4040,7 +4317,7 @@ function msPayHints(){
 function msAccess(){
   const g={mgr:[],super:[],staff:[]};(MS.access||[]).forEach(u=>{(g[u.role]||g.staff).push(u.who);});
   const sec=(t,d,a)=>`<div class="mshd" style="margin-top:14px">${t} <span class="sub">${a.length} · ${d}</span></div><div class="msnames">${a.sort().map(n=>`<span>${pESC(n)}</span>`).join("")||'<span class="f">nobody</span>'}</div>`;
-  return `<div class="card mscard"><div class="mshd" style="margin-top:0">Who can sign in</div>
+  return msTeam()+`<div class="card mscard"><div class="mshd" style="margin-top:0">Who can sign in</div>
     <p class="note" style="text-align:left;margin:0 2px 4px">Everyone signs in with a personal code. The code decides what they see.</p>
     ${sec("Managers","everything, including money and this page",g.mgr)}${sec("Supervisors","the rota, timesheets to approve and requests",g.super)}${sec("Staff","their own app: clock, schedule, time off",g.staff)}
     <p class="note" style="text-align:left;margin:14px 2px 0">Adding or removing a person, and changing a role, still goes through Claude for now. Doing it from this page is the next step.</p></div>`;
@@ -4139,6 +4416,7 @@ document.getElementById("ms-save").addEventListener("click",async()=>{
   try{
     const r=await apiPost({fn:"settingssave",settings:MSW});
     MS.settings=r.settings;MS.log=r.log||MS.log;MS.saved=true;MSW=msCopy(MS.settings);MSED={};
+    if(r.settings&&r.settings.team)setTeam(r.settings.team);
     // every money figure in the app may have moved: drop what was cached and read again
     MSBUD={};MONEY={};WKBUD={};try{INS=null;}catch(_){}
     try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-wk-")===0).forEach(k=>localStorage.removeItem(k));}catch(_){}
@@ -4148,6 +4426,39 @@ document.getElementById("ms-save").addEventListener("click",async()=>{
   MSSAVING=false;renderMset();
 });
 }
+/* ---------- v0.30: the management order + admin time (settings.team, our own) ---------- */
+const msProper=k=>{const P=(MS&&MS.people)||[];return P.find(n=>msKey(n)===k)||P.find(n=>k.indexOf(" ")<0&&msKey(n).split(" ")[0]===k)||String(k).replace(/\b\w/g,c=>c.toUpperCase());};
+function msTeam(){
+  const T=MSW&&MSW.team;
+  if(!T)return `<div class="card mscard" id="ms-team"><div class="mshd" style="margin-top:0">Management order and admin time</div><p class="note" style="text-align:left;margin:0 2px">This arrives with the next backend update. Until then a shift that Deputy holds under ADMIN shows as admin until 17:00, then as manager.</p></div>`;
+  const rest=((MS&&MS.people)||[]).filter(n=>T.order.indexOf(msKey(n))<0);
+  const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const rows=T.order.map((k,i)=>{const n=pESC(msProper(k));
+    return `<div class="mstr"><span class="no">${i+1}</span><span class="nm">${n}</span><button class="btn icb" data-tmv="-1" data-ti="${i}" aria-label="Move ${n} up"${i?"":" disabled"}>${ic("up")}</button><button class="btn icb dn" data-tmv="1" data-ti="${i}" aria-label="Move ${n} down"${i<T.order.length-1?"":" disabled"}>${ic("up")}</button><button class="btn icb" data-tmx="${i}" aria-label="Take ${n} off the list">${ic("close")}</button></div>`;}).join("");
+  return `<div class="card mscard" id="ms-team"><div class="mshd" style="margin-top:0">Management, most senior first <span class="sub">the order people show in on Today and in Who's where</span></div>
+    <div class="mstm">${rows||'<p class="note" style="text-align:left;margin:0 2px 6px">Nobody is listed yet.</p>'}</div>
+    <div class="msrow"><label for="ms-tadd">Add a person</label><select id="ms-tadd" class="mssel"><option value="">Choose…</option>${rest.map(n=>`<option value="${pESC(msKey(n))}">${pESC(n)}</option>`).join("")}</select></div>
+    <div class="mshd" style="margin-top:18px">Admin time <span class="sub">office hours before the floor</span></div>
+    <div class="msrow"><span class="lb">Admin until<small>A listed manager's shift shows as Admin until this time, then as Manager. A shift that Deputy holds under ADMIN is always cut at this time.</small></span><span class="msin"><input type="time" id="ms-tuntil" value="${pESC(T.adminUntil||"")}" aria-label="Admin until"></span></div>
+    <div class="msrow"><span class="lb">On these days<small>On the other days a manager's whole shift shows as Manager</small></span><div class="seg mstd" id="ms-tdays">${DN.map((d,i)=>`<button data-td="${i+1}" aria-pressed="${T.adminDays.indexOf(i+1)>=0}">${d}</button>`).join("")}</div></div>
+    ${T.adminUntil?"":'<p class="note" style="text-align:left;margin:8px 2px 0">Admin time is switched off, so every shift shows as one piece. Pick a time to switch it back on.</p>'}</div>`;
+}
+{const body=document.getElementById("ms-body");
+const re=()=>{body.innerHTML=msAccess();msBar();};
+body.addEventListener("click",e=>{
+  if(!MSW||!MSW.team||MSPAGE!=="access")return;const T=MSW.team;
+  const mv=e.target.closest("[data-tmv]");
+  if(mv){const i=+mv.dataset.ti,j=i+ +mv.dataset.tmv;if(j<0||j>=T.order.length)return;const x=T.order[i];T.order[i]=T.order[j];T.order[j]=x;re();
+    const b=body.querySelector('[data-tmv="'+mv.dataset.tmv+'"][data-ti="'+j+'"]');if(b&&!b.disabled)b.focus();return;}
+  const rx=e.target.closest("[data-tmx]");if(rx){T.order.splice(+rx.dataset.tmx,1);re();return;}
+  const td=e.target.closest("#ms-tdays button");
+  if(td){const d=+td.dataset.td,i=T.adminDays.indexOf(d);if(i>=0)T.adminDays.splice(i,1);else{T.adminDays.push(d);T.adminDays.sort();}td.setAttribute("aria-pressed",String(i<0));msBar();}
+});
+body.addEventListener("change",e=>{
+  if(!MSW||!MSW.team||MSPAGE!=="access")return;const T=MSW.team;
+  if(e.target.id==="ms-tadd"&&e.target.value){T.order.push(e.target.value);re();}
+  else if(e.target.id==="ms-tuntil"){T.adminUntil=/^\d\d:\d\d$/.test(e.target.value)?e.target.value:"";re();}
+});}
 /* ---------- the week against its budget, on Today ---------- */
 function paintWeekBudget(){
   const el=document.getElementById("wkbud");if(!el)return;
