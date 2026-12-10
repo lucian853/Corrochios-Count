@@ -867,6 +867,58 @@ body.gated .wrap,body.gated nav{display:none}
 #netbar .btn,#samplebar .btn{flex:none;padding:6px 12px;min-height:36px}
 body.sample #srcbadge{background:var(--warn);color:#fff;border-color:var(--warn)}
 html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);color:#fff;border-color:var(--red)}
+
+/* ===== v0.28 — the employee app: staff get their own interface ===== */
+.tab.emp{display:none}
+body.emp .tab.emp{display:flex}
+body.emp .tab[data-v="tonight"],body.emp #tab-rota,body.emp .ngroup,body.emp #me-hero{display:none!important}
+body.emp:not(.sample) #gear{display:none}
+#v-home [hidden],#v-sched [hidden],#v-me>[hidden]{display:none!important}
+h2.sec.ns{cursor:default}
+#v-home .greet{margin-bottom:14px}
+.herocard.eclock{display:block;padding:20px 18px 18px;cursor:default;margin-bottom:14px}
+.eclock .hk{display:flex;align-items:center;gap:8px}
+.eclock .livedot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 0 rgba(200,16,46,.7);animation:ecpulse 1.8s ease-out infinite}
+@keyframes ecpulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.65)}100%{box-shadow:0 0 0 11px rgba(200,16,46,0)}}
+html[data-theme] .herocard.eclock .hv{font-size:40px;line-height:1.08;margin:8px 0 6px;font-family:var(--mono);font-weight:700;letter-spacing:-.03em}
+html[data-theme] .herocard.eclock .hv em{font-family:var(--disp);font-style:normal;font-weight:600;font-size:15px;opacity:.7;letter-spacing:0;margin:0 9px 0 4px}
+html[data-theme] .herocard.eclock .hv.sm{font-family:var(--disp);font-size:30px;letter-spacing:-.02em}
+.eclock .hs{font-size:13.5px;font-weight:600;opacity:.8;line-height:1.45}
+.ecbtn{display:flex;width:100%;min-height:60px;margin-top:18px;border-radius:14px;border:0;font:800 17px var(--disp);letter-spacing:.01em;
+  align-items:center;justify-content:center;gap:10px;cursor:pointer;background:var(--herotx);color:var(--herob);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 6px 18px rgba(0,0,0,.28);transition:transform .12s var(--eo),opacity .15s ease}
+.ecbtn.out{background:var(--red);color:#fff}
+.ecbtn:active{transform:scale(.975)}
+.ecbtn:disabled{opacity:.55;cursor:default}
+.ecbtn .svgi{width:20px;height:20px}
+.ecnote{font-size:12.5px;font-weight:500;opacity:.78;margin-top:12px;line-height:1.45}
+.ecnote button{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px 2px}
+#eh-news .lv{cursor:pointer}
+#eh-next .mwk,#eh-with .row{cursor:pointer}
+#eh-with .row:first-child{border-top:0}
+#eh-next .mrow{cursor:pointer}
+#sc-seg{display:flex;margin:0 2px 14px}
+#sc-seg button{flex:1;justify-content:center}
+#sc-swap{margin:2px 2px 6px}
+.eprof{display:flex;align-items:center;gap:14px;padding:2px 2px 12px}
+.eprof .av{width:54px;height:54px;font-size:18px}
+.eprof .n{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.eprof .d{color:var(--dim);font-size:13px;font-weight:500;margin-top:2px}
+.pfr{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 2px;border-top:1px solid var(--sep);font-size:13.5px}
+.pfr .k{color:var(--faint);font-weight:500;flex:none}
+.pfr .v{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.pfr .v.gap{color:var(--faint);font-weight:500;font-style:italic}
+.brk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 14px}
+.brk .avd{font:700 13px var(--disp);color:var(--txt);min-height:46px;padding:0}
+.brk .avd[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+@media(min-width:900px){
+  #v-home,#v-off,body.emp #v-me,#v-sched{max-width:760px;margin:0 auto}
+  html[data-theme] .herocard.eclock .hv{font-size:52px}
+  html[data-theme] .herocard.eclock .hv.sm{font-size:36px}
+  .ecbtn{max-width:340px}
+}
+@media (prefers-reduced-motion:reduce){.eclock .livedot{animation:none}}
+@media(max-width:560px){.sh.scale .tks.k2 span.o2,.sh.scale .tks.k3 span.o3{display:none}}
 </style>
 </head>
 <body>
@@ -922,6 +974,25 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
   </header>
   <div id="samplebar"><span>Sample data, made up to show the app. This is not the real rota.</span><a class="btn" href="./" id="sample-exit">Leave the sample</a></div>
   <div id="netbar" role="status"><span id="netbar-t"></span><button class="btn" id="netbar-retry">Try again</button></div>
+
+  <section class="view" id="v-home">
+    <div class="greet" id="eh-greet"></div>
+    <div class="herocard eclock" id="eh-clock"></div>
+    <div class="card" id="eh-news" hidden></div>
+    <h2 class="sec ns" id="eh-with-h" hidden>On with you today</h2>
+    <div class="card" id="eh-with" hidden></div>
+    <h2 class="sec ns">Coming up</h2>
+    <div class="card" id="eh-next"></div>
+  </section>
+
+  <section class="view" id="v-sched">
+    <div id="sc-nav"></div>
+    <div class="seg" id="sc-seg" role="group" aria-label="Whose shifts"><button data-p="mine" aria-pressed="true">My shifts</button><button data-p="team" aria-pressed="false">Whole team</button></div>
+    <div id="sc-mine"></div>
+    <div id="sc-team" hidden></div>
+  </section>
+
+  <section class="view" id="v-off"><div id="off-body"></div></section>
 
   <section class="view on" id="v-tonight">
     <div class="greet" id="greet"></div>
@@ -1034,6 +1105,7 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
   </section>
 
   <section class="view" id="v-me">
+    <div class="card" id="emp-prof" hidden></div>
     <div class="card hero" id="me-hero"></div>
     <h2 class="sec" data-f="meweek">Your week <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-meweek"><div><div class="card" id="me-week"></div></div></div>
@@ -1066,6 +1138,10 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
       </div>
     </div></div></div>
     </div>
+    <div class="card" id="emp-dev" hidden style="margin-top:14px">
+      <p class="note" id="emp-dev-t" style="text-align:left;margin:2px 2px 10px"></p>
+      <button class="btn" id="emp-out">Sign out of this device</button>
+    </div>
   </section>
 
   <section class="view" id="v-settings">
@@ -1094,7 +1170,7 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.27.1 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.28 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1102,6 +1178,9 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--red);col
   <div class="brand nb">La <em>Cuadrilla</em></div>
   <button class="gear" id="navmin" aria-label="Collapse the sidebar" title="Collapse"><svg class="svgi" aria-hidden="true"><use href="#i-left"/></svg></button>
   <span class="ngroup">Overview</span>
+  <button class="tab emp" data-v="home" id="tab-home" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.3 10 3.8l6.5 5.5v6.2a1 1 0 0 1-1 1h-3.3v-4.6H7.8v4.6H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="tl">Home</span></button>
+  <button class="tab emp" data-v="sched" id="tab-sched" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 2.5v3.5M13 2.5v3.5"/></svg></span><span class="tl">Schedule</span></button>
+  <button class="tab emp" data-v="off" id="tab-off" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.8v1.9M10 15.3v1.9M2.8 10h1.9M15.3 10h1.9M4.9 4.9l1.3 1.3M13.8 13.8l1.3 1.3M4.9 15.1l1.3-1.3M13.8 6.2l1.3-1.3"/></svg></span><span class="tl">Time off</span></button>
   <button class="tab" data-v="tonight" aria-pressed="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l1.8 5.7 5.7 1.8-5.7 1.8L10 17.5l-1.8-5.7-5.7-1.8 5.7-1.8z"/></svg></span><span class="tl">Today</span><span class="nbad" id="nb-today"></span></button>
   <button class="tab" data-v="rota" id="tab-rota" aria-pressed="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 2.5v3.5M13 2.5v3.5"/></svg></span><span class="tl">Rota</span></button>
   <span class="ngroup" id="ng-manage" style="display:none">Manage</span>
@@ -1310,6 +1389,7 @@ function groupByVenue(list){
   return g;
 }
 function renderAll(focusDate){
+  empShell();
   document.getElementById("srcbadge").textContent=LIVE?(OFFLINE?"OFFLINE":"LIVE"):"SAMPLE";
   document.getElementById("srcbadge").className="badge"+(LIVE&&!OFFLINE?" live":"");
   const tb=document.getElementById("tab-build");
@@ -1329,7 +1409,7 @@ function renderAll(focusDate){
     np.innerHTML=`<div class="av">${ini(nm)}</div><div><div class="n">${first(nm)}</div><div class="r">${ROLE_NAME[role()]}${LIVE?"":" · demo"}</div></div>`;}
   const d=new Date((focusDate||today())+"T12:00:00Z");
   document.getElementById("daytag").innerHTML='<span class="dw3">'+DOW[(d.getUTCDay()+6)%7]+" </span>"+d.getUTCDate()+" "+d.toLocaleString("en-GB",{month:"short",timeZone:"UTC"})+'<b id="clockhm"></b>';tickClock();
-  renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();
+  renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();renderHome();
   if(document.getElementById("v-build").classList.contains("on"))bSync();
   if(document.getElementById("v-insights").classList.contains("on")&&typeof renderInsights==="function")renderInsights();
 }
@@ -1733,11 +1813,12 @@ function dayCards(date,list){
     const W=t1-t0;
     const ppl=new Set(L.filter(s=>!s.open).map(s=>s.emp)).size;
     const vhrs=L.reduce((t,s)=>{if(s.open)return t;const d=hourOf(s.end,date)-hourOf(s.start,date);return t+(d>16||d<=0?0:d);},0);
-    let ticks="";for(let x=t0;x<=t1+1e-9;x+=step)ticks+=`<span style="left:${((x-t0)/W*100).toFixed(2)}%">${hhmm(x)}</span>`;
+    let ticks="",tn=0;for(let x=t0;x<=t1+1e-9;x+=step,tn++)ticks+=`<span class="${tn%2?"o2 ":""}${tn%3?"o3":""}" style="left:${((x-t0)/W*100).toFixed(2)}%">${hhmm(x)}</span>`;
+    const tk=tn>8?" k3":tn>4?" k2":""; // on a phone only every 2nd or 3rd hour label fits
     const gp=(step/W*100).toFixed(3)+"%";
     const nowPos=isT&&nowH>=t0&&nowH<=t1?((nowH-t0)/W*100).toFixed(2):null;
     h+=`<div class="card"><div class="vh"><span class="dot" style="background:${col}"></span><span class="nm">${vn}</span><span class="ct">${ppl} people · ${fH(vhrs)} h · ${hhmm(t0)}–${hhmm(t1)}</span></div>
-    <div class="sh scale"><div></div><div class="tks">${ticks}</div><div></div></div>`;
+    <div class="sh scale"><div></div><div class="tks${tk}">${ticks}</div><div></div></div>`;
     let li=0;
     for(const s of L){
       const a=hourOf(s.start,date),b=hourOf(s.end,date);
@@ -1792,6 +1873,7 @@ let MYLV=null;
 let MYCLOCK=null;
 async function wireClock(){
   const b=document.getElementById("clockbtn");if(!b)return;
+  if(isEmp())return; // staff clock in and out from Home
   if(!(LIVE&&CFG.who)){ // demo: fake toggle so the flow can be felt
     b.disabled=false;b.style.display="";
     b.textContent=MYCLOCK&&MYCLOCK.onClock?"Clock out":"Clock in";
@@ -1862,6 +1944,236 @@ function renderMe(){
   document.getElementById("s-prev").value=CFG.demoRole||"mgr";
 }
 
+/* ===== v0.28 — the employee app =====
+   Staff get their own interface: Home (clock in and out), Schedule, Time off, Me.
+   Supervisors and managers keep the manager interface. Same data and the same
+   backend routes as before; the only Deputy writes are still a person's own clock. */
+const isEmp=()=>role()==="staff";
+const homeView=()=>isEmp()?"home":"tonight";
+const eEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const eDay=d=>{const x=new Date(d+"T12:00:00Z");return DOW[(x.getUTCDay()+6)%7]+" "+x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});};
+const eHHMM=ms=>new Date(ms).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
+const EMOVED=[];
+function relocate(el,dest){if(typeof el==="string")el=document.getElementById(el);if(!el||!dest||el.parentNode===dest)return;
+  const ph=document.createComment("moved");el.parentNode.insertBefore(ph,el);EMOVED.push([el,ph]);dest.appendChild(el);}
+/* the staff shell borrows the existing blocks (my week, time off, the team rota) rather than
+   rebuilding them, so one renderer serves both interfaces */
+function empShell(){
+  const on=isEmp();
+  if(on===document.body.classList.contains("emp"))return;
+  document.body.classList.toggle("emp",on);
+  if(on){
+    const mine=document.getElementById("sc-mine"),team=document.getElementById("sc-team"),off=document.getElementById("off-body");
+    const sec=f=>[document.querySelector('h2.sec[data-f="'+f+'"]'),document.getElementById("f-"+f)];
+    relocate(document.querySelector("#v-rota .wknav"),document.getElementById("sc-nav"));
+    ["days","weekmoney","r-legend","daysum","rotaday"].forEach(i=>relocate(i,team));
+    sec("meweek").forEach(n=>relocate(n,mine));
+    let sw=document.getElementById("sc-swap");if(!sw){sw=document.createElement("div");sw.id="sc-swap";}
+    mine.appendChild(sw);relocate("swap-pick",sw);
+    sec("mepool").forEach(n=>relocate(n,mine));
+    sec("meleave").concat(sec("mereq"),sec("meavail")).forEach(n=>relocate(n,off));
+  }else{
+    while(EMOVED.length){const [el,ph]=EMOVED.pop();ph.parentNode.insertBefore(el,ph);ph.remove();}
+  }
+  const cur=(document.querySelector(".view.on")||{}).id||"";
+  if(on&&(cur==="v-tonight"||cur==="v-rota"))show(cur==="v-rota"?"sched":"home");
+  if(!on&&["v-home","v-sched","v-off"].includes(cur))show("tonight");
+}
+function myShifts(days){const out=[];Object.keys(days||{}).sort().forEach(d=>(days[d]||[]).forEach((s,i)=>{if(!s.open&&isMe(s.emp))out.push(Object.assign({date:d,_i:i},s));}));return out;}
+
+/* ---- the clock card ---- */
+let ECLOCKAT=0,ECERR=false,ECBUSY=false,NEXTWK=null,NEXTAT=0,MYPROF=null,PROFTRIED=false;
+/* the shift the clock is about: today's (or last night's), until two hours after it ends — the backend's own window */
+function clockShift(mine){const now=Date.now();return mine.find(s=>s.date<=today()&&Date.parse(s.end)>now-2*3600e3)||null;}
+function clockState(mine){
+  const sh=clockShift(mine),last=cacheGet("clockout");
+  if(MYCLOCK&&MYCLOCK.onClock)return{k:"on",sh:sh};
+  if(sh){
+    if(last&&last.at>Date.parse(sh.start)-30*6e4)return{k:"done",sh:sh,last:last};
+    return{k:"due",sh:sh};
+  }
+  if(last&&last.date===today()&&Date.now()-last.at<6*3600e3)return{k:"done",sh:null,last:last};
+  return{k:"off",sh:null};
+}
+function eElapsed(){const t=MYCLOCK&&MYCLOCK.since?Date.now()-Date.parse(MYCLOCK.since):NaN;
+  if(!(t>=0))return null;const m=Math.floor(t/6e4);return{h:Math.floor(m/60),m:m%60};}
+const eElHtml=()=>{const e=eElapsed();return e?(e.h?e.h+"<em>h</em>":"")+e.m+"<em>min</em>":"On shift";};
+const eElTxt=()=>{const e=eElapsed();return e?(e.h?e.h+" h ":"")+e.m+" min":"";};
+function paintClockCard(){
+  const el=document.getElementById("eh-clock");if(!el||!isEmp()||ECBUSY)return;
+  const mine=myShifts(WEEK),st=clockState(mine),sh=st.sh,now=Date.now(),real=LIVE&&CFG.who;
+  const where=s=>eEsc(venueOf(s)+(s.area&&s.area.toLowerCase()!==venueOf(s).toLowerCase()?" · "+s.area:""));
+  const nx=mine.find(s=>Date.parse(s.start)>now&&s!==sh)||myShifts(NEXTWK)[0]||null;
+  const nxTxt=nx?"Next shift "+eDay(nx.date)+", "+fmtT(nx.start)+" to "+fmtT(nx.end)+" at "+venueOf(nx):"Nothing else on the rota for you yet.";
+  let h;
+  if(st.k==="on"){
+    h=`<div class="hk"><span class="livedot"></span>On the clock</div>
+      <div class="hv" id="ec-timer">${eElHtml()}</div>
+      <div class="hs">Clocked in at ${fmtT(MYCLOCK.since||"")||"the start"}${sh?" · "+where(sh)+"<br>Rostered until "+fmtT(sh.end):""}</div>
+      <button class="ecbtn out" id="ec-btn"${OFFLINE?" disabled":""}>Clock out</button>`;
+  }else if(st.k==="due"){
+    const started=Date.parse(sh.start)<=now,over=Date.parse(sh.end)<=now;
+    const when=over?"finished at "+fmtT(sh.end):started?"started at "+fmtT(sh.start):untilTxt(sh.start);
+    const wait=real&&!MYCLOCK&&!ECERR;
+    h=`<div class="hk">${sh.date===today()?"Today's shift":"Your shift"}</div>
+      <div class="hv">${fmtT(sh.start)}<em>to</em>${fmtT(sh.end)}</div>
+      <div class="hs">${where(sh)} · ${when}</div>
+      <button class="ecbtn" id="ec-btn"${wait||ECERR||OFFLINE?" disabled":""}>${wait?"Checking the clock…":"Clock in"}</button>`;
+  }else if(st.k==="done"){
+    h=`<div class="hk">Today</div><div class="hv sm">Done for today</div>
+      <div class="hs">Clocked out at ${eHHMM(st.last.at)}${st.last.hours!=null?" · "+fH(st.last.hours)+" h on your timesheet":""}<br>${nxTxt}</div>`;
+  }else{
+    h=`<div class="hk">Today</div><div class="hv sm">Day off</div><div class="hs">${nxTxt}</div>`;
+  }
+  if((ECERR||OFFLINE)&&(st.k==="on"||st.k==="due"))
+    h+=`<div class="ecnote">Can't reach the clock right now. If you are starting or finishing, tell a manager the time. <button id="ec-retry">Try again</button></div>`;
+  el.innerHTML=h;
+}
+async function empClockRead(force){
+  if(!isEmp())return;
+  if(!(LIVE&&CFG.who)){if(!MYCLOCK)MYCLOCK={onClock:false};paintClockCard();return;} // the sample: a pretend clock
+  if(!force&&ECLOCKAT&&Date.now()-ECLOCKAT<20000){paintClockCard();return;}
+  ECLOCKAT=Date.now()||1;paintClockCard();
+  try{MYCLOCK=await api({fn:"myclock"});ECERR=false;}catch(e){ECERR=true;}
+  paintClockCard();
+}
+function clockErr(m){
+  if(/no shift on the rota/.test(m))return "You're not on today's rota, so the app can't clock you in. Speak to a manager.";
+  if(/already on the clock/.test(m))return "You're already on the clock.";
+  if(/not on the clock/.test(m))return "You're not on the clock.";
+  if(/cannot match/.test(m))return "Your sign-in isn't linked to your Deputy profile yet. Tell a manager.";
+  return "That didn't go through. Check your connection and try again.";
+}
+async function doClockIn(b){
+  b.disabled=true;b.textContent="Clocking in…";ECBUSY=true;
+  try{
+    if(!(LIVE&&CFG.who)){MYCLOCK={onClock:true,since:new Date().toISOString()};toast("Sample: on the clock");}
+    else{const d=await apiPost({fn:"clockin"});
+      MYCLOCK={onClock:!!d.onClock,since:d.since||new Date().toISOString(),sheetId:d.sheetId};
+      toast("You're on the clock. Buen servicio.");}
+  }catch(e){toast(clockErr(e.message));
+    if(LIVE&&CFG.who){try{MYCLOCK=await api({fn:"myclock"});}catch(_){}}}
+  ECBUSY=false;paintClockCard();
+}
+function clockOutSheet(){
+  openSheet("Clock out",`<p class="sheetp">You clocked in at <b>${fmtT(MYCLOCK.since||"")||"the start"}</b>${eElTxt()?", "+eElTxt()+" ago":""}.</p>
+    <p class="sheetp" style="font-weight:700;margin-top:14px">Did you take a break?</p>
+    <div class="brk" id="co-brk" role="group" aria-label="Break taken">${[0,15,30,45,60].map(m=>`<button class="avd" data-m="${m}" aria-pressed="false">${m?m+" min":"No"}</button>`).join("")}</div>
+    <button class="btn gold" id="co-go" disabled style="width:100%;padding:15px;font-size:15.5px;font-weight:800">Choose your break first</button>
+    <p class="note" style="text-align:left;margin:12px 2px 0">This closes your timesheet for the shift. A manager checks and approves it afterwards.</p>`);
+}
+document.getElementById("eh-clock").addEventListener("click",e=>{
+  if(e.target.closest("#ec-retry")){ECLOCKAT=0;ECERR=false;connect(false).then(()=>empClockRead(true),()=>empClockRead(true));return;}
+  const b=e.target.closest("#ec-btn");if(!b||b.disabled)return;
+  if(MYCLOCK&&MYCLOCK.onClock)clockOutSheet();else doClockIn(b);
+});
+document.addEventListener("click",async e=>{
+  const m=e.target.closest("#co-brk .avd");
+  if(m){document.querySelectorAll("#co-brk .avd").forEach(x=>x.setAttribute("aria-pressed",String(x===m)));
+    const g=document.getElementById("co-go");g.disabled=false;g.dataset.m=m.dataset.m;g.textContent="Clock out now";return;}
+  const go=e.target.closest("#co-go");if(!go||go.disabled)return;
+  go.disabled=true;go.textContent="Clocking out…";
+  const brk=+go.dataset.m||0;let hours=null;
+  try{
+    if(LIVE&&CFG.who){const d=await apiPost({fn:"clockout",break:brk});hours=d.hours!=null?d.hours:null;}
+    else{const el=eElapsed();hours=el?Math.max(0,Math.round((el.h+el.m/60-brk/60)*100)/100):null;}
+    MYCLOCK={onClock:false};
+    cacheSet("clockout",{date:today(),at:Date.now(),hours:hours});
+    document.getElementById("xmodal").classList.remove("on");
+    toast("Clocked out"+(hours!=null?" · "+fH(hours)+" h on your timesheet":""));
+  }catch(err){go.disabled=false;go.textContent="Clock out now";toast(clockErr(err.message));
+    if(/not on the clock/.test(err.message)){MYCLOCK={onClock:false};document.getElementById("xmodal").classList.remove("on");}}
+  paintClockCard();
+});
+setInterval(()=>{if(!document.body.classList.contains("emp")||document.hidden)return;
+  const t=document.getElementById("ec-timer");if(t)t.innerHTML=eElHtml();
+  else if(document.getElementById("v-home").classList.contains("on"))paintClockCard();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isEmp()&&LIVE)empClockRead(Date.now()-ECLOCKAT>60000);});
+
+/* ---- the rest of Home ---- */
+function paintWith(mine){
+  const el=document.getElementById("eh-with"),hd=document.getElementById("eh-with-h");
+  const sh=clockShift(mine)||mine.find(s=>s.date===today()&&Date.parse(s.end)>Date.now());
+  if(!sh){el.hidden=hd.hidden=true;return;}
+  const d=sh.date,a=hourOf(sh.start,d),b=hourOf(sh.end,d),v=venueOf(sh);
+  const all=(WEEK[d]||[]).map((o,i)=>({o:o,i:i})).filter(x=>!x.o.open&&!isMe(x.o.emp)&&hourOf(x.o.start,d)<b&&hourOf(x.o.end,d)>a);
+  const same=all.filter(x=>venueOf(x.o)===v),lead=all.filter(x=>venueOf(x.o)!==v&&roleOf(x.o)[0]==="m");
+  const row=(x,tag)=>{const o=x.o,c=roleOf(o)[0];
+    return `<div class="row" data-sref="${d}|${x.i}"><div class="av ${c==="w"?"":c}">${ini(o.emp)}</div><div class="who"><div class="n">${eEsc(o.emp)}</div><div class="d">${eEsc(tag||o.area||roleOf(o)[1]||"")}</div></div><div class="tm">${fmtT(o.start)}–${fmtT(o.end)}</div></div>`;};
+  const by=(x,y)=>x.o.start<y.o.start?-1:1;
+  el.hidden=hd.hidden=false;
+  hd.textContent=(d===today()?"On with you today":"On with you")+" · "+v;
+  el.innerHTML=(lead.sort(by).map(x=>row(x,"Manager on · "+venueOf(x.o))).join("")+same.sort(by).map(x=>row(x)).join(""))
+    ||`<p class="note" style="margin:6px;text-align:left">You're the only one on the rota at ${v} for this shift.</p>`;
+}
+function paintNext(mine){
+  const el=document.getElementById("eh-next"),now=Date.now(),cur=clockShift(mine);
+  const list=mine.filter(s=>Date.parse(s.start)>now&&s!==cur).concat(myShifts(NEXTWK).map(s=>Object.assign({nw:1},s))).slice(0,4);
+  const len=s=>hourOf(s.end,s.date)-hourOf(s.start,s.date);
+  const row=s=>{const dt=new Date(s.date+"T12:00:00Z");
+    return `<div class="mwk" ${s.nw?'data-nw="1"':`data-sref="${s.date}|${s._i}"`}><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
+      <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div><div class="d">${eEsc(s.comment||s.area||"")}</div></div>
+      <div class="hrs">${fH(len(s))} h</div></div>`;};
+  const tot=mine.reduce((t,s)=>t+len(s),0);
+  el.innerHTML=(list.map(row).join("")||`<p class="note" style="margin:6px;text-align:left">Nothing else on the rota for you yet. Next week shows here as soon as it's published.</p>`)
+    +`<div class="mrow" id="eh-all"><b>This week</b><span class="r"><b style="color:var(--txt)">${mine.length} shift${mine.length===1?"":"s"} · ${fH(tot)} h</b> ›</span></div>`;
+}
+function paintEmpNews(){
+  const el=document.getElementById("eh-news");if(!el)return;
+  if(!isEmp()){el.hidden=true;return;}
+  const S=MYSTUFF||{},t=today(),rows=[];
+  const pool=(S.pool||[]).filter(x=>x.date>=t).length;
+  if(pool)rows.push(`<div class="lv" data-ego="sched"><div>${pool} shift${pool===1?" is":"s are"} up for grabs<div class="w">A teammate can't make it. Take it if you want the hours.</div></div><span class="chip mgr">OPEN</span></div>`);
+  (S.swaps||[]).filter(x=>x.date>=t&&x.status==="taken").forEach(x=>rows.push(`<div class="lv" data-ego="sched"><div>${eEsc(first(x.takenBy||"Someone"))} offered to take your ${stDate(x.date)} shift<div class="w">Waiting for a supervisor to confirm.</div></div>${ST_CHIP.taken}</div>`));
+  const pend=(S.requests||[]).filter(r=>r.status==="pending"&&r.to>=t).length;
+  if(pend)rows.push(`<div class="lv" data-ego="off"><div>${pend} time off request${pend===1?"":"s"} waiting<div class="w">A manager hasn't answered yet.</div></div>${ST_CHIP.pending}</div>`);
+  el.hidden=!rows.length;el.innerHTML=rows.join("");
+}
+async function empNextWeek(){
+  if(!(LIVE&&CFG.who)||(NEXTAT&&Date.now()-NEXTAT<60000))return;NEXTAT=Date.now()||1;
+  const mon=addDays(monday(today()),7),c=cacheGet("wk-"+mon);
+  if(c&&c.days)NEXTWK=c.days;
+  try{const days=await api({fn:"week",start:mon});NEXTWK=days;cacheSet("wk-"+mon,{days:days,money:null});}catch(e){}
+  if(isEmp()&&(!ROTAMON||ROTAMON===monday(today()))){paintClockCard();paintNext(myShifts(WEEK));}
+}
+function paintProfile(){
+  const el=document.getElementById("emp-prof"),dev=document.getElementById("emp-dev");if(!el||!dev)return;
+  if(!isEmp()){el.hidden=dev.hidden=true;return;}
+  el.hidden=dev.hidden=false;
+  const me=myName(),real=LIVE&&CFG.who;
+  document.getElementById("emp-dev-t").textContent=real?"Signed in as "+me+" on this device.":"This is the sample. Nothing here is real.";
+  const draw=p=>{
+    const row=(k,v)=>`<div class="pfr"><span class="k">${k}</span>${v?`<span class="v">${eEsc(v)}</span>`:'<span class="v gap">Not in Deputy</span>'}</div>`;
+    const md=x=>{const t=new Date(x+"T12:00:00Z");return t.getUTCDate()+" "+t.toLocaleString("en-GB",{month:"long",timeZone:"UTC"});};
+    const em=p&&p.emergency?[p.emergency.name,p.emergency.phone].filter(Boolean).join(" · "):"";
+    el.innerHTML=`<div class="eprof"><div class="av">${ini(me)}</div><div><div class="n">${eEsc(me||"Your profile")}</div><div class="d">${eEsc(SITE.name)}</div></div></div>`+
+      (p?row("Mobile",p.mobile)+row("Email",p.email)+row("Address",p.address)+row("Started",p.start&&md(p.start)+" "+p.start.slice(0,4))+row("Birthday",p.dob&&md(p.dob))+row("Emergency contact",em)+
+        `<p class="note" style="text-align:left;margin:10px 2px 0">This is what Deputy holds for you. If something is wrong or missing, tell a manager.</p>`:"");
+  };
+  if(!real){draw(SAMPLE?{mobile:"07700 900123",email:"jorge@example.com",address:null,start:"2025-03-02",dob:"1996-05-14",emergency:null}:null);return;}
+  draw(MYPROF||cacheGet("myprof"));
+  if(!MYPROF&&!PROFTRIED){PROFTRIED=true;api({fn:"myprofile"}).then(p=>{MYPROF=p;cacheSet("myprof",p);draw(p);}).catch(()=>{});}
+}
+function renderHome(){
+  paintProfile();
+  if(!isEmp())return;
+  if(LIVE&&ROTAMON&&ROTAMON!==monday(today()))return; // browsing another week in Schedule: Home keeps this week's picture
+  const hour=new Date().getHours(),me=myName();
+  const greet=hour<12?"Buenos días":hour<18?"Buenas tardes":"Buenas noches";
+  const d=new Date(today()+"T12:00:00Z");
+  document.getElementById("eh-greet").innerHTML=`<div class="hi">${greet}, <em>${eEsc(me?first(me):"equipo")}</em></div><div class="sub">${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})} · ${eEsc(SITE.name)}</div>`;
+  const mine=myShifts(WEEK);
+  paintWith(mine);paintNext(mine);paintEmpNews();
+  empClockRead(false);empNextWeek();
+}
+document.getElementById("sc-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;
+  document.querySelectorAll("#sc-seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  document.getElementById("sc-mine").hidden=b.dataset.p!=="mine";document.getElementById("sc-team").hidden=b.dataset.p!=="team";});
+document.getElementById("eh-next").addEventListener("click",e=>{
+  if(e.target.closest("[data-nw]")){show("sched");try{location.hash="sched"}catch(_){}wkGo(addDays(monday(today()),7));return;}
+  if(e.target.closest("#eh-all")){show("sched");try{location.hash="sched"}catch(_){}}});
+document.getElementById("eh-news").addEventListener("click",e=>{const r=e.target.closest("[data-ego]");if(r){show(r.dataset.ego);try{location.hash=r.dataset.ego}catch(_){}}});
+
 function renderMyLeave(me){
   const el=document.getElementById("me-leave");
   if(!el)return;
@@ -1919,6 +2231,7 @@ function paintStuff(){
       h+=`<button class="avd" data-d="${d}" aria-pressed="${AVSEL.has(d)}"><div class="dw2">${DOW[(x.getUTCDay()+6)%7]}</div><div class="dn2">${x.getUTCDate()}</div></button>`;}
     av.innerHTML=h;
   }
+  paintEmpNews();
 }
 document.getElementById("av-days").addEventListener("click",e=>{
   const b=e.target.closest(".avd");if(!b)return;
@@ -2664,7 +2977,7 @@ function show(v){
     if(on&&!SEENV.has(v)){SEENV.add(v);x.classList.add("anim");setTimeout(()=>x.classList.remove("anim"),950);}
   });
   tabs.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.v===v)));moveInd();
-  if((v==="tonight"||v==="me")&&LIVE&&ROTAMON&&ROTAMON!==monday(today()))wkGo(monday(today()));
+  if((v==="tonight"||v==="me"||v==="home"||v==="off")&&LIVE&&ROTAMON&&ROTAMON!==monday(today()))wkGo(monday(today()));
   if(v==="build")bSync();
   if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}
   if(v==="team")renderTeam();
@@ -2679,15 +2992,16 @@ async function tabAgain(v){
   if(!LIVE||Date.now()-AGAINT<4000)return;AGAINT=Date.now();
   Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;MYLV=null;MYSTUFF=null;
   try{
-    if(v==="tonight"||v==="me")await loadWeek(monday(today()),today());
-    else if(v==="rota"||v==="build")await loadWeek(ROTAMON||monday(today()),SELECTED);
+    if(v==="home"){ECLOCKAT=0;NEXTAT=0;}
+    if(v==="tonight"||v==="me"||v==="home"||v==="off")await loadWeek(monday(today()),today());
+    else if(v==="rota"||v==="build"||v==="sched")await loadWeek(ROTAMON||monday(today()),SELECTED);
     else show(v);
     netbar(false);
     toast("Up to date · "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}));
   }catch(e){toast("Couldn't refresh just now. Check your connection.");}
 }
 document.getElementById("gear").onclick=()=>show("settings");
-document.querySelectorAll(".brand").forEach(b=>b.onclick=()=>{const again=document.getElementById("v-tonight").classList.contains("on");show("tonight");try{location.hash="tonight"}catch(e){}if(again)tabAgain("tonight");});
+document.querySelectorAll(".brand").forEach(b=>b.onclick=()=>{const h=homeView(),again=document.getElementById("v-"+h).classList.contains("on");show(h);try{location.hash=h}catch(e){}if(again)tabAgain(h);});
 {const np=document.getElementById("navprof");if(np)np.onclick=()=>{show("me");try{location.hash="me"}catch(e){}};}
 const themebtn=document.getElementById("themebtn");
 const THEMES={"ledger":"#F6F3EC","ledger-night":"#141414","day":"#B9917C","dusk":"#0A0A10"};
@@ -2737,7 +3051,10 @@ document.getElementById("weekmoney").addEventListener("click",e=>{
   document.querySelectorAll("#days .day").forEach((x,ix)=>x.setAttribute("aria-pressed",String(days[ix]===d)));
   renderDay(d);
 });
-function fromHash(){let v=(location.hash||"").replace("#","");if(!v)v="tonight";if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
+function fromHash(){let v=(location.hash||"").replace("#","");
+  if(isEmp()){v=({tonight:"home",rota:"sched",build:"sched"})[v]||v;show(["home","sched","off","me"].includes(v)||(v==="settings"&&SAMPLE)?v:"home");return;}
+  if(["home","sched","off"].includes(v))v="";
+  if(!v)v="tonight";if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
 let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
@@ -2752,8 +3069,7 @@ document.getElementById("s-save").onclick=async()=>{
   else{renderMe();toast("Saved");}
 };
 document.getElementById("s-demo").onclick=()=>{location.href=location.pathname+"?demo";};
-document.getElementById("s-out").onclick=async()=>{
-  if(!confirmTwice(document.getElementById("s-out"),"Tap again to sign out"))return;
+async function signOut(){
   // stop this device's notifications, but never let that hold up signing out
   const unsub=(async()=>{try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
     if(sub){try{await apiPost({fn:"pushunsub",endpoint:sub.endpoint});}catch(e){}try{await sub.unsubscribe();}catch(e){}}}}catch(e){}})();
@@ -2761,7 +3077,9 @@ document.getElementById("s-out").onclick=async()=>{
   try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
   CFG.code="";CFG.who="";CFG.role="";CFG.vapid="";LS.set(CFG);LIVE=false;WEEK={};PEOPLE=null;
   location.href=location.pathname;
-};
+}
+document.getElementById("s-out").onclick=()=>{if(confirmTwice(document.getElementById("s-out"),"Tap again to sign out"))signOut();};
+document.getElementById("emp-out").onclick=()=>{if(confirmTwice(document.getElementById("emp-out"),"Tap again to sign out"))signOut();};
 function confirmTwice(btn,label){if(btn.dataset.armed==="1")return true;const t=btn.textContent;btn.dataset.armed="1";btn.textContent=label;setTimeout(()=>{btn.dataset.armed="";btn.textContent=t;},3500);return false;}
 document.getElementById("s-prev").onchange=e=>{
   CFG.demoRole=e.target.value;LS.set(CFG);
