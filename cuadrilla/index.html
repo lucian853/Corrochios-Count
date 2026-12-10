@@ -924,6 +924,81 @@ html[data-theme] .herocard.eclock .hv.sm{font-family:var(--disp);font-size:30px;
 }
 @media (prefers-reduced-motion:reduce){.eclock .livedot{animation:none}}
 @media(max-width:560px){.sh.scale .tks.k2 span.o2,.sh.scale .tks.k3 span.o3{display:none}}
+
+/* ===== v0.29 manager settings: labour budget, pay rates, access ===== */
+body.mset #v-settings{max-width:840px}
+#ms-seg{margin:2px 0 14px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#ms .f,.wkbud .f{color:var(--faint)}
+.mscard{padding:16px 18px;margin-bottom:12px}
+.mshd{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mshd .sub{font:500 11.5px var(--disp);letter-spacing:0;text-transform:none;color:var(--faint)}
+.msrow{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;padding:9px 0;border-top:1px solid var(--sep);flex-wrap:wrap}
+.msrow label,.msrow .lb{font-size:13.5px;font-weight:600;color:var(--txt);flex:1 1 200px;min-width:0}
+.msrow .lb small{display:block;font-size:11.5px;font-weight:500;color:var(--faint);margin-top:2px}
+.msin{display:inline-flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:42px;gap:4px;flex:none;transition:border-color .15s ease,box-shadow .15s ease}
+.msin:focus-within{border-color:var(--txt);box-shadow:0 0 0 2px var(--sep)}
+.msin i{font:600 13px var(--mono,ui-monospace,monospace);font-style:normal;color:var(--faint)}
+.msin input{border:0;background:transparent;width:8ch;padding:8px 0;font:700 15px var(--mono,ui-monospace,monospace);color:var(--txt);text-align:right;outline:0;min-width:0}
+.msin input::placeholder{color:var(--faint);font-weight:500}
+#ms input[type=date]{background:var(--field);border:1px solid var(--line);border-radius:8px;color:var(--txt);font:600 13px var(--disp);padding:0 8px;min-height:42px}
+.msnav{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.msnav b{font:700 17px var(--disp);min-width:12ch;text-align:center}
+.msstat{margin-top:12px;padding:14px 16px;background:var(--field);border-radius:10px}
+.msstat .big{font:700 34px var(--mono,ui-monospace,monospace);letter-spacing:-.02em;line-height:1}
+.msline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.msstat p{margin:10px 0 0;font-size:13.5px;line-height:1.5}
+.msstat p.f{font-size:12px;margin-top:6px}
+.mschip{display:inline-block;font:700 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.mschip.g{color:var(--good);border-color:var(--good);background:var(--goodbg)}
+.mschip.r{color:var(--warn);border-color:var(--warn);background:var(--warnbg)}
+.msbar{display:block;position:relative;height:6px;border-radius:3px;background:var(--sep);margin-top:12px;overflow:hidden}
+.msbar i{display:block;height:100%;background:var(--good);border-radius:3px;transition:width .25s ease}
+.msbar.over i{background:var(--warn)}
+.msbar b{position:absolute;top:0;bottom:0;width:2px;background:var(--txt)}
+.mswk{display:grid;grid-template-columns:minmax(120px,1.1fr) 122px 122px minmax(190px,1.7fr);gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--sep);font-size:13px}
+.mswk.hd{border-top:0;padding:0 0 6px;font:700 10.5px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.mswk .wl em{font:700 10px var(--mono,ui-monospace,monospace);font-style:normal;text-transform:uppercase;color:var(--red);margin-left:4px;white-space:nowrap}
+.mswk .mswl{display:block;min-width:0}
+.mswk .mswl small{display:none;font-size:11px;font-weight:600;color:var(--faint);margin-bottom:3px}
+.mswk .msin{display:flex;min-width:0}
+.mswk .msin input{width:100%;flex:1}
+.mswk .wh{grid-column:3 / 5;font-size:11.5px}
+.mswk .wh:empty{display:none}
+.msfig{font:700 14px var(--mono,ui-monospace,monospace)}
+.mssub{font-size:11.5px;margin-top:3px}
+.msp{display:grid;grid-template-columns:minmax(120px,1.4fr) 170px 130px minmax(90px,1fr);gap:6px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--sep);font-size:13.5px}
+.msp .pn{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.msp select{min-height:42px;padding:8px 10px;font-size:13px;margin:0}
+.msp .pa{justify-self:start}
+.msp .pa input{width:9ch}
+.msp .ph{font-size:12px}
+.msp .pf{grid-column:2 / 5;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msp.ed{background:linear-gradient(90deg,var(--accbg,transparent),transparent 70%);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:6px}
+.msnames{display:flex;flex-wrap:wrap;gap:6px}
+.msnames span{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:5px 9px}
+#ms-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--txt);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:600 13px var(--disp);white-space:nowrap}
+#ms-bar[hidden]{display:none}
+#ms-bar .btn{min-height:40px}
+#ms-bar .btn:not(.gold){background:transparent;color:var(--bg);border-color:rgba(128,128,128,.6);box-shadow:none}
+html[data-theme] #ms-bar .btn.gold{background:var(--bg);color:var(--txt);border-color:var(--bg);box-shadow:none}
+body.msdirty #v-settings{padding-bottom:96px}
+.wkbud{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 0;padding:12px 16px;background:var(--card,var(--glass));border:1px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer}
+.wkbud[hidden]{display:none}
+.wkbud .k{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.wkbud .t{flex:1 1 200px}
+.wkbud .go{font-weight:700}
+.wkbud .msbar{flex:1 0 100%;margin-top:2px}
+@media (max-width:899px){#ms-bar{bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){
+  .mswk{grid-template-columns:1fr 1fr}.mswk.hd{display:none}
+  .mswk .wl,.mswk .wr,.mswk .wh{grid-column:1 / 3}.mswk .wr{margin-top:6px}
+  .mswk .mswl small{display:block}
+  .mswk .wh{order:3}.mswk .wr{order:4;margin-top:4px}
+  #ms-seg button{padding-left:9px;padding-right:9px}
+  .msp{grid-template-columns:1fr 1fr}.msp .pn,.msp .ph,.msp .pf{grid-column:1 / 3}.msp .ph:empty{display:none}
+  .msstat .big{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){.msbar i,.msin{transition:none}}
 </style>
 </head>
 <body>
@@ -1004,6 +1079,7 @@ html[data-theme] .herocard.eclock .hv.sm{font-family:var(--disp);font-size:30px;
     <div class="greet" id="greet"></div>
     <div class="herocard" id="hero"></div>
     <div class="tiles" id="tiles"></div>
+    <div class="wkbud" id="wkbud" role="button" tabindex="0" hidden></div>
     <h2 id="alerts-h" class="sec" data-f="alerts">Needs you <span class="nbad" id="needs-n" style="margin-left:8px"></span><i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-alerts"><div><div class="card" id="alerts"></div></div></div>
     <h2 id="tonight-h" class="sec" data-f="tonight">Who's in today <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
@@ -1152,7 +1228,12 @@ html[data-theme] .herocard.eclock .hv.sm{font-family:var(--disp);font-size:30px;
 
   <section class="view" id="v-settings">
     <h2 style="margin-top:4px">Settings</h2>
-    <div class="card">
+    <div id="ms" hidden>
+      <div class="seg" id="ms-seg" role="group" aria-label="Settings pages"><button data-p="labour" aria-pressed="true">Labour budget</button><button data-p="pay" aria-pressed="false">Pay rates</button><button data-p="access" aria-pressed="false">Access</button><button data-p="device" aria-pressed="false">Device</button></div>
+      <div id="ms-body"></div>
+    </div>
+    <div id="ms-bar" hidden><span>Changes not saved yet</span><button class="btn" id="ms-undo">Discard</button><button class="btn gold" id="ms-save">Save</button></div>
+    <div class="card" id="s-device">
       <label for="s-url">Backend link (from Lucian)</label>
       <input type="url" id="s-url" placeholder="https://script.google.com/macros/s/…/exec">
       <label for="s-code">Your personal code</label>
@@ -1176,7 +1257,7 @@ html[data-theme] .herocard.eclock .hv.sm{font-family:var(--disp);font-size:30px;
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.28.1 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.29 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1418,8 +1499,9 @@ function renderAll(focusDate){
   renderTonight(focusDate);renderDays(focusDate);loadWeekMoney();renderDay(SELECTED||focusDate);renderMe();renderHome();
   if(document.getElementById("v-build").classList.contains("on"))bSync();
   if(document.getElementById("v-insights").classList.contains("on")&&typeof renderInsights==="function")renderInsights();
+  if(document.getElementById("v-settings").classList.contains("on")&&typeof renderMset==="function")renderMset();
 }
-let MONEY={};
+let MONEY={},WKBUD={};
 let ROTAMON=null;
 /* week cache: paint the last copy at once, then refresh from the backend */
 function cacheGet(k){try{const o=JSON.parse(localStorage.getItem("cuadrilla-cache-"+k)||"null");return o&&o.v;}catch(e){return null;}}
@@ -1428,18 +1510,19 @@ function cacheSet(k,v){try{localStorage.setItem("cuadrilla-cache-"+k,JSON.string
 async function loadWeek(mon,focus){
   ROTAMON=mon;
   const c=cacheGet("wk-"+mon);
-  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);
+  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;
     SELECTED=(focus&&WEEK[focus])?focus:mon;renderAll(SELECTED);}
-  let days=null,money=null;
+  let days=null,money=null,budget;
   if(atLeast("mgr")){
-    try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;}
+    try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;}
     catch(e){/* older backend: fall through to fn=week */}
   }
   if(!days)days=await api({fn:"week",start:mon});
   if(ROTAMON!==mon)return; // they moved on while this loaded
   WEEK=days;
   if(money)Object.assign(MONEY,money);
-  cacheSet("wk-"+mon,{days:days,money:money||null});
+  if(budget!==undefined)WKBUD[mon]=budget;
+  cacheSet("wk-"+mon,{days:days,money:money||null,budget:budget});
   SELECTED=(focus&&WEEK[focus])?focus:mon;
   renderAll(SELECTED);
 }
@@ -1456,7 +1539,7 @@ function moneyTag(d,m){
   const isToday=d===today();
   if(m.sales&&m.pct!=null&&(!isToday||m.sales>=m.labour))
     return {t:m.pct+"%",c:m.pct<=m.target?"g":"r",sub:"£"+kfmt(m.sales)+(isToday?" so far":" sales"),
-      tip:`Labour £${kfmt(m.labour)} ÷ sales £${kfmt(m.sales)}${isToday?" so far":""} · target ${m.target}%`};
+      tip:`Labour £${kfmt(m.labour)} ÷ sales £${kfmt(m.base!=null?m.base:m.sales)}${m.vat==="ex"?" without VAT":""}${isToday?" so far":""} · target ${m.target}%`};
   return {t:"£"+kfmt(m.labour),c:"",sub:d>today()?"rota cost":"no sales yet",tip:"Rota cost £"+kfmt(m.labour)};
 }
 function paintDayMoney(d,m){
@@ -1631,13 +1714,17 @@ function paintMoneyTiles(date){
     le.textContent=gbp(m.labour);
     const isT=date===today();
     const fc=isT&&ml&&ml.sales&&ml.sales>(m.sales||0);
-    const base=fc?ml.sales:(m.sales||0);
+    const net=x=>m.vat==="ex"?x/1.2:x;
+    const base=net(fc?ml.sales:(m.sales||0));
     if(base>0){
       const budget=base*m.target/100,diff=m.labour-budget;
       le.style.color=diff<=0?"var(--good)":"var(--warn)";
       sl.textContent=`budget £${kfmt(budget)}${fc?" (on last "+lwName+"'s sales)":""} · £${kfmt(Math.abs(diff))} ${diff<=0?"under":"over"}`;
     }else sl.textContent=m.hours+" h rostered · budget shows once sales come in";
-    if(m.venues){const kv=m.venues.Kitchen||0;sl2.textContent="kitchen £"+kfmt(kv)+" · floor £"+kfmt(Math.max(0,m.labour-kv));}
+    if(m.venues){const kv=m.venues.Kitchen||0,all=m.labourAll!=null?m.labourAll:m.labour;
+      sl2.textContent=m.kitchen===false?"floor and bars only · kitchen £"+kfmt(kv)+" not counted":"kitchen £"+kfmt(kv)+" · floor £"+kfmt(Math.max(0,all-kv));
+      if(m.vat==="ex")sl2.textContent+=" · on sales without VAT";}
+    if(typeof paintWeekBudget==="function")paintWeekBudget();
   }).catch(()=>{});
 }
 /* who's in today: the rota, with each person's clock state beside them */
@@ -2320,7 +2407,7 @@ function vsRota(t){
 function tCost(t){
   if(!atLeast("mgr"))return "";
   if(t.cost)return gbp(t.cost);
-  if(t.est!=null)return `<span class="tc f" title="Our estimate at their real rate — Deputy prices it once approved">≈${gbp(t.est)}</span>`;
+  if(t.est!=null)return `<span class="tc f" title="Hours × their pay rate in Settings">${gbp(t.est)}</span>`;
   return '<span class="tc f">—</span>';
 }
 function tRow(t,opts){
@@ -2987,7 +3074,8 @@ function show(v){
   if(v==="build")bSync();
   if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}
   if(v==="team")renderTeam();
-  if(v==="insights"&&typeof renderInsights==="function")renderInsights();}
+  if(v==="insights"&&typeof renderInsights==="function")renderInsights();
+  if(v==="settings"&&typeof renderMset==="function")renderMset();}
 {let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(moveInd);});}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
 tabs.forEach(t=>t.onclick=()=>{const again=t.getAttribute("aria-pressed")==="true";show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}if(again)tabAgain(t.dataset.v);});
@@ -3230,7 +3318,11 @@ function iParse(raw){
   const sales=raw.sales&&!raw.sales.error?raw.sales:{};
   const leave=(raw.leave||[]).map(l=>({emp:l[0],s:l[1],e:l[2],st:l[3],rule:l[4]||"",days:l[5]}));
   const sick=(raw.sick||[]).map(x=>({emp:x[0],d:x[1]}));
-  return {from:raw.from,to:raw.to,target:raw.target||21.6,ro,ts,sales,salesErr:raw.sales&&raw.sales.error,leave,sick};
+  const D={from:raw.from,to:raw.to,target:raw.target||21.6,targets:raw.targets||null,kitchen:raw.kitchen!==false,vat:raw.vat==="ex"?"ex":"inc",ro,ts,sales,salesErr:raw.sales&&raw.sales.error,leave,sick};
+  // v0.29: what counts as labour, and which sales the % is taken on, follow Settings
+  D.cnt=r=>D.kitchen||r.venue!=="Kitchen";
+  D.base=d=>{const x=(D.sales[d]||{}).t||0;return D.vat==="ex"?x/1.2:x;};
+  return D;
 }
 function iDemo(from,to){
   // a believable sample built from the demo week, so the page can be explored without a backend
@@ -3320,8 +3412,10 @@ function iOverview(D){
   const ah=D.ts.reduce((u,t)=>u+(t.h||0),0),ac=D.ts.reduce((u,t)=>u+(t.c||0),0);
   const sales=days.reduce((u,d)=>u+((D.sales[d]||{}).t||0),0);
   const salesDays=days.filter(d=>D.sales[d]);
-  const acS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.c||0),0),ahS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.h||0),0);
-  const pct=sales?acS/sales*100:null,spl=ahS?sales/ahS:null;
+  const cnt=D.cnt||(()=>true),bsum=D.base?days.reduce((u,d)=>u+D.base(d),0):sales;
+  const acS=D.ts.filter(t=>D.sales[t.d]&&cnt(t)).reduce((u,t)=>u+(t.c||0),0),ahS=D.ts.filter(t=>D.sales[t.d]).reduce((u,t)=>u+(t.h||0),0);
+  const pct=bsum?acS/bsum*100:null,spl=ahS?sales/ahS:null;
+  const how=(D.kitchen===false?"kitchen left out · ":"")+(D.vat==="ex"?"sales without VAT · ":"");
   const open=D.ro.filter(r=>!r.emp);
   const tile=(k,v,s,st,ip)=>`<div class="tile"${ip?` data-ip="${ip}"`:""}><div class="k">${k}</div><div class="v"${st?` style="${st}"`:""}>${v}</div><div class="s">${s}</div></div>`;
   let h=`<div class="itiles">
@@ -3333,7 +3427,7 @@ function iOverview(D){
     ${tile("Cost variance",iVar(iPct(ac,sc)),"actual vs rota","","#i-table")}
     ${tile("Sales",gbp(sales),salesDays.length+" trading days · Square, card takings","","byhour")}
     ${tile("Sales per labour hour",spl?gbp(spl):"—","what each paid hour brought in · tap for hour by hour","","byhour")}
-    ${tile("Labour %",pct!=null?pct.toFixed(1)+"%":"—","target "+D.target+"% · tap for day by day",pct!=null?`color:${pct>D.target?"var(--warn)":"var(--good)"}`:"","#i-chart")}
+    ${tile("Labour %",pct!=null?pct.toFixed(1)+"%":"—",how+"target "+D.target+"% · tap for day by day",pct!=null?`color:${pct>D.target?"var(--warn)":"var(--good)"}`:"","#i-chart")}
   </div>`;
   if(D.salesErr)h+=`<p class="note" style="text-align:left;margin:-4px 2px 10px">Square didn't answer (${pESC(D.salesErr)}) — sales are missing for now.</p>`;
   // what stands out
@@ -3738,6 +3832,338 @@ document.getElementById("xm-body").addEventListener("click",e=>{if(e.target.clos
     if(dx>70&&dy<80&&Date.now()-st<700){if(closeSheets())return;if(history.length>1)history.back();else{show("tonight");}}},{passive:true});
   addEventListener("hashchange",()=>{closeSheets();});
 })();
+</script>
+<script>
+/* ===== v0.29 — manager settings: OUR labour budget and OUR pay rates =====
+   Saved in La Cuadrilla's own backend (never Deputy). One read (fn=settings),
+   one figure sheet per month (fn=budget: rota cost, clocked cost, takings per
+   day), one save (fn=settingssave). The page shows at once whether the month
+   and each week stayed within what the company set. Managers only. */
+let MS=null,MSW=null,MSPAGE="labour",MSMONTH=null,MSBUD={},MSBUSY={},MSERR="",MSED={},MSFILT="",MSSAVING=false;
+const msCopy=o=>JSON.parse(JSON.stringify(o));
+const msOn=()=>atLeast("mgr")&&(LIVE||SAMPLE);
+const msNum=v=>{const n=parseFloat(String(v==null?"":v).replace(/[£,\s]/g,""));return isFinite(n)?n:null;};
+const msMoney=n=>n==null?"":String(Math.round(n*100)/100);
+const msMonName=m=>new Date(m+"-15T12:00:00Z").toLocaleString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
+const msMonShort=m=>new Date(m+"-15T12:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
+const msDM=d=>{const x=new Date(d+"T12:00:00Z");return x.getUTCDate()+" "+x.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});};
+const msMonAdd=(m,n)=>{const x=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1));return x.toISOString().slice(0,7);};
+const msMonEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10);
+const msDirty=()=>!!(MS&&MSW&&JSON.stringify(MS.settings.labour)+JSON.stringify(MS.settings.pay)!==JSON.stringify(MSW.labour)+JSON.stringify(MSW.pay));
+function msPick(list,d){let hit=null;(list||[]).forEach(r=>{if(!r.from||!d||r.from<=d)hit=r;});return hit||(list&&list[0])||null;}
+function msTarget(d,S){const l=(S||MSW).labour,m=l.months?l.months[String(d).slice(0,7)]:null;return m!=null?m:(l.pct||21.6);}
+function msWeekBudget(mon,S){const l=(S||MSW).labour,w=l.weeks&&l.weeks[mon];
+  if(w&&w.b!=null)return {b:w.b,how:"set"};
+  if(w&&w.s!=null)return {b:Math.round(w.s*msTarget(mon,S)/100),how:"auto",s:w.s};
+  if(l.week!=null)return {b:l.week,how:"std"};
+  return {b:null,how:""};}
+/* the sample: enough to explore the page without a backend */
+function msDemo(){
+  return {saved:true,people:["Alina Popa","Ares Molina","Flor Medina","Jack Anderson","Jorge Luque","Lucian","Sanjana","Thomas Reid"],
+    access:[{who:"Lucian",role:"mgr"},{who:"Alina Popa",role:"mgr"},{who:"Jack Anderson",role:"super"},{who:"Jorge Luque",role:"staff"},{who:"Thomas Reid",role:"staff"}],
+    log:[],settings:{v:1,labour:{pct:21.6,months:{},week:null,weeks:{},kitchen:true,vat:"inc"},
+      pay:{standard:[{from:"",hourly:12.71}],salHours:45,people:{"lucian":[{from:"",salary:38000}],"alina popa":[{from:"",salary:30000}]}},updated:null,by:null}};
+}
+function msDemoBud(from,to){const days={};let i=0;
+  for(let d=from;d<=to;d=addDays(d,1),i++){const dow=(new Date(d+"T12:00:00Z").getUTCDay()+6)%7;
+    const p=[0,520,610,820,1250,1420,760][dow],s=[0,1500,2600,4800,9800,12500,3200][dow];
+    days[d]=[p,Math.round(p*.3),d<today()?Math.round(p*(.96+((i*7)%9)/100)):0,d<today()?Math.round(p*.3):0,d<today()&&s?s:null,p/12.7,0,0];}
+  return {from,to,today:today(),days,salesErr:"",labour:MSW.labour};}
+async function msLoad(force){
+  if(MS&&!force)return MS;
+  MSERR="";
+  if(!LIVE){MS=msDemo();}
+  else{
+    try{MS=await api({fn:"settings"});}
+    catch(e){MS=null;MSERR=/unknown fn/.test(e.message)?"update":e.message;throw e;}
+  }
+  MSW=msCopy(MS.settings);MSED={};
+  return MS;
+}
+function msRange(m){const f=monday(m+"-01"),e=msMonEnd(m);return [f,addDays(monday(e),6)];}
+async function msBudLoad(m,force){
+  if(MSBUD[m]&&!force)return MSBUD[m];
+  if(MSBUSY[m])return MSBUSY[m];
+  const [f,t]=msRange(m);
+  MSBUSY[m]=(LIVE?api({fn:"budget",from:f,to:t}):Promise.resolve(msDemoBud(f,t))).then(b=>{MSBUD[m]=b;delete MSBUSY[m];return b;},e=>{delete MSBUSY[m];throw e;});
+  return MSBUSY[m];
+}
+/* one day's figures under the switches being edited: [rota £, clocked £, sales the % is taken on, takings] */
+function msDay(x){const L=MSW.labour,k=L.kitchen!==false;
+  return {plan:x[0]-(k?0:x[1]),act:x[2]-(k?0:x[3]),base:x[4]==null?null:(L.vat==="ex"?x[4]/1.2:x[4]),take:x[4],on:x[7]||0};}
+function msMonthStat(m){
+  const B=MSBUD[m];if(!B)return null;
+  const t=B.today||today(),end=msMonEnd(m);
+  let act=0,plan=0,base=0,n=0,planAll=0;
+  for(let d=m+"-01";d<=end;d=addDays(d,1)){const x=B.days[d];if(!x)continue;const o=msDay(x);
+    planAll+=o.plan;
+    if(d<t&&o.base!=null){act+=o.act;plan+=o.plan;base+=o.base;n++;}}
+  const target=msTarget(m+"-01");
+  return {act,plan,base,n,planAll,target,pct:base?act/base*100:null,ppct:base?plan/base*100:null,allow:base*target/100,
+    upto:n?addDays(t,-1)<end?addDays(t,-1):end:null,future:m+"-01">t};
+}
+function msWeeks(m){
+  const B=MSBUD[m];const [f,t]=msRange(m);const out=[];const now=(B&&B.today)||today();
+  for(let mon=f;mon<=t;mon=addDays(mon,7)){
+    const w={mon,sun:addDays(mon,6),plan:0,act:0,rest:0,base:0,take:0,days:0};
+    if(B)for(let i=0;i<7;i++){const d=addDays(mon,i),x=B.days[d];if(!x)continue;const o=msDay(x);
+      w.plan+=o.plan;if(d<now){w.act+=o.act;w.days++;if(o.base!=null){w.base+=o.base;w.take+=o.take;}}else w.rest+=o.plan;}
+    w.state=w.sun<now?"done":mon>now?"ahead":"now";
+    w.land=w.act+w.rest;
+    w.bud=msWeekBudget(mon);
+    w.raw=(MSW.labour.weeks&&MSW.labour.weeks[mon])||{};
+    out.push(w);
+  }
+  return out;
+}
+const msChip=(cls,t)=>`<span class="mschip ${cls}">${t}</span>`;
+function msWeekResult(w){
+  if(!MSBUD[MSMONTH])return '<span class="sk" style="width:9ch"></span>';
+  const b=w.bud.b;
+  const fig=w.state==="done"?w.act:w.state==="now"?w.land:w.plan;
+  const what=w.state==="done"?"clocked":w.state==="now"?"heading for":"on the rota";
+  let h=`<span class="msfig">${gbp(fig)}</span> <span class="f">${what}</span>`;
+  if(b!=null){const diff=fig-b;
+    h+=" "+msChip(diff<=0?"g":"r",gbp(Math.abs(diff))+(diff<=0?" under":" over"));}
+  else h+=" "+msChip("","no budget set");
+  if(w.state!=="ahead"&&w.base>0)h+=`<div class="f mssub">${(w.act/w.base*100).toFixed(1)}% of ${gbp(w.base)} sales so far · target ${msTarget(w.mon)}%</div>`;
+  else if(w.state==="ahead"&&w.plan===0)h+='<div class="f mssub">no rota in Deputy yet</div>';
+  return h;
+}
+function msMonthHtml(){
+  const s=msMonthStat(MSMONTH);
+  if(!s)return '<div class="msstat"><div class="big"><span class="sk" style="width:5ch;height:.8em"></span></div><div class="f">Reading the rota, the timesheets and the takings…</div></div>';
+  if(s.future||!s.n)return `<div class="msstat"><div class="big f">—</div><div class="f">${s.future?"This month has not started.":"No trading days with takings yet this month."} The rota for it costs ${gbp(s.planAll)} so far.</div></div>`;
+  const over=s.pct>s.target,gap=Math.abs(s.allow-s.act);
+  const w=Math.min(100,s.allow?s.act/s.allow*100:0);
+  return `<div class="msstat"><div class="msline"><div class="big" style="color:${over?"var(--warn)":"var(--good)"}">${s.pct.toFixed(1)}%</div>
+    ${msChip(over?"r":"g",over?"Over by "+(s.pct-s.target).toFixed(1)+" points":"Within target")}</div>
+    <div class="msbar${over?" over":""}"><i style="width:${over?100:w}%"></i>${over?`<b style="left:${Math.min(100,s.allow/s.act*100)}%"></b>`:""}</div>
+    <p>1 to ${msDM(s.upto)}: the team cost <b>${gbp(s.act)}</b> on the clock, on sales of <b>${gbp(s.base)}</b>${MSW.labour.vat==="ex"?" without VAT":""}. At ${s.target}% the budget was <b>${gbp(s.allow)}</b>, so we are <b>${gbp(gap)} ${over?"over":"under"}</b>.</p>
+    <p class="f">The rota for the same days was ${gbp(s.plan)} (${s.ppct.toFixed(1)}%). Whole month on the rota so far: ${gbp(s.planAll)}.${s.plan>s.act*1.08?" The clocked figure only counts people who clocked in and out. If someone worked without clocking, it reads too low: check Times.":""}</p></div>`;
+}
+function msLabour(){
+  const L=MSW.labour,m=MSMONTH,mt=L.months&&L.months[m];
+  const wk=msWeeks(m);
+  const B=MSBUD[m];
+  let h=`<div class="msnav"><button class="gear" data-mm="-1" aria-label="Previous month">‹</button><b>${msMonName(m)}</b><button class="gear" data-mm="1" aria-label="Next month">›</button>${m!==today().slice(0,7)?'<button class="btn" data-mm="0">This month</button>':""}</div>`;
+  h+=`<div class="card mscard"><div class="mshd">The month, as % of sales</div>
+    <div class="msrow"><label for="ms-month">Labour target for ${msMonShort(m)}</label><span class="msin"><input id="ms-month" inputmode="decimal" data-k="month" value="${mt!=null?mt:""}" placeholder="${L.pct}"><i>%</i></span></div>
+    <div class="msrow"><label for="ms-pct">Every month without its own target</label><span class="msin"><input id="ms-pct" inputmode="decimal" data-k="pct" value="${L.pct}"><i>%</i></span></div>
+    <div id="ms-mstat">${msMonthHtml()}</div></div>`;
+  h+=`<div class="card mscard"><div class="mshd">Week by week, in pounds <span class="sub">type the sales you expect and the budget works itself out, or type the budget</span></div>
+    <div class="mswk hd"><span>Week</span><span>Sales expected</span><span>Labour budget</span><span>Where we are</span></div>`;
+  wk.forEach(w=>{const sug=w.raw.b==null&&w.bud.b!=null?w.bud.b:null;
+    h+=`<div class="mswk${w.state==="now"?" now":""}" data-w="${w.mon}"><span class="wl"><b>${msDM(w.mon)} – ${msDM(w.sun)}</b>${w.state==="now"?' <em>this week</em>':""}</span>
+      <label class="mswl"><small>Sales expected</small><span class="msin"><i>£</i><input inputmode="decimal" aria-label="Sales expected, week of ${msDM(w.mon)}" data-wk="${w.mon}" data-f="s" value="${msMoney(w.raw.s)}" placeholder="—"></span></label>
+      <label class="mswl"><small>Labour budget</small><span class="msin"><i>£</i><input inputmode="decimal" aria-label="Labour budget, week of ${msDM(w.mon)}" data-wk="${w.mon}" data-f="b" value="${msMoney(w.raw.b)}" placeholder="${sug!=null?Math.round(sug).toLocaleString("en-GB"):"—"}"></span></label>
+      <span class="wr" id="ms-wr-${w.mon}">${msWeekResult(w)}</span>
+      <span class="wh f" id="ms-wh-${w.mon}">${msWeekHow(w)}</span></div>`;});
+  h+=`<div class="msrow" style="margin-top:12px"><label for="ms-week">Every week without its own budget</label><span class="msin"><i>£</i><input id="ms-week" inputmode="decimal" data-k="week" value="${msMoney(L.week)}" placeholder="none"></span></div>`;
+  if(B&&B.salesErr)h+=`<p class="note" style="text-align:left;margin:8px 2px 0">Square did not answer (${pESC(B.salesErr)}), so takings are missing for now.</p>`;
+  h+=`</div>`;
+  h+=`<div class="card mscard"><div class="mshd">What counts</div>
+    <div class="msrow"><span class="lb">Kitchen team<small>The chefs and porters on the rota</small></span><div class="seg" data-tg="kitchen"><button data-v="1" aria-pressed="${L.kitchen!==false}">Counted</button><button data-v="0" aria-pressed="${L.kitchen===false}">Left out</button></div></div>
+    <div class="msrow"><span class="lb">Sales the % is taken on<small>Square takings, or takings ÷ 1.2 to take the VAT off</small></span><div class="seg" data-tg="vat"><button data-v="inc" aria-pressed="${L.vat!=="ex"}">With VAT</button><button data-v="ex" aria-pressed="${L.vat==="ex"}">Without VAT</button></div></div>
+    <p class="note" style="text-align:left;margin:10px 2px 0">Labour here is always hours × the pay rates on the Pay rates page. Nothing is taken from Deputy's own cost figures. These two switches change Today, the Builder and Insights as well.</p></div>`;
+  return h+msLog();
+}
+function msWeekHow(w){
+  if(w.bud.how==="auto")return `= ${msTarget(w.mon)}% of ${gbp(w.bud.s)}`;
+  if(w.bud.how==="std")return "the every-week budget";
+  return "";
+}
+function msLog(){
+  const lg=(MS.log||[]).slice().reverse().slice(0,5);
+  const when=t=>{const d=new Date(t);return d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});};
+  if(!lg.length)return `<p class="note" style="text-align:left;margin:12px 4px 0">${MS.saved?"":"Nothing has been saved here yet. These are the figures the app has used until now."}</p>`;
+  return `<div class="card mscard"><div class="mshd">Last changes</div>${lg.map(l=>`<div class="pfr"><span class="k">${when(l.ts)}</span><span class="v">${pESC(l.by||"")} · ${pESC(l.what||"")}</span></div>`).join("")}</div>`;
+}
+/* ---------- pay rates ---------- */
+const msKey=n=>String(n||"").trim().toLowerCase();
+function msPayList(name,S){const p=(S||MSW).pay.people,k=msKey(name);return p[k]||p[k.split(" ")[0]]||null;}
+function msPayNow(name,S){const r=msPick(msPayList(name,S),today());if(!r||r.std)return {kind:"std"};return r.salary?{kind:"salary",amt:r.salary,from:r.from}:{kind:"hourly",amt:r.hourly,from:r.from};}
+function msStdNow(S){const r=msPick((S||MSW).pay.standard,today());return (r&&r.hourly)||12.71;}
+function msHourly(o){return o.kind==="salary"?o.amt/52/(MSW.pay.salHours||45):o.kind==="hourly"?o.amt:msStdNow();}
+/* turn one person's edit into their dated list: a change applies from a date, the past keeps its rate */
+function msApplyEdit(name){
+  const k=msKey(name),ed=MSED[k];const orig=msPayList(name,MS.settings)||[];
+  const was=msPayNow(name,MS.settings);
+  if(!ed||(ed.kind===was.kind&&(ed.kind==="std"||ed.amt===was.amt))){delete MSED[k];
+    if(MS.settings.pay.people[k])MSW.pay.people[k]=msCopy(MS.settings.pay.people[k]);else delete MSW.pay.people[k];return;}
+  if(ed.kind!=="std"&&(ed.amt==null||ed.amt<=0)){return;}
+  const ent=ed.kind==="std"?{std:true}:ed.kind==="salary"?{salary:ed.amt}:{hourly:ed.amt};
+  ent.from=ed.from||"";
+  let list;
+  if(!ent.from)list=[ent];
+  else{list=orig.filter(r=>(r.from||"")<ent.from).map(r=>msCopy(r));if(!list.length)list=[{from:"",std:true}];list.push(ent);}
+  if(list.length===1&&list[0].std)delete MSW.pay.people[k];else MSW.pay.people[k]=list;
+  // a first-name-only entry would still catch them: write their full name over it
+  const fn=k.split(" ")[0];
+  if(fn!==k&&MSW.pay.people[fn]&&!MSW.pay.people[k])MSW.pay.people[k]=[{from:"",std:true}];
+}
+function msPay(){
+  const P=MSW.pay,std=msStdNow(),q=MSFILT.toLowerCase();
+  const stdNext=(P.standard||[]).filter(r=>r.from&&r.from>today());
+  let h=`<div class="card mscard"><div class="mshd">The standard rate</div>
+    <div class="msrow"><label for="ms-std">Hourly rate for everyone without their own</label><span class="msin"><i>£</i><input id="ms-std" inputmode="decimal" data-k="std" value="${std}"></span></div>
+    ${stdNext.map(r=>`<div class="msrow"><span class="lb f">Changes to £${r.hourly.toFixed(2)} on ${msDM(r.from)} ${r.from.slice(0,4)}</span><button class="btn" data-stdx="${r.from}">Remove</button></div>`).join("")}
+    <div class="msrow"><span class="lb">Plan a new standard rate<small>For example the April increase. The weeks before keep the old rate.</small></span><span class="msin"><i>£</i><input inputmode="decimal" id="ms-stdn" aria-label="New standard rate" placeholder="—"></span><input type="date" id="ms-stdf" aria-label="From"><button class="btn" id="ms-stdadd">Add</button></div>
+    <div class="msrow"><label for="ms-salh">Salaried: yearly pay ÷ 52 weeks ÷ this many hours</label><span class="msin"><input id="ms-salh" inputmode="decimal" data-k="salh" value="${P.salHours||45}"><i>h</i></span></div></div>`;
+  const names=(MS.people||[]).filter(n=>!q||n.toLowerCase().includes(q));
+  const own=(MS.people||[]).filter(n=>msPayNow(n).kind!=="std").length;
+  h+=`<div class="card mscard"><div class="mshd">The team <span class="sub">${(MS.people||[]).length} people on Deputy's active list · ${own} with their own pay</span></div>
+    <input type="text" id="ms-q" placeholder="Find a name" value="${pESC(MSFILT)}" aria-label="Find a name" style="margin:2px 0 8px">`;
+  names.forEach(n=>{const k=msKey(n),ed=MSED[k],now=ed||msPayNow(n);
+    const fut=(msPayList(n)||[]).filter(r=>r.from&&r.from>today()&&!(ed&&ed.from===r.from));
+    h+=`<div class="msp${ed?" ed":""}" data-p="${pESC(n)}"><span class="pn">${pESC(n)}</span>
+      <select aria-label="Pay type for ${pESC(n)}" data-pf="kind"><option value="std"${now.kind==="std"?" selected":""}>Standard rate</option><option value="hourly"${now.kind==="hourly"?" selected":""}>Own hourly rate</option><option value="salary"${now.kind==="salary"?" selected":""}>Salary</option></select>
+      ${now.kind==="std"?`<span class="pa f">£${std.toFixed(2)} an hour</span>`:`<span class="msin pa"><i>£</i><input inputmode="decimal" aria-label="${now.kind==="salary"?"Yearly salary":"Hourly rate"} for ${pESC(n)}" data-pf="amt" value="${now.amt!=null?now.amt:""}" placeholder="${now.kind==="salary"?"a year":"an hour"}"></span>`}
+      <span class="ph f">${now.kind==="salary"&&now.amt?"= £"+msHourly(now).toFixed(2)+" an hour":now.kind==="hourly"?"an hour":""}</span>
+      ${ed?`<span class="pf">from <input type="date" data-pf="from" value="${ed.from||""}" aria-label="From which date"> <button class="btn" data-pf="always" aria-pressed="${!ed.from}">${ed.from?"Past weeks too":"All dates"}</button></span>`:""}
+      ${fut.map(r=>`<span class="pf f">then ${r.std?"standard rate":r.salary?gbp(r.salary)+" a year":"£"+r.hourly.toFixed(2)+" an hour"} from ${msDM(r.from)} <button class="btn" data-futx="${r.from}">Remove</button></span>`).join("")}</div>`;});
+  if(!names.length)h+=`<p class="note" style="text-align:left;margin:6px 2px">Nobody by that name.</p>`;
+  const act=new Set((MS.people||[]).map(msKey)),firsts=new Set((MS.people||[]).map(n=>msKey(n).split(" ")[0]));
+  const gone=Object.keys(P.people).filter(k=>!act.has(k)&&!(k.indexOf(" ")<0&&firsts.has(k)));
+  if(gone.length&&!q)h+=`<div class="mshd" style="margin-top:16px">Not on Deputy's active list <span class="sub">kept so their past shifts are still costed right</span></div>`+
+    gone.map(k=>{const r=msPick(P.people[k],today())||{};return `<div class="msrow"><span class="lb"><span style="text-transform:capitalize">${pESC(k)}</span><small>${r.salary?gbp(r.salary)+" a year":r.hourly?"£"+r.hourly.toFixed(2)+" an hour":"standard rate"}</small></span><button class="btn" data-gonex="${pESC(k)}">Remove</button></div>`;}).join("");
+  h+=`</div>`;
+  return h+msLog();
+}
+/* the standard rate or the salaried hours changed: refresh the small figures beside each name, leave the fields alone */
+function msPayHints(){
+  const std=msStdNow();
+  document.querySelectorAll("#ms-body .msp").forEach(row=>{const kind=row.querySelector('[data-pf="kind"]').value,pa=row.querySelector(".pa"),ph=row.querySelector(".ph");
+    if(kind==="std"&&pa)pa.textContent="£"+std.toFixed(2)+" an hour";
+    if(kind==="salary"&&ph){const v=msNum((row.querySelector('[data-pf="amt"]')||{}).value);ph.textContent=v?"= £"+(v/52/(MSW.pay.salHours||45)).toFixed(2)+" an hour":"";}});
+}
+function msAccess(){
+  const g={mgr:[],super:[],staff:[]};(MS.access||[]).forEach(u=>{(g[u.role]||g.staff).push(u.who);});
+  const sec=(t,d,a)=>`<div class="mshd" style="margin-top:14px">${t} <span class="sub">${a.length} · ${d}</span></div><div class="msnames">${a.sort().map(n=>`<span>${pESC(n)}</span>`).join("")||'<span class="f">nobody</span>'}</div>`;
+  return `<div class="card mscard"><div class="mshd" style="margin-top:0">Who can sign in</div>
+    <p class="note" style="text-align:left;margin:0 2px 4px">Everyone signs in with a personal code. The code decides what they see.</p>
+    ${sec("Managers","everything, including money and this page",g.mgr)}${sec("Supervisors","the rota, timesheets to approve and requests",g.super)}${sec("Staff","their own app: clock, schedule, time off",g.staff)}
+    <p class="note" style="text-align:left;margin:14px 2px 0">Adding or removing a person, and changing a role, still goes through Claude for now. Doing it from this page is the next step.</p></div>`;
+}
+function msBar(){
+  const bar=document.getElementById("ms-bar");if(!bar)return;
+  const d=msDirty();bar.hidden=!d;document.body.classList.toggle("msdirty",d);
+  const sv=document.getElementById("ms-save");if(sv){sv.disabled=MSSAVING;sv.textContent=MSSAVING?"Saving…":"Save";}
+}
+function msPaintLabour(){
+  const a=document.getElementById("ms-mstat");if(a)a.innerHTML=msMonthHtml();
+  msWeeks(MSMONTH).forEach(w=>{const r=document.getElementById("ms-wr-"+w.mon),hh=document.getElementById("ms-wh-"+w.mon);
+    if(r)r.innerHTML=msWeekResult(w);if(hh)hh.textContent=msWeekHow(w);
+    const bi=document.querySelector(`#ms-body input[data-wk="${w.mon}"][data-f="b"]`);
+    if(bi)bi.placeholder=w.raw.b==null&&w.bud.b!=null?Math.round(w.bud.b).toLocaleString("en-GB"):"—";});
+  const mi=document.getElementById("ms-month");if(mi)mi.placeholder=MSW.labour.pct;
+}
+async function renderMset(force){
+  const box=document.getElementById("ms"),dev=document.getElementById("s-device"),body=document.getElementById("ms-body");
+  if(!box||!dev||!body)return;
+  const on=msOn();
+  box.hidden=!on;document.body.classList.toggle("mset",on);
+  if(!on){dev.hidden=false;return;}
+  if(!MSMONTH)MSMONTH=today().slice(0,7);
+  document.querySelectorAll("#ms-seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===MSPAGE)));
+  dev.hidden=MSPAGE!=="device";
+  if(MSPAGE==="device"){body.innerHTML="";msBar();return;}
+  if(!MS||force){
+    body.innerHTML='<div class="card mscard"><div class="mshd"><span class="sk" style="width:16ch"></span></div><div class="msrow"><span class="sk" style="width:22ch"></span><span class="sk" style="width:8ch"></span></div><div class="msrow"><span class="sk" style="width:26ch"></span><span class="sk" style="width:8ch"></span></div></div>';
+    try{await msLoad(force);}
+    catch(e){body.innerHTML=`<div class="card mscard"><div class="mshd">${MSERR==="update"?"This page arrives with the next backend update":"Couldn't read the settings"}</div><p class="note" style="text-align:left;margin:0 2px">${MSERR==="update"?"The labour budget and pay rates are saved in La Cuadrilla's own backend. It needs its update first, then this page fills in.":pESC(e.message)+' <button class="btn" id="ms-retry">Try again</button>'}</p></div>`;return;}
+  }
+  if(MSPAGE==="labour"){
+    body.innerHTML=msLabour();
+    if(!MSBUD[MSMONTH]){const m=MSMONTH;msBudLoad(m).then(()=>{if(MSMONTH===m&&MSPAGE==="labour"&&document.getElementById("v-settings").classList.contains("on"))msPaintLabour();})
+      .catch(e=>{const a=document.getElementById("ms-mstat");if(a&&MSMONTH===m)a.innerHTML=`<div class="msstat"><div class="f">Couldn't read the figures: ${pESC(e.message)}</div></div>`;});}
+  }else if(MSPAGE==="pay")body.innerHTML=msPay();
+  else body.innerHTML=msAccess();
+  msBar();
+}
+/* ---------- editing ---------- */
+{const body=document.getElementById("ms-body");
+document.getElementById("ms-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;MSPAGE=b.dataset.p;renderMset();});
+body.addEventListener("input",e=>{
+  const t=e.target;if(!MSW)return;const L=MSW.labour,v=msNum(t.value);
+  if(t.dataset.k==="month"){if(v==null||v<=0)delete L.months[MSMONTH];else L.months[MSMONTH]=Math.min(100,v);msPaintLabour();}
+  else if(t.dataset.k==="pct"){if(v!=null&&v>0){L.pct=Math.min(100,v);msPaintLabour();}}
+  else if(t.dataset.k==="week"){L.week=v!=null&&v>0?v:null;msPaintLabour();}
+  else if(t.dataset.wk){const k=t.dataset.wk,w=L.weeks[k]||{};if(v!=null&&v>0)w[t.dataset.f]=v;else delete w[t.dataset.f];
+    if(w.b==null&&w.s==null)delete L.weeks[k];else L.weeks[k]=w;msPaintLabour();}
+  else if(t.dataset.k==="std"){if(v!=null&&v>0){const cur=msPick(MSW.pay.standard,today());if(cur)cur.hourly=v;else MSW.pay.standard=[{from:"",hourly:v}];msPayHints();}}
+  else if(t.dataset.k==="salh"){if(v!=null&&v>0){MSW.pay.salHours=Math.min(80,v);msPayHints();}}
+  else if(t.id==="ms-q"){MSFILT=t.value;const pos=t.selectionStart;body.innerHTML=msPay();const q=document.getElementById("ms-q");if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}return;}
+  else if(t.dataset.pf==="amt"){const row=t.closest(".msp"),n=row.dataset.p,k=msKey(n);
+    const kind=row.querySelector('[data-pf="kind"]').value;const had=!!MSED[k];
+    MSED[k]=Object.assign({from:monday(today())},MSED[k]||{},{kind,amt:v});msApplyEdit(n);
+    if(!!MSED[k]!==had){const pos=t.selectionStart;body.innerHTML=msPay();const i=document.querySelector(`.msp[data-p="${CSS.escape(n)}"] [data-pf="amt"]`);if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}
+    else{const ph=row.querySelector(".ph");if(ph)ph.textContent=kind==="salary"&&v?"= £"+(v/52/(MSW.pay.salHours||45)).toFixed(2)+" an hour":kind==="hourly"?"an hour":"";}}
+  msBar();
+});
+body.addEventListener("change",e=>{
+  const t=e.target;if(!MSW)return;
+  if(t.dataset.pf==="kind"){const row=t.closest(".msp"),n=row.dataset.p,k=msKey(n),was=msPayNow(n,MS.settings);
+    MSED[k]=Object.assign({from:monday(today())},MSED[k]||{},{kind:t.value,amt:t.value===was.kind?was.amt:null});msApplyEdit(n);body.innerHTML=msPay();
+    const i=document.querySelector(`.msp[data-p="${CSS.escape(n)}"] [data-pf="amt"]`);if(i&&t.value!=="std")i.focus();}
+  else if(t.dataset.pf==="from"){const n=t.closest(".msp").dataset.p,k=msKey(n);if(MSED[k]){MSED[k].from=t.value||"";msApplyEdit(n);body.innerHTML=msPay();}}
+  msBar();
+});
+body.addEventListener("click",e=>{
+  const mm=e.target.closest("[data-mm]");
+  if(mm){MSMONTH=mm.dataset.mm==="0"?today().slice(0,7):msMonAdd(MSMONTH,+mm.dataset.mm);renderMset();return;}
+  const tg=e.target.closest(".seg[data-tg] button");
+  if(tg&&MSW){const k=tg.parentElement.dataset.tg;if(k==="kitchen")MSW.labour.kitchen=tg.dataset.v==="1";else MSW.labour.vat=tg.dataset.v;
+    tg.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===tg)));msPaintLabour();msBar();return;}
+  if(e.target.closest("#ms-retry")){renderMset(true);return;}
+  const al=e.target.closest('[data-pf="always"]');
+  if(al){const n=al.closest(".msp").dataset.p,k=msKey(n);if(MSED[k]){MSED[k].from=MSED[k].from?"":monday(today());msApplyEdit(n);body.innerHTML=msPay();msBar();}return;}
+  const fx=e.target.closest("[data-futx]");
+  if(fx){const n=fx.closest(".msp").dataset.p,k=msKey(n);const l=(MSW.pay.people[k]||[]).filter(r=>r.from!==fx.dataset.futx);if(l.length&&!(l.length===1&&l[0].std))MSW.pay.people[k]=l;else delete MSW.pay.people[k];body.innerHTML=msPay();msBar();return;}
+  const gx=e.target.closest("[data-gonex]");
+  if(gx){delete MSW.pay.people[gx.dataset.gonex];body.innerHTML=msPay();msBar();return;}
+  const sx=e.target.closest("[data-stdx]");
+  if(sx){MSW.pay.standard=MSW.pay.standard.filter(r=>r.from!==sx.dataset.stdx);body.innerHTML=msPay();msBar();return;}
+  if(e.target.closest("#ms-stdadd")){const v=msNum(document.getElementById("ms-stdn").value),f=document.getElementById("ms-stdf").value;
+    if(v==null||v<=0||!f){toast("Type the new rate and the date it starts");return;}
+    if(f<=today()){toast("Pick a date after today. To change today's rate, type over it above.");return;}
+    MSW.pay.standard=MSW.pay.standard.filter(r=>r.from!==f).concat([{from:f,hourly:v}]).sort((a,b)=>(a.from||"")<(b.from||"")?-1:1);body.innerHTML=msPay();msBar();}
+});
+document.getElementById("ms-undo").addEventListener("click",()=>{if(!MS)return;MSW=msCopy(MS.settings);MSED={};renderMset();toast("Changes discarded");});
+document.getElementById("ms-save").addEventListener("click",async()=>{
+  if(!MS||MSSAVING)return;
+  const bad=Object.keys(MSED).filter(k=>MSED[k].kind!=="std"&&!(MSED[k].amt>0));
+  if(bad.length){toast("Type an amount for "+bad[0].replace(/\b\w/g,c=>c.toUpperCase())+", or set them back to the standard rate");MSPAGE="pay";renderMset();return;}
+  if(!LIVE){toast("This is the sample. Nothing is saved.");return;}
+  MSSAVING=true;msBar();
+  try{
+    const r=await apiPost({fn:"settingssave",settings:MSW});
+    MS.settings=r.settings;MS.log=r.log||MS.log;MS.saved=true;MSW=msCopy(MS.settings);MSED={};
+    // every money figure in the app may have moved: drop what was cached and read again
+    MSBUD={};MONEY={};WKBUD={};try{INS=null;}catch(_){}
+    try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-wk-")===0).forEach(k=>localStorage.removeItem(k));}catch(_){}
+    toast("Saved");
+    if(ROTAMON)loadWeek(ROTAMON,SELECTED).catch(()=>{});
+  }catch(e){toast("Couldn't save: "+e.message);}
+  MSSAVING=false;renderMset();
+});
+}
+/* ---------- the week against its budget, on Today ---------- */
+function paintWeekBudget(){
+  const el=document.getElementById("wkbud");if(!el)return;
+  const mon=monday(today());
+  if(!(LIVE&&atLeast("mgr"))||ROTAMON!==mon||WKBUD[mon]===undefined){el.hidden=true;return;}
+  const days=Array.from({length:7},(_,i)=>addDays(mon,i)),ms=days.map(d=>moneyOf(d));
+  if(ms.some(m=>!m)){el.hidden=true;return;}
+  const plan=ms.reduce((u,m)=>u+(m.labour||0),0),b=WKBUD[mon];
+  el.hidden=false;
+  if(b==null){el.innerHTML=`<span class="k">This week</span><span class="t">The rota costs <b>${gbp(plan)}</b>. No labour budget is set for this week.</span><span class="go">Set it ›</span>`;return;}
+  const diff=plan-b;
+  el.innerHTML=`<span class="k">This week</span><span class="t">Rota <b>${gbp(plan)}</b> of a <b>${gbp(b)}</b> labour budget</span>${msChip(diff<=0?"g":"r",gbp(Math.abs(diff))+(diff<=0?" under":" over"))}
+    <span class="msbar${diff>0?" over":""}"><i style="width:${Math.min(100,b?plan/b*100:0)}%"></i></span>`;
+}
+{const go=()=>{MSPAGE="labour";MSMONTH=today().slice(0,7);show("settings");try{location.hash="settings"}catch(e){}};
+const wb=document.getElementById("wkbud");wb.addEventListener("click",go);wb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}
 </script>
 </body>
 </html>
