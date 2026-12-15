@@ -155,6 +155,16 @@ main{position:relative;z-index:1}
 .meta .new{color:var(--accent);font-weight:600}
 .szb{font:600 12px var(--body);padding:2px 9px;border-radius:999px;border:1px dashed rgba(244,196,48,.6);background:transparent;color:var(--accent);cursor:pointer}
 .szb.set{border-style:solid;border-color:var(--line);color:var(--fg)}
+.szb.edb{padding:6px 12px;margin:-4px 0}
+.meta .edited{color:var(--muted)}
+.edit{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.edit .in{max-width:440px;margin:0 auto;padding:18px 14px 48px}
+.edit .was{font-size:13px;color:var(--muted);margin:-4px 0 0;overflow-wrap:anywhere}
+.edit .hint{font-size:13px;color:var(--muted);margin:0}
+.edit .acts{flex-wrap:wrap}
+.edit .acts .back{margin-right:auto}
+.edit .types button{padding:10px 14px}
+body.editing{overflow:hidden}
 .tstrip{display:flex;gap:4px}
 .tstrip button{flex:1;height:30px;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.04);cursor:pointer;padding:0}
 .tstrip button i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(244,196,48,.5),rgba(244,196,48,.2));border-top:2px solid var(--accent)}
@@ -276,6 +286,7 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
       <span><b>Beer, softs, water:</b> single bottles or cans, not cases or dozens.</span>
       <span><b>Kegs:</b> full kegs plus your best guess of the open one (0.5 = half). <b>Litre lines:</b> litres left.</span>
       <span>Count each area separately. Totals across areas are added up for the report. All sizes are in ml.</span>
+      <span><b>Name not quite right?</b> Tap <b>Edit</b> on the product to give it a clearer name, move it to another group or change its size. Everything already counted stays with it.</span>
       <span><b>Not on the list?</b> Tap "Add a product", give it a name and a type, then count it like any other line.</span>
       <span><b>Scan:</b> tap 📷 Scan and point the camera at the barcode. The first time a bottle is scanned you tell it which product it is — after that, scanning brings the product up on its own, on every phone.</span>
     </div></details>
@@ -294,6 +305,8 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
 </main>
 
 <div class="vsheet" id="scsheet" hidden></div>
+
+<div class="edit" id="edit" hidden></div>
 
 <div class="setup" id="setup" hidden>
   <div class="in">
@@ -315,6 +328,11 @@ let QUEUE=[];try{QUEUE=JSON.parse(ls("cc-q")||"[]")}catch(e){QUEUE=[]}
 const S={db:null,user:null,uid:null,catalog:null,current:null,lines:{},area:null,group:null,showQ:true,view:"all",q:"",canWrite:true,unsubLines:null,pending:{},status:{},draft:{},local:{},added:[],form:null,sizes:{},sizeOpen:null,sizeDraft:"",tenthOpen:null};
 const $=id=>document.getElementById(id);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+/* Product edits (a clearer name, another group, another way of counting). Shared through the backend;
+   kept on this phone too so the list reads the same with no signal. The product id never changes,
+   so counts, sizes, barcodes and pictures stay attached. */
+let ED={};try{ED=JSON.parse(ls("cc-ed")||"{}")||{}}catch(e){ED={}}
+const EDSENT=new Set();
 S.area=null; // ask every time the page opens, so nobody counts into the wrong area
 
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -363,10 +381,21 @@ $("q").addEventListener("focus",()=>document.body.classList.remove("fold"));
 
 const TYPES=[["Spirit","b"],["Liqueur / aperitif","b"],["Wine","b"],["Beer","s"],["Soft / mixer","s"],["Bar prep","l"],["Other","b"]];
 const ADDED="11 Added on the night";
-function allItems(){
+function baseItems(){
   if(!S.catalog)return[];
   return S.catalog.items.concat(S.added.map(a=>({id:a.id,n:a.n,o:a.n,g:ADDED,s:a.s||null,u:a.u||"b",q:0,added:true,type:a.type})));
 }
+function baseItem(id){return baseItems().find(x=>x.id===id)}
+function hasEdit(e){return !!(e&&(e.n||e.g||e.u))}
+function withEdit(i){
+  const e=ED[i.id];if(!hasEdit(e))return i;
+  const o=Object.assign({},i);Reflect.deleteProperty(o,"vt");
+  if(e.n&&e.n!==i.n){o.n=e.n;o.o=(i.o||"")+" "+i.n} // the old name still finds it
+  if(e.g&&(e.g===ADDED||(S.catalog&&S.catalog.groups.includes(e.g))))o.g=e.g;
+  if(e.u&&UNIT[e.u])o.u=e.u;
+  o.ed=true;return o;
+}
+function allItems(){return baseItems().map(withEdit)}
 function itemById(id){return allItems().find(x=>x.id===id)}
 function visibleItems(){return allItems().filter(i=>S.showQ||i.q===0)}
 function sizeTxt(s){return s?(s>=10000?(s/1000)+"L":s+"ml"):""}
@@ -401,7 +430,7 @@ function setList(h){
 function render(){
   renderAreas();
   const items=visibleItems();
-  const groups=S.catalog?S.catalog.groups.concat(S.added.length?[ADDED]:[]):[];
+  const groups=S.catalog?S.catalog.groups.concat(items.some(i=>i.g===ADDED)?[ADDED]:[]):[];
   if(!S.group||!groups.includes(S.group))S.group=ls("bc-group")&&groups.includes(ls("bc-group"))?ls("bc-group"):groups[0];
   // chips
   $("chips").innerHTML=groups.map(g=>{const gi=items.filter(i=>i.g===g);const done=S.area?gi.filter(i=>lineFor(i.id,S.area)).length:0;
@@ -433,6 +462,7 @@ function render(){
     return;
   }
   rows=items.filter(i=>S.q?match(i):i.g===S.group);
+  if(!S.q&&rows.some(i=>i.ed))rows.sort((a,b)=>a.n.localeCompare(b.n,"en",{sensitivity:"base"}));
   if(S.view==="todo")rows=rows.filter(i=>!lineFor(i.id,S.area));
   if(!rows.length){list.innerHTML=`<div class="empty"><h2>${S.view==="todo"?"All counted here":"Nothing matches"}</h2>${S.view==="todo"?"Every line in this group has a number for this area.":"Try another word, or add it with the button below if it isn't on the list."}</div>`;return}
   const headName=S.q?"Search results":S.group.replace(/^\d+\s/,"");
@@ -455,7 +485,7 @@ function rowHtml(i){
   const pimg=imgFor(i.id);
   const img=pimg?`<img class="rimg" src="${esc(pimg)}" data-o="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:"";
   const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Slide or tap at how full the open bottle of ${esc(i.n)} is">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
-  const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}`;
+  const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}${S.canWrite?`<button type="button" class="szb set edb" data-act="ed" aria-label="Edit ${esc(i.n)}">Edit</button>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
     <div class="rtop"><div><div class="pname">${esc(i.n)} <small class="pu">${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</small></div>
       <div class="meta">${metaBits}</div>
@@ -486,6 +516,7 @@ function commit(pid,parts){
 function setStatus(key,st){S.status[key]=st;const [pid]=key.split("~");const row=document.querySelector(`.row[data-p="${pid}"] .st`);if(row&&key.endsWith("~"+S.area))row.className="st "+st}
 function act(row,what,btn){
   const pid=row.dataset.p,key=pid+"~"+S.area;const cur=partsOf(lineFor(pid,S.area))||[];
+  if(what==="ed"){openEdit(pid);return}
   if(what==="sz"){S.sizeOpen=S.sizeOpen===pid?null:pid;S.sizeDraft="";render();return}
   if(what==="tenths"){S.tenthOpen=S.tenthOpen===pid?null:pid;render();return}
   if(what==="tn"){const v=Number(btn&&btn.dataset.v);if(!isFinite(v)||v<=0)return;S.tenthOpen=null;commit(pid,cur.filter(x=>x>0).concat([v]));return}
@@ -526,6 +557,73 @@ $("list").addEventListener("pointerup",e=>{
   commit(id,cur.filter(x=>x>0).concat([f]));
 });
 $("list").addEventListener("pointercancel",()=>{if(GA){GA.g.classList.remove("on");GA=null}});
+
+/* ---- Edit a product: name, group, how it is counted, size ---- */
+const UNITLBL={b:"Bottles and tenths",s:"Singles (bottles or cans)",k:"Kegs",l:"Litres left",kg:"Kg left"};
+function gname(g){return g===ADDED?"Added":g.replace(/^\d+\s/,"")}
+function curSize(i){const d=S.sizes[i.id];return (d&&d.ml)||i.s||null}
+function openEdit(pid){
+  const i=itemById(pid);if(!i||!S.canWrite)return;
+  const sz=curSize(i);
+  S.edit={pid,n:i.n,g:i.g,u:i.u,s:sz?String(sz):"",err:"",y:window.scrollY};
+  renderEdit();const n=$("en");if(n){try{n.focus({preventScroll:true})}catch(e){}}
+}
+function closeEdit(){const y=S.edit?S.edit.y:null;S.edit=null;renderEdit();if(y!==null)window.scrollTo({top:y})}
+function renderEdit(){
+  const w=$("edit"),f=S.edit;
+  if(!f){w.hidden=true;w.innerHTML="";document.body.classList.remove("editing");return}
+  const b=baseItem(f.pid);if(!b){S.edit=null;w.hidden=true;w.innerHTML="";return}
+  const groups=(S.catalog?S.catalog.groups:[]).concat(b.added||f.g===ADDED?[ADDED]:[]);
+  const nbc=Object.keys(BC).filter(c=>BC[c]===f.pid).length;
+  const changed=hasEdit(ED[f.pid]);
+  w.innerHTML=`<div class="in"><div class="addp" role="dialog" aria-modal="true" aria-labelledby="edh">
+    <h2 id="edh">Edit product</h2>
+    <p class="was">${b.added?"Added on the night as":"On the stock sheet"}: ${esc(b.o||b.n)}</p>
+    <label class="f">Name<input id="en" autocomplete="off" autocapitalize="words" value="${esc(f.n)}" placeholder="e.g. Ocho Blanco 2023, Los Patos"></label>
+    <div class="f" style="display:grid;gap:6px;font-size:13px;color:var(--muted)">Group<div class="types" id="eg">${groups.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${f.g===g}">${esc(gname(g))}</button>`).join("")}</div></div>
+    <label class="f">How do we count it?<select id="eu">${Object.entries(UNITLBL).map(([k,v])=>`<option value="${k}" ${f.u===k?"selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Size in ml<input id="es" inputmode="numeric" autocomplete="off" value="${esc(f.s)}" placeholder="e.g. 700"></label>
+    <p class="hint">${nbc?`${nbc} barcode${nbc===1?"":"s"} saved for this product. `:"No barcode saved yet. "}To add one, scan the bottle and pick this product.</p>
+    <p class="hint">The new name shows on every phone. Counts, barcodes and the picture stay with the product.</p>
+    ${f.err?`<div class="err" role="alert">${esc(f.err)}</div>`:""}
+    <div class="acts">${changed?`<button type="button" class="back" id="eback">Back to the original</button>`:""}<button type="button" id="ecancel">Cancel</button><button type="button" class="go" id="esave">Save</button></div></div></div>`;
+  w.hidden=false;document.body.classList.add("editing");
+}
+function saveEdit(){
+  const f=S.edit;if(!f)return;const b=baseItem(f.pid);if(!b){closeEdit();return}
+  const n=f.n.trim().replace(/\s+/g," ");const sz=f.s.trim()===""?null:Number(f.s.replace(",","."));
+  const fail=(m,id)=>{f.err=m;renderEdit();const x=$(id);if(x)x.focus()};
+  if(n.length<2)return fail("Type the product's name.","en");
+  if(sz!==null&&(!isFinite(sz)||sz<20||sz>60000))return fail("Size should be a number of ml, like 700.","es");
+  const same=allItems().find(i=>i.id!==f.pid&&i.n.toLowerCase()===n.toLowerCase());
+  if(same)return fail(`"${same.n}" is already on the list. Pick a name that tells the two apart.`,"en");
+  const at=new Date().toISOString();
+  const e={n:n!==b.n?n:"",g:f.g!==b.g?f.g:"",u:f.u!==b.u?f.u:""};
+  const old=ED[f.pid]||{n:"",g:"",u:""};
+  if(e.n!==(old.n||"")||e.g!==(old.g||"")||e.u!==(old.u||"")){
+    ED[f.pid]={n:e.n,g:e.g,u:e.u,at};ls("cc-ed",JSON.stringify(ED));
+    QUEUE=QUEUE.filter(w=>!(w.t==="product"&&w.pid===f.pid));
+    QUEUE.push({t:"product",pid:f.pid,n:e.n,g:e.g,u:e.u,by:API.name||"",at});
+  }
+  const it=itemById(f.pid);
+  if(sz!==null&&Math.round(sz)!==curSize(it)){
+    S.sizes[f.pid]={ml:Math.round(sz),by:API.name||null,at};
+    QUEUE.push({t:"size",pid:f.pid,ml:Math.round(sz),by:API.name||"",at});
+  }
+  ls("cc-q",JSON.stringify(QUEUE));renderConn();syncSoon(700);
+  closeEdit();render();
+}
+$("edit").addEventListener("input",e=>{if(!S.edit)return;if(e.target.id==="en")S.edit.n=e.target.value;if(e.target.id==="es")S.edit.s=e.target.value});
+$("edit").addEventListener("change",e=>{if(S.edit&&e.target.id==="eu")S.edit.u=e.target.value});
+$("edit").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="en"||e.target.id==="es")){e.preventDefault();saveEdit()}if(e.key==="Escape")closeEdit()});
+$("edit").addEventListener("click",e=>{
+  const f=S.edit;if(!f)return;
+  const g=e.target.closest("[data-g]");
+  if(g){f.g=g.dataset.g;f.err="";renderEdit();return}
+  if(e.target.id==="ecancel"){closeEdit();return}
+  if(e.target.id==="esave"){saveEdit();return}
+  if(e.target.id==="eback"){const b=baseItem(f.pid);if(b){f.n=b.n;f.g=b.g;f.u=b.u;f.err="";renderEdit()}return}
+});
 
 function renderForm(){
   const w=$("addwrap");const f=S.form;
@@ -612,6 +710,18 @@ function applyServer(d,confirmed){
   S.added=(d.added||[]).filter(a=>a&&a.n).map(a=>({id:a.id,n:a.n,type:a.type,u:a.u||"b",s:a.s?Number(a.s):null}));
   const sz={};(d.sizes||[]).forEach(x=>{if(x&&x.pid&&x.ml)sz[x.pid]={ml:Number(x.ml)}});S.sizes=sz;
   if(Array.isArray(d.barcodes)){const bc={};d.barcodes.forEach(x=>{if(x&&x.code&&x.pid)bc[bcKey(x.code)]=x.pid});const pend=QUEUE.filter(w=>w.t==="barcode");const miss=Object.keys(BC).filter(c=>!bc[c]&&!pend.some(w=>bcKey(w.code)===c));BC=Object.assign({},BC,bc);pend.forEach(w=>{BC[bcKey(w.code)]=w.pid});try{ls("cc-bc",JSON.stringify(BC))}catch(e){}if(miss.length){const at=new Date().toISOString();miss.forEach(c=>QUEUE.push({t:"barcode",code:c,pid:BC[c],by:API.name||"",at}));try{ls("cc-q",JSON.stringify(QUEUE))}catch(e){}syncSoon(1500)}}
+  if(Array.isArray(d.products)){
+    // the shared list is the source of truth; edits still queued on this phone sit on top of it
+    const sv={};d.products.forEach(x=>{if(x&&x.pid)sv[String(x.pid)]={n:String(x.n==null?"":x.n),g:String(x.g==null?"":x.g),u:String(x.u==null?"":x.u),at:String(x.at==null?"":x.at)}});
+    const pend=QUEUE.filter(w=>w.t==="product");
+    // an edit made on this phone before the backend could keep it: send it once
+    const miss=Object.keys(ED).filter(p=>hasEdit(ED[p])&&!sv[p]&&!EDSENT.has(p)&&!pend.some(w=>w.pid===p));
+    const mine={};miss.forEach(p=>{mine[p]=ED[p]});
+    ED=Object.assign({},sv,mine);pend.forEach(w=>{ED[w.pid]={n:w.n||"",g:w.g||"",u:w.u||"",at:w.at||""}});
+    try{ls("cc-ed",JSON.stringify(ED))}catch(e){}
+    if(miss.length){miss.forEach(p=>{EDSENT.add(p);QUEUE.push({t:"product",pid:p,n:ED[p].n||"",g:ED[p].g||"",u:ED[p].u||"",by:API.name||"",at:ED[p].at||new Date().toISOString()})});try{ls("cc-q",JSON.stringify(QUEUE))}catch(e){}syncSoon(1500)}
+    if(S.edit&&!baseItem(S.edit.pid))S.edit=null;
+  }
   // confirmed writes: mark their rows saved, unless a newer write for the same line is still queued
   const pending=new Set(QUEUE.filter(w=>w.t==="line").map(w=>w.key));
   (confirmed||[]).forEach(w=>{
