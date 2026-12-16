@@ -5,6 +5,8 @@ window.TODAY={
 "why": "Sold since the 9 Dec count, plus what was delivered",
 "notes": {
 "Amxq28xbc7qf9": "★ Sold since 9 Dec",
+"Amxq2fys8mo9j": "★ Sold since 9 Dec",
+"Amxq2gkvrb3y2": "Sold since 9 Dec",
 "P066": "★ Sold since 9 Dec · delivered 9 Dec",
 "Amx7nnhrj37mr": "★ Sold since 9 Dec · delivered 9 Dec",
 "P032": "Sold since 9 Dec",
@@ -117,6 +119,9 @@ window.TODAY={
 "P259": "Delivered 11 Dec, not sold",
 "P283": "Delivered today, if it has arrived, not sold",
 "P333": "Delivered today, if it has arrived, not sold",
+"Amxq2ltwp9sqf": "Sold since 9 Dec",
+"Amxq2mlwb3gdg": "Sold since 9 Dec",
+"Amxq2n5o10b3q": "Sold since 9 Dec",
 "Amxq2dj365y11": "Sold since 9 Dec",
 "Amxq2e7ymyz35": "Sold since 9 Dec",
 "Amxq2evmn2q51": "Sold since 9 Dec"
@@ -124,14 +129,6 @@ window.TODAY={
 "other": [
 {
 "n": "White pre-batch",
-"w": "Sold since 9 Dec"
-},
-{
-"n": "Palomita pre-batch",
-"w": "Sold since 9 Dec"
-},
-{
-"n": "Coqueta pre-batch",
 "w": "Sold since 9 Dec"
 },
 {
