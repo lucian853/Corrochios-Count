@@ -221,6 +221,7 @@ body.hasvoice main .wrap{padding-bottom:360px}
 .tbar span{position:relative;font:600 13px var(--body);color:var(--fg)}
 .vlangb{font:700 13px var(--body);height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 #scv{width:100%;max-height:34vh;border-radius:14px;background:#000;object-fit:cover}
+#scv.tall{object-fit:contain;max-height:40vh} /* an upright camera picture is shown whole, not cropped to the wide box (Android) */
 .scimg{float:right;width:104px;height:104px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 6px 10px}
 .scimg.cut{background:transparent;border:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 #scq{flex:1;width:auto;min-width:0;text-align:left;font:16px var(--body);padding:0 12px}
@@ -998,6 +999,7 @@ function renderScan(){
     <div class="vhint err" id="scerr" hidden></div>
     <div class="vhint" id="scst">Point the camera at the barcode on the bottle.</div>
     <div id="scres"></div>`;
+    $("scv").addEventListener("loadedmetadata",e=>scFit(e.target));
   }
   const area=AREAS.find(a=>a.id===S.area);const sa=document.getElementById("scarea");if(sa)sa.textContent=area?area.n:"";
   const er=document.getElementById("scerr");er.hidden=!SC.err;er.textContent=SC.err;
@@ -1035,6 +1037,15 @@ async function offLookup(code){
     else SC.lookup=null;
   }catch(e){if(SC.code===code)SC.lookup=null}
   if(SC.code===code)renderScan();
+}
+// Fit the camera picture: widest zoom the camera allows, and an upright picture is shown whole.
+// Some Android phones open the camera zoomed in, and an upright picture cropped to the wide box looks zoomed in again.
+function scFit(v){
+  try{const t=v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0];
+    const c=t&&t.getCapabilities?t.getCapabilities():{};
+    if(c&&c.zoom&&typeof c.zoom.min==="number"){const st=t.getSettings?t.getSettings():{};if(st.zoom===undefined||st.zoom>c.zoom.min)t.applyConstraints({advanced:[{zoom:c.zoom.min}]}).catch(()=>{})}
+  }catch(e){}
+  v.classList.toggle("tall",v.videoHeight>v.videoWidth);
 }
 const SC_CAM={audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}};
 async function scStartNative(){
