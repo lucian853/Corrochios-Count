@@ -1068,7 +1068,7 @@ function scFit(v){
     if(c&&Array.isArray(c.focusMode)&&c.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
     scLens(t);
   }catch(e){}
-  v.classList.toggle("tall",v.videoHeight>v.videoWidth);
+  v.classList.remove("tall"); // back to the old look on every phone: the picture fills the wide box (Lucian 16 Dec)
 }
 // Which back camera. Phones with several back lenses can hand the browser the zoom lens first (blurry, magnified).
 // On Android the main lens is "camera2 0"; if another one opened, switch to it once. "Switch camera" cycles the
