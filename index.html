@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Mr B">
 <script src="catalog.js"></script>
 <script src="catalog-images.js"></script>
+<script src="today.js"></script>
 <script src="scanner.js" defer></script>
 <script src="ocr/tesseract.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,10 +85,15 @@ body.picking .progress,body.picking .chips,body.picking .tools,body.picking .vie
 .sgnone{padding:10px 12px;color:var(--muted);font:500 14px var(--body)}
 .tools input[type=search]{flex:1 1 160px;min-width:0;font:16px var(--body);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
-.views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);padding:4px;box-shadow:none}
+.views{display:grid;grid-template-columns:repeat(var(--vn,3),1fr);gap:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);padding:4px;box-shadow:none}
 .views button{font:600 14px var(--body);padding:9px 4px;border:0;border-left:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:999px;transition:transform .12s var(--eo)}
 .views button:active{transform:scale(.96)}
 .views button[aria-pressed="true"]{background:var(--glass2);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.views #vtoday[aria-pressed="false"]{color:var(--gold,#F4C430)}
+.why{display:block;font:500 12.5px/1.35 var(--body);color:var(--muted);margin-top:3px}
+.why b{color:var(--gold,#F4C430);font-weight:700}
+.tnote{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:500 14px/1.4 var(--body)}
+.tnote ul{margin:6px 0 0;padding-left:18px}.tnote li{margin:3px 0}.tnote small{color:var(--muted)}
 .views small{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
 .ghead.sub{font:600 13px var(--body);border-bottom:1px solid var(--line);color:var(--muted);padding-block:8px}
 main .wrap{padding-block:12px 40px;display:grid;gap:14px}
@@ -269,6 +275,7 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
       <label class="tog"><input type="checkbox" id="showq"> 3-monthly lines</label>
     </div>
     <div class="views" id="views" role="group" aria-label="Show">
+      <button type="button" data-v="today" id="vtoday" aria-pressed="false" hidden>Today <small id="todayn"></small></button>
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="todo" aria-pressed="false">Not counted</button>
       <button type="button" data-v="done" aria-pressed="false">Counted <small id="donen"></small></button>
@@ -344,8 +351,8 @@ function renderAreas(){
   document.body.classList.toggle("picking",!S.area);
   $("areas").innerHTML=S.area?`<div class="here"><b>${esc(AREAS.find(a=>a.id===S.area).n)} count</b><button type="button" id="chg">Change area</button></div>`:"";
 }
-$("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.view="all";render();window.scrollTo({top:0})}});
-$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view="all";render();window.scrollTo({top:0})});
+$("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.view=todayOn()?"today":"all";render();window.scrollTo({top:0})}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view=todayOn()?"today":"all";render();window.scrollTo({top:0})});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.group=b.dataset.g;ls("bc-group",S.group);render();window.scrollTo({top:0})});
 function hideSugg(){const sg=$("sugg");sg.hidden=true;sg.innerHTML=""}
 function renderSugg(v){
@@ -399,6 +406,8 @@ function withEdit(i){
 }
 function allItems(){return baseItems().map(withEdit)}
 function itemById(id){return allItems().find(x=>x.id===id)}
+function todayOn(){const T=window.TODAY;return !!(T&&T.notes&&S.current&&S.current.countId===T.countId)}
+function todayNote(id){return todayOn()?window.TODAY.notes[id]||null:null}
 function visibleItems(){return allItems().filter(i=>S.showQ||i.q===0)}
 function sizeTxt(s){return s?(s>=10000?(s/1000)+"L":s+"ml"):""}
 function lineFor(pid,area){const k=pid+"~"+area;if(k in S.local)return S.local[k].line||undefined;return S.lines[k]}
@@ -451,6 +460,7 @@ function render(){
   if(!S.catalog||!S.current){list.innerHTML=`<div class="empty"><h2>No count is open yet</h2>Once the product list and the count date are loaded, every product appears here in its group, ready to count.</div>`;return}
   if(!S.area){list.innerHTML=`<div class="pick"><img class="pickart" src="sketch.jpg" alt="">`+`<h2>What are you counting now?</h2><p>Pick the place you're standing in. Everything you type goes into that area's count until you change it.</p>${AREAS.map(a=>{const n=items.filter(i=>lineFor(i.id,a.id)).length;return `<button type="button" data-pick="${a.id}"><span>${esc(a.n)}${a.d?` <small>· ${esc(a.d)}</small>`:""}</span><small>${n?n+" counted":(S.loaded?"not started":"loading…")}</small></button>`}).join("")}</div>`;return}
   if(!S.canWrite)msg.innerHTML=`<div class="note"><b>View only</b>You can see the count but not type into it. Ask Lucian to share the page with you as a Contributor.</div>`;
+  const tOn=todayOn();$("vtoday").hidden=!tOn;$("views").style.setProperty("--vn",tOn?4:3);if(!tOn&&S.view==="today")S.view="all";
   document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.view)));
   $("donen").textContent=S.area?`(${items.filter(i=>lineFor(i.id,S.area)).length})`:"";
   const match=i=>i.n.toLowerCase().includes(S.q)||i.o.toLowerCase().includes(S.q);
@@ -463,6 +473,16 @@ function render(){
     list.innerHTML=`<div class="list"><div class="ghead"><span>Counted in ${esc(AREAS.find(a=>a.id===S.area).n)}</span><small>${rows.length} lines</small></div>${gs.map(g=>`<div class="ghead sub">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}</div>`+rows.filter(i=>i.g===g).map(rowHtml).join("")).join("")}</div>`;
     return;
   }
+  if(S.view==="today"&&!S.q){
+    // everything sold since the last count, plus deliveries, all groups together
+    const T=window.TODAY;const tr=allItems().filter(i=>T.notes[i.id]);const left=tr.filter(i=>!lineFor(i.id,S.area));
+    $("todayn").textContent=`(${tr.length-left.length}/${tr.length})`;
+    const gs=[...new Set(tr.map(i=>i.g))];
+    const other=(T.other||[]).length?`<div class="tnote"><b>Not in Mr B yet</b> <small>(add with + if you find them, or check the note)</small><ul>${T.other.map(o=>`<li><b>${esc(o.n)}</b> <small>${esc(o.w)}</small></li>`).join("")}</ul></div>`:"";
+    list.innerHTML=`<div class="list"><div class="ghead"><span>${esc(T.title)}</span><small>${tr.length-left.length} of ${tr.length} counted here</small></div><div class="why" style="padding:8px 16px">${esc(T.why)}. Count each one in every area it sits in. ★ = big seller.</div>${gs.map(g=>`<div class="ghead sub">${esc(g===ADDED?"Added":g.replace(/^\d+\s/,""))}</div>`+tr.filter(i=>i.g===g).sort((a,b)=>(T.notes[a.id][0]==="★"?0:1)-(T.notes[b.id][0]==="★"?0:1)).map(rowHtml).join("")).join("")}</div>${other}`;
+    return;
+  }
+  if(todayOn()){const T=window.TODAY;const tr=allItems().filter(i=>T.notes[i.id]);$("todayn").textContent=`(${tr.filter(i=>lineFor(i.id,S.area)).length}/${tr.length})`}
   rows=items.filter(i=>S.q?match(i):i.g===S.group);
   if(!S.q&&rows.some(i=>i.ed))rows.sort((a,b)=>a.n.localeCompare(b.n,"en",{sensitivity:"base"}));
   if(S.view==="todo")rows=rows.filter(i=>!lineFor(i.id,S.area));
@@ -490,7 +510,7 @@ function rowHtml(i){
   const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}${S.canWrite?`<button type="button" class="szb set edb" data-act="ed" aria-label="Edit ${esc(i.n)}">Edit</button>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
     <div class="rtop"><div><div class="pname">${esc(i.n)} <small class="pu">${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</small></div>
-      <div class="meta">${metaBits}</div>
+      <div class="meta">${metaBits}</div>${todayNote(i.id)?`<small class="why">${todayNote(i.id).startsWith("★")?"<b>★</b> "+esc(todayNote(i.id).slice(2)):esc(todayNote(i.id))}</small>`:""}
       ${counted&&total>0?`<div class="parts">${parts.map((x,j)=>`<button type="button" class="pt" data-act="rm" data-j="${j}" aria-label="Remove ${fmt(x)}" ${dis}>${fmt(x)} <span aria-hidden="true">×</span></button>`).join('<span class="plus">+</span>')}${parts.length>1?` <span class="eq">= ${fmt(total)}</span>`:""}</div>`:""}</div>
       ${rimg}</div>${szPick}
     <div class="entry"><span class="st ${st}" title="${st}"></span>
