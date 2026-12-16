@@ -191,6 +191,7 @@ body.hasvoice main .wrap{padding-bottom:360px}
 .vhead{display:flex;align-items:center;gap:10px}
 .vhead b{font-family:var(--display);font-weight:700;font-size:16px}
 .vhead span{color:var(--muted);font-size:13px;flex:1}
+.vhead .sccam{width:auto;padding:0 12px;font-size:13px;min-height:44px}
 .vhead button{font:600 15px var(--body);width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .vrow{display:flex;gap:8px}
 .vspeak{flex:none;font:700 15px var(--body);padding:0 16px;height:44px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink);cursor:pointer}
@@ -994,7 +995,7 @@ function renderScan(){
   sh.hidden=false;
   if(!SC.skel){
     SC.skel=true;
-    sh.innerHTML=`<div class="vhead"><b>Scan the barcode</b><span id="scarea"></span><button type="button" id="scclose" aria-label="Close the scanner">✕</button></div>
+    sh.innerHTML=`<div class="vhead"><b>Scan the barcode</b><span id="scarea"></span><button type="button" id="sccam" class="sccam" hidden>Switch camera</button><button type="button" id="scclose" aria-label="Close the scanner">✕</button></div>
     <video id="scv" playsinline muted></video>
     <div class="vhint err" id="scerr" hidden></div>
     <div class="vhint" id="scst">Point the camera at the barcode on the bottle.</div>
@@ -1044,8 +1045,38 @@ function scFit(v){
   try{const t=v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0];
     const c=t&&t.getCapabilities?t.getCapabilities():{};
     if(c&&c.zoom&&typeof c.zoom.min==="number"){const st=t.getSettings?t.getSettings():{};if(st.zoom===undefined||st.zoom>c.zoom.min)t.applyConstraints({advanced:[{zoom:c.zoom.min}]}).catch(()=>{})}
+    if(c&&Array.isArray(c.focusMode)&&c.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
+    scLens(t);
   }catch(e){}
   v.classList.toggle("tall",v.videoHeight>v.videoWidth);
+}
+// Which back camera. Phones with several back lenses can hand the browser the zoom lens first (blurry, magnified).
+// On Android the main lens is "camera2 0"; if another one opened, switch to it once. "Switch camera" cycles the
+// back lenses and the phone remembers the pick (cc-cam).
+let SC_DEV=null;
+function scBackCams(list){return list.filter(d=>d.kind==="videoinput"&&/back|rear|environment/i.test(d.label||""))}
+async function scLens(t){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+  let cams=[];try{cams=scBackCams(await navigator.mediaDevices.enumerateDevices())}catch(e){return}
+  SC.cams=cams;const b=document.getElementById("sccam");if(b)b.hidden=cams.length<2;
+  if(SC.lensDone||ls("cc-cam")||SC_DEV||cams.length<2)return;
+  SC.lensDone=true;
+  const main=cams.find(d=>/camera2 0\b/i.test(d.label));
+  const cur=t&&t.getSettings?t.getSettings().deviceId:null;
+  if(main&&cur&&cur!==main.deviceId){SC_DEV=main.deviceId;scRestart()}
+}
+function scCam(){
+  const id=ls("cc-cam")||SC_DEV;
+  return id?{audio:false,video:{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}}:SC_CAM;
+}
+function scCamFailed(){if(ls("cc-cam")||SC_DEV){try{localStorage.removeItem("cc-cam")}catch(e){}SC_DEV=null;SC.lensDone=true;return true}return false}
+function scRestart(){if(!SC.open)return;scStop();scStart()}
+function scNextCam(){
+  const cams=SC.cams||[];if(cams.length<2)return;
+  const v=document.getElementById("scv");const t=v&&v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0];
+  const cur=(t&&t.getSettings?t.getSettings().deviceId:null)||ls("cc-cam")||SC_DEV;
+  const i=cams.findIndex(d=>d.deviceId===cur);const next=cams[(i+1)%cams.length];
+  ls("cc-cam",next.deviceId);SC_DEV=next.deviceId;SC.lensDone=true;scRestart();
 }
 const SC_CAM={audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}};
 async function scStartNative(){
@@ -1053,7 +1084,10 @@ async function scStartNative(){
   const want=["ean_13","ean_8","upc_a","upc_e","code_128"].filter(f=>fmts.includes(f));
   if(!want.includes("ean_13"))throw new Error("no ean");
   const det=new window.BarcodeDetector({formats:want});
-  const stream=await navigator.mediaDevices.getUserMedia(SC_CAM);
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia(scCam())}
+  catch(e){if(!scCamFailed())throw e;stream=await navigator.mediaDevices.getUserMedia(SC_CAM)}
+  if(!SC.open){stream.getTracks().forEach(t=>t.stop());return}
   const v=document.getElementById("scv");v.srcObject=stream;await v.play();
   SC.native={stream,on:true};
   const loop=async()=>{
@@ -1068,8 +1102,10 @@ function scStartZX(){
     const hints=new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128]);
     SC.reader=new ZXing.BrowserMultiFormatReader(hints,80);
-    SC.reader.decodeFromConstraints(SC_CAM,"scv",(res,err)=>{if(res)bcFound(res.getText())})
-      .catch(e=>{SC.err="The camera didn't open. In Safari: aA → Website Settings → Camera → Allow, then try again.";renderScan()});
+    const r=SC.reader,cb=(res,err)=>{if(res)bcFound(res.getText())};
+    r.decodeFromConstraints(scCam(),"scv",cb)
+      .catch(e=>{if(SC.reader!==r)return;if(scCamFailed())return r.decodeFromConstraints(SC_CAM,"scv",cb);throw e})
+      .catch(e=>{if(SC.reader!==r)return;SC.err="The camera didn't open. In Safari: aA → Website Settings → Camera → Allow, then try again.";renderScan()});
   }catch(e){SC.err="Scanning doesn't work in this browser.";renderScan()}
 }
 function scStart(){
@@ -1083,11 +1119,13 @@ function scStop(){
 }
 $("scbtn").addEventListener("click",()=>{
   SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";
+  SC.lensDone=false;
   renderScan();scStart();
 });
 $("scsheet").addEventListener("click",e=>{
   const id=e.target.id;
   if(id==="scclose"){SC.open=false;renderScan();return}
+  if(id==="sccam"){scNextCam();return}
   if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";SC.lookup=null;SC.lookupRes=null;if(SC.code)offLookup(SC.code);renderScan();return}
   if(id==="scaddnew"||e.target.closest("[data-scaddoff]")){
     if(!SC.code)return;
