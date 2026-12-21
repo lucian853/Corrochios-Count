@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="icon-64.png">
 <title>La Cuadrilla</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Fraunces:ital,opsz,wght@1,9..144,560&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Fraunces:ital,opsz,wght@1,9..144,560&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0A0A10; --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.085);
@@ -878,7 +878,7 @@ html[data-theme^=ledger] body.sample .badge:not(.live){background:var(--accg);co
 body.emp .tab.emp{display:flex}
 body.emp .tab[data-v="tonight"],body.emp #tab-rota,body.emp .ngroup,body.emp #me-hero{display:none!important}
 body.emp:not(.sample) #gear{display:none}
-#v-home [hidden],#v-sched [hidden],#v-me>[hidden]{display:none!important}
+#v-home [hidden],#v-sched [hidden],#v-me>[hidden],#plan-h[hidden],#f-plan[hidden]{display:none!important}
 h2.sec.ns{cursor:default}
 #v-home .greet{margin-bottom:14px}
 .herocard.eclock{display:block;padding:20px 18px 18px;cursor:default;margin-bottom:14px}
@@ -1156,6 +1156,10 @@ html[data-theme^=ledger] .pt b{font-size:11.5px}
     <div class="greet" id="eh-greet"></div>
     <div class="herocard eclock" id="eh-clock"></div>
     <div class="card" id="eh-news" hidden></div>
+    <h2 class="sec ns" id="eh-plan-h" hidden>Your station today</h2>
+    <div class="card" id="eh-plan" hidden></div>
+    <h2 class="sec ns" id="eh-planset-h" hidden>Set the kitchen plan</h2>
+    <div class="card" id="eh-planset" hidden></div>
     <h2 class="sec ns" id="eh-with-h" hidden>On with you today</h2>
     <div class="card" id="eh-with" hidden></div>
     <h2 class="sec ns">Coming up</h2>
@@ -1178,6 +1182,8 @@ html[data-theme^=ledger] .pt b{font-size:11.5px}
     <div class="wkbud" id="wkbud" role="button" tabindex="0" hidden></div>
     <h2 id="alerts-h" class="sec" data-f="alerts">Needs you <span class="nbad" id="needs-n" style="margin-left:8px"></span><i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-alerts"><div><div class="card" id="alerts"></div></div></div>
+    <h2 id="plan-h" class="sec" data-f="plan">Kitchen plan <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
+    <div class="fold" id="f-plan"><div><div class="card" id="pl-card"></div></div></div>
     <h2 id="tonight-h" class="sec" data-f="tonight">Who's in today <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-tonight"><div><div class="card" id="tonight"></div></div></div>
   </section>
@@ -1353,7 +1359,7 @@ html[data-theme^=ledger] .pt b{font-size:11.5px}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.30 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.31 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1450,6 +1456,7 @@ html[data-theme^=ledger] .pt b{font-size:11.5px}
  </div>
 </div>
 
+<script src="plan.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -1596,6 +1603,7 @@ function renderAll(focusDate){
   if(document.getElementById("v-build").classList.contains("on"))bSync();
   if(document.getElementById("v-insights").classList.contains("on")&&typeof renderInsights==="function")renderInsights();
   if(document.getElementById("v-settings").classList.contains("on")&&typeof renderMset==="function")renderMset();
+  if(window.PLAN)PLAN.paint();
 }
 let MONEY={},WKBUD={};
 let ROTAMON=null;
@@ -1606,17 +1614,17 @@ function cacheSet(k,v){try{localStorage.setItem("cuadrilla-cache-"+k,JSON.string
 async function loadWeek(mon,focus){
   ROTAMON=mon;
   const c=cacheGet("wk-"+mon);
-  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;
+  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;if(window.PLAN)PLAN.setWeek(c);
     SELECTED=(focus&&WEEK[focus])?focus:mon;renderAll(SELECTED);}
-  let days=null,money=null,budget;
-  try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;if(p.team)setTeam(p.team);}
+  let days=null,money=null,budget,plans,canPlan;
+  try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;if(p.team)setTeam(p.team);plans=p.plans;canPlan=p.canPlan;if(window.PLAN)PLAN.setWeek(p);}
   catch(e){/* older backend: fall through to fn=week */}
   if(!days)days=await api({fn:"week",start:mon});
   if(ROTAMON!==mon)return; // they moved on while this loaded
   WEEK=days;
   if(money)Object.assign(MONEY,money);
   if(budget!==undefined)WKBUD[mon]=budget;
-  cacheSet("wk-"+mon,{days:days,money:money||null,budget:budget});
+  cacheSet("wk-"+mon,{days:days,money:money||null,budget:budget,plans:plans,canPlan:canPlan});
   SELECTED=(focus&&WEEK[focus])?focus:mon;
   renderAll(SELECTED);
 }
@@ -2295,7 +2303,7 @@ function renderMe(){
     const h=hourOf(s.end,s.date)-hourOf(s.start,s.date);
     return `<div class="mwk" data-sref="${s.date}|${s._i}"><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
       <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div>
-      <div class="d">${s.comment||s.area||""}</div></div>
+      <div class="d">${s.comment||s.area||""}</div>${window.PLAN?PLAN.tag(s.date):""}</div>
       <div class="hrs">${(+h.toFixed(1))} h</div>${s.date>=today()?`<button class="swp" data-swap="${s.date}" data-desc="${venueOf(s)} ${fmtT(s.start)}–${fmtT(s.end)}" aria-label="Put this shift up for grabs" title="Can't make it? Put it up for grabs">${ic("swap")}</button>`:""}</div>`;}).join("")||'<p class="note" style="margin:6px;text-align:left">Nothing rostered for you this week.</p>')
     +(mine.length?`<div class="mrow" style="margin-top:4px"><b>${mine.length} shift${mine.length===1?"":"s"}</b><span class="r"><b style="color:var(--txt)">${tot.toFixed(1)} h</b></span></div>`:"");
   renderMyLeave(me);
@@ -2482,7 +2490,7 @@ function paintNext(mine){
   const len=s=>hourOf(s.end,s.date)-hourOf(s.start,s.date);
   const row=s=>{const dt=new Date(s.date+"T12:00:00Z");
     return `<div class="mwk" ${s.nw?'data-nw="1"':`data-sref="${s.date}|${s._i}"`}><div class="dd"><div class="dw">${DOW[(dt.getUTCDay()+6)%7]}</div><div class="dn">${dt.getUTCDate()}</div></div>
-      <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div><div class="d">${eEsc(s.comment||s.area||"")}</div></div>
+      <div class="inf"><div class="n"><span class="dot" style="background:${VCOL[venueOf(s)]||"var(--gold)"}"></span>${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div><div class="d">${eEsc(s.comment||s.area||"")}</div>${window.PLAN?PLAN.tag(s.date):""}</div>
       <div class="hrs">${fH(len(s))} h</div></div>`;};
   const tot=mine.reduce((t,s)=>t+len(s),0);
   el.innerHTML=(list.map(row).join("")||`<p class="note" style="margin:6px;text-align:left">Nothing else on the rota for you yet. Next week shows here as soon as it's published.</p>`)
@@ -2503,8 +2511,9 @@ async function empNextWeek(){
   if(!(LIVE&&CFG.who)||(NEXTAT&&Date.now()-NEXTAT<60000))return;NEXTAT=Date.now()||1;
   const mon=addDays(monday(today()),7),c=cacheGet("wk-"+mon);
   if(c&&c.days)NEXTWK=c.days;
-  try{const days=await api({fn:"week",start:mon});NEXTWK=days;cacheSet("wk-"+mon,{days:days,money:null});}catch(e){}
-  if(isEmp()&&(!ROTAMON||ROTAMON===monday(today()))){paintClockCard();paintNext(myShifts(WEEK));}
+  try{let days,pl;try{const p=await api({fn:"weekpack",start:mon});days=p.days;pl=p.plans;if(window.PLAN)PLAN.setWeek({plans:pl});}catch(e0){days=await api({fn:"week",start:mon});}
+    NEXTWK=days;cacheSet("wk-"+mon,{days:days,money:null,plans:pl});}catch(e){}
+  if(isEmp()&&(!ROTAMON||ROTAMON===monday(today()))){paintClockCard();paintNext(myShifts(WEEK));if(window.PLAN)PLAN.paint();}
 }
 function paintProfile(){
   const el=document.getElementById("emp-prof"),dev=document.getElementById("emp-dev");if(!el||!dev)return;
@@ -2738,7 +2747,7 @@ async function renderTimes(){
    `<div class="tile" data-tf="on" aria-pressed="${TFILTER==="on"}"><div class="k">On the clock now</div><div class="v"${on?' style="color:var(--good)"':''}>${on}</div><div class="s">${on?"working right now":"nobody clocked in"}</div></div>
     <div class="tile" data-tf="" aria-pressed="${TFILTER===""}"><div class="k">Sheets this day</div><div class="v">${ts.length}</div><div class="s">${hrs?fH(hrs)+" h worked":"—"}${toA?" · "+toA+" to approve":""}</div></div>
     <div class="tile"><div class="k">Late · no-shows</div><div class="v"${late||ns.length?' style="color:var(--warn)"':''}>${late} · ${ns.length}</div><div class="s">${late||ns.length?"against the rota":"everyone on time"}</div></div>`
-   +(atLeast("mgr")?`<div class="tile" data-go="insights"><div class="k">What the day cost</div><div class="v">${cost?(exact?"":"≈")+gbp(cost):"—"}</div><div class="s">${!fin.length?"once people clock out":exact?"approved, priced by Deputy":"≈ = estimate until approved"}</div></div>`
+   +(atLeast("mgr")?`<div class="tile" data-go="insights"><div class="k">What the day cost</div><div class="v">${cost?(exact?"":"≈")+gbp(cost):"—"}</div><div class="s">${!fin.length?"once people clock out":exact?"approved hours at our pay rates":"≈ = estimate until approved"}</div></div>`
      :`<div class="tile" data-tp="approve" style="cursor:pointer"><div class="k">To approve</div><div class="v"${toA?' style="color:var(--warn)"':''}>${toA}</div><div class="s">this day · tap for all</div></div>`);
   const act=document.getElementById("t-actions");
   const apIds=ts.filter(t=>!t.onClock&&!t.approved&&t.id).map(t=>t.id);
@@ -4441,7 +4450,19 @@ function msTeam(){
     <div class="mshd" style="margin-top:18px">Admin time <span class="sub">office hours before the floor</span></div>
     <div class="msrow"><span class="lb">Admin until<small>A listed manager's shift shows as Admin until this time, then as Manager. A shift that Deputy holds under ADMIN is always cut at this time.</small></span><span class="msin"><input type="time" id="ms-tuntil" value="${pESC(T.adminUntil||"")}" aria-label="Admin until"></span></div>
     <div class="msrow"><span class="lb">On these days<small>On the other days a manager's whole shift shows as Manager</small></span><div class="seg mstd" id="ms-tdays">${DN.map((d,i)=>`<button data-td="${i+1}" aria-pressed="${T.adminDays.indexOf(i+1)>=0}">${d}</button>`).join("")}</div></div>
-    ${T.adminUntil?"":'<p class="note" style="text-align:left;margin:8px 2px 0">Admin time is switched off, so every shift shows as one piece. Pick a time to switch it back on.</p>'}</div>`;
+    ${T.adminUntil?"":'<p class="note" style="text-align:left;margin:8px 2px 0">Admin time is switched off, so every shift shows as one piece. Pick a time to switch it back on.</p>'}
+    ${msPlanners(T)}</div>`;
+}
+/* v0.31: who, besides the managers, can set the kitchen plan (settings.team.planners, our own) */
+function msPlanners(T){
+  if(!Array.isArray(T.planners))return "";
+  const mg=new Set((MS.access||[]).filter(u=>u.role==="mgr").map(u=>msKey(u.who)));
+  const rest=((MS&&MS.people)||[]).filter(n=>T.planners.indexOf(msKey(n))<0&&!mg.has(msKey(n)));
+  const rows=T.planners.map((k,i)=>{const n=pESC(msProper(k));
+    return `<div class="mstr"><span class="nm">${n}</span><button class="btn icb" data-plx="${i}" aria-label="Take ${n} off the list">${ic("close")}</button></div>`;}).join("");
+  return `<div class="mshd" style="margin-top:18px">Who can set the kitchen plan <span class="sub">managers always can</span></div>
+    <div class="mstm" id="ms-planners">${rows||'<p class="note" style="text-align:left;margin:0 2px 6px">Only managers for now. Add the head chef here and the plan shows on their Home page, ready to set and send.</p>'}</div>
+    <div class="msrow"><label for="ms-pladd">Add a person</label><select id="ms-pladd" class="mssel"><option value="">Choose…</option>${rest.map(n=>`<option value="${pESC(msKey(n))}">${pESC(n)}</option>`).join("")}</select></div>`;
 }
 {const body=document.getElementById("ms-body");
 const re=()=>{body.innerHTML=msAccess();msBar();};
@@ -4451,12 +4472,14 @@ body.addEventListener("click",e=>{
   if(mv){const i=+mv.dataset.ti,j=i+ +mv.dataset.tmv;if(j<0||j>=T.order.length)return;const x=T.order[i];T.order[i]=T.order[j];T.order[j]=x;re();
     const b=body.querySelector('[data-tmv="'+mv.dataset.tmv+'"][data-ti="'+j+'"]');if(b&&!b.disabled)b.focus();return;}
   const rx=e.target.closest("[data-tmx]");if(rx){T.order.splice(+rx.dataset.tmx,1);re();return;}
+  const px=e.target.closest("[data-plx]");if(px&&T.planners){T.planners.splice(+px.dataset.plx,1);re();return;}
   const td=e.target.closest("#ms-tdays button");
   if(td){const d=+td.dataset.td,i=T.adminDays.indexOf(d);if(i>=0)T.adminDays.splice(i,1);else{T.adminDays.push(d);T.adminDays.sort();}td.setAttribute("aria-pressed",String(i<0));msBar();}
 });
 body.addEventListener("change",e=>{
   if(!MSW||!MSW.team||MSPAGE!=="access")return;const T=MSW.team;
   if(e.target.id==="ms-tadd"&&e.target.value){T.order.push(e.target.value);re();}
+  else if(e.target.id==="ms-pladd"&&e.target.value&&T.planners){T.planners.push(e.target.value);re();}
   else if(e.target.id==="ms-tuntil"){T.adminUntil=/^\d\d:\d\d$/.test(e.target.value)?e.target.value:"";re();}
 });}
 /* ---------- the week against its budget, on Today ---------- */
