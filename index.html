@@ -42,7 +42,8 @@ body::after{content:"";position:fixed;inset:-60px 0 0;z-index:-1;pointer-events:
 @keyframes drift{to{transform:translate3d(0,46px,0) scale(1.07)}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),var(--nav);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border-bottom:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),var(--nav);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border-bottom:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#hdsp{height:0}
 header .wrap{padding-block:12px 10px;display:block}
 header .wrap>*+*{margin-top:10px}
 header .top,#areas,header .progress,.chips,.views{transition:max-height .3s var(--eo),opacity .22s var(--eo),margin-top .3s var(--eo)}
@@ -282,6 +283,7 @@ body.boot main .wrap>:nth-child(4){animation-delay:.18s}
     </div>
   </div>
 </header>
+<div id="hdsp" aria-hidden="true"></div>
 
 <main>
   <div class="wrap">
@@ -377,16 +379,31 @@ document.addEventListener("click",e=>{if(!e.target.closest(".tools"))hideSugg()}
 $("qx").addEventListener("click",()=>{$("q").value="";S.q="";hideSugg();render();window.scrollTo({top:0})});
 $("showq").addEventListener("change",e=>{S.showQ=e.target.checked;render()});
 $("views").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.view=b.dataset.v;render();window.scrollTo({top:0})});
-// collapse the header while scrolling down the list; any scroll up brings it back
-let FOLDY=0;
+// collapse the header while scrolling down the list; any scroll up brings it back.
+// The header floats over the page (position:fixed) and #hdsp holds its open height, so folding
+// never changes the page height. Before 21 Dec it did, and the phone's scroll correction read the
+// jump as a scroll the other way, so the header folded and unfolded on its own (16 Dec recording).
+const HD=document.querySelector("header"),HDSP=$("hdsp");
+let FOLDY=0,FOLDMOVE=0,FOLDLOCK=0;
+function hdFit(){if(!document.body.classList.contains("fold")&&Date.now()>FOLDLOCK)HDSP.style.height=Math.ceil(HD.getBoundingClientRect().bottom)+"px"}
+function setFold(on){
+  if(document.body.classList.contains("fold")===on)return;
+  document.body.classList.toggle("fold",on);FOLDMOVE=0;FOLDLOCK=Date.now()+350;
+  setTimeout(hdFit,380);
+}
+if(window.ResizeObserver)new ResizeObserver(hdFit).observe(HD);
+window.addEventListener("resize",hdFit);
+hdFit();
 window.addEventListener("scroll",()=>{
-  const y=window.scrollY;
-  if(document.body.classList.contains("picking")||document.activeElement===$("q")){FOLDY=y;return}
-  if(y>FOLDY+6&&y>140)document.body.classList.add("fold");
-  else if(y<FOLDY-6||y<80)document.body.classList.remove("fold");
-  FOLDY=y;
+  const y=window.scrollY,d=y-FOLDY;FOLDY=y;
+  if(document.body.classList.contains("picking")||document.activeElement===$("q")){FOLDMOVE=0;return}
+  if(y<80){setFold(false);return}
+  if(Date.now()<FOLDLOCK)return;
+  FOLDMOVE=(FOLDMOVE>0)===(d>0)?FOLDMOVE+d:d;      // distance moved in the same direction
+  if(FOLDMOVE>24&&y>140)setFold(true);
+  else if(FOLDMOVE<-24)setFold(false);
 },{passive:true});
-$("q").addEventListener("focus",()=>document.body.classList.remove("fold"));
+$("q").addEventListener("focus",()=>setFold(false));
 
 const TYPES=[["Spirit","b"],["Liqueur / aperitif","b"],["Wine","b"],["Beer","s"],["Soft / mixer","s"],["Bar prep","l"],["Other","b"]];
 const ADDED="11 Added on the night";
