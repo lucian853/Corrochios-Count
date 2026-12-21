@@ -352,7 +352,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
 .view.on.anim .tile:nth-child(3){animation-delay:.22s}
 .view.on.anim .tile:nth-child(4){animation-delay:.27s}
 .view.on.anim #alerts{animation-delay:.2s}
-.view.on.anim #tonight{animation-delay:.28s}
+.view.on.anim #whoin{animation-delay:.28s}
 #rotaday .card:nth-child(2){animation-delay:.07s}
 #rotaday .card:nth-child(3){animation-delay:.14s}
 #rotaday .card:nth-child(4){animation-delay:.21s}
@@ -381,7 +381,7 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   .ring{width:104px;height:104px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:12px}
   .tile .v{font-size:30px}
-  #tonight{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}
+  #whoin{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}
   #rotaday{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   .day{width:54px}
   #v-me,#v-settings{max-width:560px}
@@ -1449,7 +1449,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     <h2 id="foh-h" class="sec" data-f="foh">Floor plan and briefing <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-foh"><div><div class="card" id="fl-card"></div></div></div>
     <h2 id="tonight-h" class="sec" data-f="tonight">Who's in today <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
-    <div class="fold" id="f-tonight"><div><div class="card" id="tonight"></div></div></div>
+    <div class="fold" id="f-tonight"><div><div class="card" id="whoin"></div></div></div>
   </section>
 
   <section class="view" id="v-rota">
@@ -1628,7 +1628,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.33 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.34 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1797,7 +1797,7 @@ function venueOf(s){
   const v=((s.venue||"")+" "+(s.area||"")).toLowerCase();
   if(v.includes("cantina"))return "Cantina";
   if(v.includes("cinco"))return "Cinco";
-  if(/\b(kitchen|kp|porter|chef)\b/.test(v))return "Kitchen";
+  if(/\b(kitchen|kp|porter|chef|runner)\b/.test(v))return "Kitchen"; /* runners are the kitchen's people (Lucian, 21 Dec) */
   return "Cocina";
 }
 function roleOf(s){
@@ -2301,11 +2301,11 @@ function paintWhosIn(date){
     h+="</div></div>";
   }
   const all=names.length>1?`<button class="wall" id="wall" type="button">${names.some(v=>WFOLD[v[0]]!==false)?"Open all":"Fold all"}</button>`:"";
-  document.getElementById("tonight").innerHTML=h?wKey(!!sh,all)+h:'<p class="note" style="margin:6px">Nothing rostered this day.</p>';
+  document.getElementById("whoin").innerHTML=h?wKey(!!sh,all)+h:'<p class="note" style="margin:6px">Nothing rostered this day.</p>';
 }
 document.addEventListener("click",e=>{if(!e.target.closest("[data-wset]"))return;
   document.getElementById("xmodal").classList.remove("on");try{MSPAGE="access";}catch(err){}show("settings");try{location.hash="settings"}catch(err){}});
-{const box=document.getElementById("tonight");
+{const box=document.getElementById("whoin");
 const fold=vn=>{WFOLD[vn]=WFOLD[vn]!==false?false:true;try{localStorage.setItem("cuadrilla-wfold",JSON.stringify(WFOLD))}catch(e){}paintWhosIn(HERODATE||today());};
 box.addEventListener("click",e=>{
   if(e.target.closest("#wall")){const anyClosed=!!box.querySelector(".wg.closed");
@@ -3948,6 +3948,8 @@ function moveInd(){
 }
 const SEENV=new Set();
 function show(v){
+  /* a different page always opens from its top (the old page's scroll position must not carry over) */
+  {const was=document.querySelector(".view.on");if(was&&was.id!=="v-"+v)scrollTo(0,0);}
   document.querySelectorAll(".view").forEach(x=>{
     const on=x.id==="v-"+v;
     x.classList.toggle("on",on);

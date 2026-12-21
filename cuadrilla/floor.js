@@ -113,11 +113,23 @@ function sentOf(date) { var s = F.plans[date] && F.plans[date].sent; return s &&
 function whenOf(s) { return s ? (s.t && s.t[AREA]) || s.at || '' : ''; }
 function byOf(s) { return s ? (s.w && s.w[AREA]) || s.by || '' : ''; }
 function stamp(at) { if (!at) return ''; var d = String(at).slice(0, 10), t = String(at).slice(11, 16); return d === today() ? t : dayShort(d) + ' \u00B7 ' + t; }
+var SECS = ['s1', 's2', 's3', 's4', 's5'];
+function isSec(s) { return SECS.indexOf(s) >= 0; }
+function join(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || ''); }
 function stName(ids, withHint) {
   if (!ids || !ids.length) return '';
-  var a = ids.map(function (s) { return ST[s] ? ST[s].label + (withHint && ST[s].where ? ' (' + ST[s].where + ')' : '') : s; });
-  return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  var secs = ids.filter(isSec), a = [], done = false;
+  ids.forEach(function (s) {
+    if (isSec(s) && secs.length > 1 && !withHint) { // one waiter on several sections: say it in one breath
+      if (done) return; done = true;
+      a.push(secs.length === SECS.length ? 'the whole floor' : 'Sections ' + join(secs.map(function (x) { return x.slice(1); })));
+    } else a.push(ST[s] ? ST[s].label + (withHint && ST[s].where ? ' (' + ST[s].where + ')' : '') : s);
+  });
+  return join(a);
 }
+/* how many places one person can hold: the backend says (stMax, from v0.23); an older backend keeps three */
+function maxSt() { return live() ? (F.stMax || 3) : 8; }
+function sortSt(p) { p.st.sort(function (x, y) { return ORDER.indexOf(x) - ORDER.indexOf(y); }); }
 function placed(a) { return a ? a.people.filter(function (p) { return p.st.length; }).length : 0; }
 
 /* short names: the first name, or the one a manager typed before (shared with the kitchen plan) */
@@ -429,7 +441,8 @@ function cardHtml(a, me, date, sent, draft) {
     var bits = me.st.filter(function (s) { return ST[s] && ST[s].where; }).map(function (s) { return ST[s].where; }); if (me.x) bits.push(me.x);
     if (bits.length) h += '<div class="pl-stamp">' + esc(cap(bits.join(' \u00B7 '))) + '</div>';
     var tb = me.st.filter(function (s) { return ST[s] && ST[s].tables; });
-    if (tb.length) h += '<div class="pl-w">Your tables: ' + esc(tb.map(function (s) { return (tb.length > 1 ? ST[s].label + ': ' : '') + ST[s].tables; }).join('. ')) + '.</div>';
+    if (SECS.every(function (s) { return me.st.indexOf(s) >= 0; })) h += '<div class="pl-w">Your tables: every table in Cocina, inside and outside.</div>';
+    else if (tb.length) h += '<div class="pl-w">Your tables: ' + esc(tb.map(function (s) { return (tb.length > 1 ? ST[s].label + ': ' : '') + ST[s].tables; }).join('. ')) + '.</div>';
     if (same.length) h += '<div class="pl-w">With you: ' + esc(same.map(function (p) { return p.n; }).join(', ')) + '.</div>';
   } else h += '<div class="pl-big">The floor plan</div>';
   h += '<div class="pl-by">' + (draft ? 'Not sent yet. This is how it will look.' : 'Set by ' + esc(first(byOf(sent) || 'a manager')) + ' \u00B7 ' + esc(stamp(whenOf(sent)))) + '</div></div>';
@@ -509,9 +522,32 @@ function touch() { F.dirty = true; F.sug = false; clearTimeout(F.saveT); F.saveT
 function hist() { F.hist.push(JSON.stringify(F.work)); if (F.hist.length > 40) F.hist.shift(); }
 
 /* ---------- the plan: changing it ---------- */
-function moveTo(id, st) { var p = byId(F.work, id); if (!p) return; if (p.st.length === 1 && p.st[0] === st) { F.sel = null; return draw(); } hist(); p.st = [st]; F.sel = null; toast(p.n + ' moved to ' + ST[st].label); touch(); }
+/* A person and a row. Sections add up (one waiter can hold two sections, or the whole floor when the team is short);
+   any other row moves the person there. Tapping a section they already hold takes it away again. */
+function putOn(p, st) {
+  var i = p.st.indexOf(st);
+  if (i >= 0) { if (p.st.length === 1) return 'same'; hist(); p.st.splice(i, 1); toast(p.n + ' is now on ' + stName(p.st)); return 'less'; }
+  if (isSec(st) && p.st.length && p.st.every(isSec)) {
+    if (p.st.length >= maxSt()) { toast(maxSt() + ' places at most per person'); return 'full'; }
+    hist(); p.st.push(st); sortSt(p); toast(p.n + ' is on ' + stName(p.st)); return 'more';
+  }
+  hist(); var was = p.st.length; p.st = [st]; toast(p.n + (was ? ' moved to ' : ' is on ') + ST[st].label); return 'moved';
+}
+function moveTo(id, st) {
+  var p = byId(F.work, id); if (!p) return;
+  var r = putOn(p, st);
+  if (r === 'same') { F.sel = null; return draw(); }
+  if (r === 'full') return;
+  F.sel = null; touch();
+}
+function wholeFloor(id) {
+  var p = byId(F.work, id); if (!p) return;
+  var keep = p.st.filter(function (s) { return !isSec(s); });
+  if (keep.length + SECS.length > maxSt()) return toast(maxSt() + ' places at most per person');
+  hist(); p.st = keep.concat(SECS); sortSt(p); toast(p.n + ' is on ' + stName(p.st)); touch();
+}
 function swap(a, b) { var p = byId(F.work, a), q = byId(F.work, b); if (!p || !q) return; hist(); var t = p.st; p.st = q.st; q.st = t; F.sel = null; toast(p.n + ' and ' + q.n + ' swapped'); touch(); }
-function toggleSt(id, st) { var p = byId(F.work, id); if (!p) return; if (p.st.indexOf(st) < 0 && p.st.length >= 3) return toast('Three places at most per person'); hist(); var i = p.st.indexOf(st); if (i >= 0) p.st.splice(i, 1); else p.st.push(st); p.st.sort(function (x, y) { return ORDER.indexOf(x) - ORDER.indexOf(y); }); touch(); }
+function toggleSt(id, st) { var p = byId(F.work, id); if (!p) return; if (p.st.indexOf(st) < 0 && p.st.length >= maxSt()) return toast(maxSt() + ' places at most per person'); hist(); var i = p.st.indexOf(st); if (i >= 0) p.st.splice(i, 1); else p.st.push(st); sortSt(p); touch(); }
 function takeOff(id) { var p = byId(F.work, id); if (!p) return; hist(); if (p.ag || !onRota(id)) { F.work.people.splice(F.work.people.indexOf(p), 1); toast(p.n + ' removed'); } else { p.st = []; toast(p.n + ' is off the plan, waiting below'); } F.sel = null; touch(); }
 function undo() { if (!F.hist.length) return; F.work = JSON.parse(F.hist.pop()); F.sel = null; toast('Undone'); touch(); }
 function usePrev() {
@@ -562,15 +598,15 @@ function panelHtml() {
   if (sel && sel.t === 'p' && byId(w, sel.id)) {
     var p = byId(w, sel.id);
     h += '<div class="pl-ph"><b>' + esc(p.n) + '</b> <span>' + (p.st.length ? esc(stName(p.st)) : 'not placed yet') + (p.ag ? ' \u00B7 not on the rota' : '') + '</span></div>';
-    h += '<p class="pl-hint">Tap a row above to move ' + esc(p.n) + ' there, or tap another person to swap.</p>';
-    h += '<div class="pl-lab">Places (tap to add a second one)</div><div class="pl-chips">' + ORDER.map(function (x) { return chip(ST[x].label, 'data-act="tog" data-st="' + x + '" aria-pressed="' + (p.st.indexOf(x) >= 0) + '"', p.st.indexOf(x) >= 0 ? 'on' : ''); }).join('') + '</div>';
+    h += '<p class="pl-hint">Tap a row or a section on the drawing to put ' + esc(p.n) + ' there. ' + (p.st.length && p.st.every(isSec) ? 'Sections add up: tap another section and ' + esc(p.n) + ' covers it too. Tap one ' + esc(p.n) + ' already has to take it away.' : 'Or tap another person to swap.') + '</p>';
+    h += '<div class="pl-lab">Places (tap to add or take away)</div><div class="pl-chips">' + (maxSt() >= SECS.length ? chip('Whole floor', 'data-act="all" aria-pressed="' + SECS.every(function (x) { return p.st.indexOf(x) >= 0; }) + '"', SECS.every(function (x) { return p.st.indexOf(x) >= 0; }) ? 'on' : '') : '') + ORDER.map(function (x) { return chip(ST[x].label, 'data-act="tog" data-st="' + x + '" aria-pressed="' + (p.st.indexOf(x) >= 0) + '"', p.st.indexOf(x) >= 0 ? 'on' : ''); }).join('') + '</div>';
     h += '<label class="pl-lab" for="fl-fx">Note next to the name</label><input id="fl-fx" class="pl-in" type="text" autocomplete="off" maxlength="30" placeholder="For example: closes, breaks, barback" value="' + esc(p.x || '') + '">';
     h += '<label class="pl-lab" for="fl-fname">Short name</label><input id="fl-fname" class="pl-in" type="text" autocomplete="off" maxlength="14" value="' + esc(p.n) + '">';
     h += '<div class="pl-btns"><button type="button" class="pl-btn" data-act="off">Take off the plan</button>' + (p.st.length && !p.ag ? '<button type="button" class="pl-btn" data-act="see">See ' + esc(p.n) + "'s phone</button>" : '') + '<button type="button" class="pl-btn k" data-act="done">Done</button></div>';
   } else if (sel && sel.t === 's') {
     var st = sel.id, here = w.people.filter(function (q) { return q.st.indexOf(st) >= 0; }), others = w.people.filter(function (q) { return q.st.indexOf(st) < 0; });
     h += '<div class="pl-ph"><b>' + esc(ST[st].label) + '</b> <span>' + (here.length ? esc(here.map(function (q) { return q.n; }).join(', ')) : 'nobody on it yet') + '</span></div>';
-    if (others.length) h += '<div class="pl-lab">Move here</div><div class="pl-chips">' + others.map(function (q) { return chip(q.n, 'data-act="here" data-p="' + esc(q.id) + '"', '', q.st.length ? stName(q.st) : 'not placed'); }).join('') + '</div>';
+    if (others.length) h += '<div class="pl-lab">Put here</div><div class="pl-chips">' + others.map(function (q) { return chip(q.n, 'data-act="here" data-p="' + esc(q.id) + '"', '', q.st.length ? stName(q.st) : 'not placed'); }).join('') + '</div>';
     h += '<label class="pl-lab" for="fl-fextra">Someone not on the rota</label><div class="pl-add"><input id="fl-fextra" class="pl-in" type="text" autocomplete="off" placeholder="Name, for example a trial shift" maxlength="14"><button type="button" class="pl-btn k sm" data-act="extra">Add</button></div>';
     h += '<div class="pl-btns"><button type="button" class="pl-btn k" data-act="done">Done</button></div>';
   } else {
@@ -578,7 +614,7 @@ function panelHtml() {
     if (!w.people.length) return '<p class="pl-hint">Nobody front of house is on the rota for ' + esc(dayLong(F.date)) + ', so there is no plan to set.</p>';
     if (pv && (!pl || F.sug)) h += '<div class="pl-btns" style="margin-top:0"><button type="button" class="pl-btn" data-act="prev">Start from the plan of ' + esc(dayShort(f.prevFloor.date)) + '</button></div>';
     if (tray.length) h += '<div class="pl-lab warn">Not placed yet: tap a name, then a row</div><div class="pl-chips">' + tray.map(function (q) { return chip(q.n, 'data-act="pick" data-p="' + esc(q.id) + '"', 'wait', hoursOf(q.id, F.date)); }).join('') + '</div>';
-    else h += '<p class="pl-hint">Tap a person to move or swap them, add a note, or give them a second place.</p>';
+    else h += '<p class="pl-hint">Tap a person to move or swap them, add a note, or give them more sections.</p>';
     if (F.sug) h += '<p class="pl-hint sm">Managers, host, bar, Cantina and Cinco are filled in from the rota. Check them, then place the sections.</p>';
     if (gone.length) h += '<div class="pl-lab warn">On the plan but no longer on the rota this day</div><div class="pl-chips">' + gone.map(function (q) { return chip(q.n, 'data-act="pick" data-p="' + esc(q.id) + '"', 'wait', stName(q.st)); }).join('') + '</div>';
     h += '<div class="pl-btns"><button type="button" class="pl-btn" data-act="undo"' + (F.hist.length ? '' : ' disabled') + '>Undo</button></div>';
@@ -643,10 +679,11 @@ function onBody(e) {
   if (a === 'pick') { id = b.getAttribute('data-p'); if (sel && sel.t === 'p' && sel.id !== id) return swap(sel.id, id); F.sel = sel && sel.t === 'p' && sel.id === id ? null : { t: 'p', id: id }; return draw(); }
   if (a === 'st') { var st = b.getAttribute('data-st'); if (sel && sel.t === 'p') return moveTo(sel.id, st); F.sel = sel && sel.t === 's' && sel.id === st ? null : { t: 's', id: st }; return draw(); }
   if (a === 'tog' && sel) return toggleSt(sel.id, b.getAttribute('data-st'));
+  if (a === 'all' && sel) { p = byId(w, sel.id); if (p && SECS.every(function (x) { return p.st.indexOf(x) >= 0; })) { hist(); p.st = p.st.filter(function (x) { return !isSec(x); }); toast(p.n + (p.st.length ? ' is now on ' + stName(p.st) : ' is off the sections')); return touch(); } return wholeFloor(sel.id); }
   if (a === 'off' && sel) return takeOff(sel.id);
   if (a === 'see' && sel) return previewAs(sel.id);
   if (a === 'done') { F.sel = null; return draw(); }
-  if (a === 'here' && sel) { p = byId(w, b.getAttribute('data-p')); if (!p) return; hist(); p.st = [sel.id]; toast(p.n + ' moved to ' + ST[sel.id].label); return touch(); }
+  if (a === 'here' && sel) { p = byId(w, b.getAttribute('data-p')); if (!p) return; var r = putOn(p, sel.id); return r === 'full' || r === 'same' ? undefined : touch(); }
   if (a === 'extra' && sel) {
     var inp = F.host.querySelector('#fl-fextra'), n = inp ? inp.value.trim().slice(0, 14) : ''; if (!n) { if (inp) inp.focus(); return toast('Type a name first'); }
     hist(); id = 'x' + Date.now().toString(36); w.people.push({ id: id, n: n, st: [sel.id], ag: 1, c: 1 }); if (inp) inp.blur(); toast(n + ' added to ' + ST[sel.id].label); return touch();
@@ -915,6 +952,7 @@ window.FOH = {
     if (p.plans) for (var d in p.plans) F.plans[d] = p.plans[d];
     if (p.briefs) { F.has = true; for (var b in p.briefs) F.briefs[b] = p.briefs[b]; }
     if (p.canFloor !== undefined) F.canFloor = !!p.canFloor;
+    if (p.stMax) F.stMax = Math.max(3, Math.min(11, Number(p.stMax) || 3));
     if (p.canBrief !== undefined) F.canBrief = !!p.canBrief;
   },
   paint: function () { try { paint(); } catch (e) { if (window.console) console.warn('foh', e); } },
