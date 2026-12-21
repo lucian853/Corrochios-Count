@@ -1438,7 +1438,13 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
   <section class="view" id="v-off"><div id="off-body"></div></section>
 
   <section class="view on" id="v-tonight">
-    <div class="greet" id="greet"></div>
+    <div class="td-top"><div class="greet" id="greet"></div>
+      <div class="seg td-seg" id="td-seg" role="group" aria-label="Which day to show" hidden><button type="button" data-pane="td" aria-pressed="false">Today</button><button type="button" data-pane="tm" aria-pressed="false">Tomorrow</button><button type="button" data-pane="wk" aria-pressed="false">Week</button></div>
+      <div class="td-week" id="td-week" role="group" aria-label="This week, day by day" hidden></div></div>
+    <div id="td2" hidden>
+      <div class="td-grid" id="td-grid"><div class="td-card" id="td-td"></div><div class="td-card" id="td-tm"></div><div id="td-needs"></div></div>
+      <div class="td-ready" id="td-ready"></div>
+    </div>
     <div class="herocard" id="hero"></div>
     <div class="tiles" id="tiles"></div>
     <div class="wkbud" id="wkbud" role="button" tabindex="0" hidden></div>
@@ -1628,7 +1634,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.34 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.35 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1762,6 +1768,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 
 <script src="plan.js"></script>
 <script src="floor.js"></script>
+<script src="today.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -1966,13 +1973,21 @@ function loadWeekMoney(){
   if(leg)leg.style.display=on?"":"none";
   if(!on)return;
   Object.keys(WEEK).sort().forEach(d=>{
-    (MONEY[d]?Promise.resolve(MONEY[d]):api({fn:"money",date:d})).then(m=>{
-      if(d<today())MONEY[d]=m;else MONEY["~"+d]=m;
+    moneyP(d).then(m=>{
       paintDayMoney(d,m);
     }).catch(()=>{});
   });
 }
 const moneyOf=d=>MONEY[d]||MONEY["~"+d]||null;
+/* one call per day for its money, shared by every part of the page that asks within a minute */
+const MONEYP={};
+function moneyP(d){
+  if(MONEY[d])return Promise.resolve(MONEY[d]);
+  const c=MONEYP[d];if(c&&Date.now()-c.t<60e3)return c.p;
+  const p=api({fn:"money",date:d}).then(m=>{if(d<today())MONEY[d]=m;else MONEY["~"+d]=m;return m;});
+  p.catch(()=>{delete MONEYP[d];});
+  MONEYP[d]={t:Date.now(),p:p};return p;
+}
 
 /* ===== timesheets, matched to the rota (shared by Today, the breakdown and Times) ===== */
 function matchRoster(t){
@@ -2105,13 +2120,14 @@ function renderTonight(date){
   countUp(document.getElementById("cu-on"),onCount);
   countUp(document.getElementById("cu-open"),open);
   if(LIVE&&atLeast("super")&&date===today())
-    getSheets(date,date).then(v=>{TODAYSH=v.sheets;if(HERODATE===date)paintWhosIn(date);}).catch(()=>{});
+    getSheets(date,date).then(v=>{TODAYSH=v.sheets;if(HERODATE===date)paintWhosIn(date);if(window.TD)TD.paint();}).catch(()=>{});
+  if(window.TD)TD.paint();
 }
 function paintMoneyTiles(date){
   const y=addDays(date,-1),lw=addDays(date,-7);
-  const get=d=>MONEY[d]?Promise.resolve(MONEY[d]):api({fn:"money",date:d}).then(m=>{if(d<today())MONEY[d]=m;return m;}).catch(()=>null);
+  const get=d=>moneyP(d).catch(()=>null);
   const lwName=DOW[(new Date(lw+"T12:00:00Z").getUTCDay()+6)%7];
-  Promise.all([api({fn:"money",date:date}),get(y),get(lw)]).then(([m,my,ml])=>{
+  Promise.all([moneyP(date),get(y),get(lw)]).then(([m,my,ml])=>{
     const se=document.getElementById("cu-sales"),le=document.getElementById("cu-lab");
     if(!se||!le||HERODATE!==date)return;
     const ss=document.getElementById("s-sales"),sl=document.getElementById("s-lab"),sl2=document.getElementById("s-lab2");
@@ -3904,7 +3920,7 @@ function dnAdd(){
   const l=dnList(d).slice();
   if(DNED>=0&&l[DNED])l[DNED]={k:DNKIND,t:t};
   else{if(l.length>=40)return toast("Forty notes is the most one day holds");l.push({k:DNKIND,t:t});}
-  DNOTES[d]=l;DNED=-1;box.value="";dnSave(d);dnPaint();bRender();box.focus();
+  DNOTES[d]=l;DNED=-1;box.value="";dnSave(d);dnPaint();if(window.TD)TD.paint();bRender();box.focus();
 }
 document.getElementById("dn-add").onclick=dnAdd;
 document.getElementById("dn-text").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();dnAdd();}});
@@ -3912,7 +3928,7 @@ document.getElementById("dn-kind").addEventListener("click",e=>{const b=e.target
 document.getElementById("dn-list").addEventListener("click",e=>{
   const d=DNSEL;if(!d)return;
   const x=e.target.closest("[data-nx]"),ed=e.target.closest("[data-ne]");
-  if(x){const l=dnList(d).slice();l.splice(+x.dataset.nx,1);if(l.length)DNOTES[d]=l;else delete DNOTES[d];DNED=-1;dnSave(d);dnPaint();bRender();return;}
+  if(x){const l=dnList(d).slice();l.splice(+x.dataset.nx,1);if(l.length)DNOTES[d]=l;else delete DNOTES[d];DNED=-1;dnSave(d);dnPaint();if(window.TD)TD.paint();bRender();return;}
   if(ed){DNED=+ed.dataset.ne;const n=dnList(d)[DNED];if(!n){DNED=-1;return;}DNKIND=n.k;const box=document.getElementById("dn-text");box.value=n.t;dnPaint();box.focus();}
 });
 document.getElementById("dn-x").onclick=dnClose;
