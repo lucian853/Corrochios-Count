@@ -75,6 +75,7 @@ var CSS = [
 '.fl-pick .fl-row{background:rgba(200,16,46,.05)}.fl-pick .fl-row.mine{background:transparent}.fl-row.on{background:rgba(200,16,46,.1)}',
 '.fl-ro .fl-row,.fl-ro .fl-lab{cursor:default}',
 '.fl-paper{max-width:600px;margin:0 auto 10px}.fl-paper svg{touch-action:manipulation}.fl-map{margin:0 0 12px}.fl-map[hidden]{display:none}',
+'.fl-rooms{display:flex;gap:6px;max-width:600px;margin:0 auto 8px}.fl-rooms[hidden]{display:none}.fl-room{flex:1;min-height:44px;border:1.5px solid var(--sep);border-radius:12px;background:transparent;color:var(--txt);font:700 14px inherit;font-family:inherit;cursor:pointer}.fl-room[aria-pressed="true"]{border-color:var(--txt);box-shadow:inset 0 0 0 1px var(--txt)}.fl-room i{font:600 11.5px var(--mono,ui-monospace,monospace);font-style:normal;color:var(--dim);margin-left:4px}.fl-room:focus-visible{outline:2px solid var(--txt);outline-offset:2px}',
 '.fl-zn{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer}.fl-picking .fl-zn{fill:rgba(200,16,46,.045)}svg.fl-ro .fl-zn{pointer-events:none}',
 '@media(min-width:900px){.fl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.fl-grid .pl-panel{margin-top:0}}',
 '.fl-f{margin-top:14px}.fl-f label{display:block;font:700 11.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 6px}',
@@ -262,16 +263,104 @@ function renderMap(c, a, o) {
   var said = ZORDER.map(function (z) { var here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; }); return ST[z].label + ': ' + (here.length ? here.map(function (p) { return p.n; }).join(', ') : 'nobody'); }).join('. ');
   c.svg.setAttribute('aria-label', 'Cocina from above. ' + said + '.');
 }
+/* ========== the second room: Cinco, downstairs ==========
+   Table names and positions follow the Square floor plan of Cinco (Lucian's picture and walkthrough of 21 Dec 2026):
+   K is one square table for up to eight; L1 to L3 are tables of two; the way in is between L3 and M1; M1 to M4 is the high counter
+   along the wall; M5 to M7 is standing at the bar; L4, L5, L7 are low tables of two and L6 a low table of four; L8 and L9 are round
+   high tables of two against the wall. The fireplace is where his photographs show it. A sketch, not a measured room. */
+var CW = 592, CH = 476;
+function cx(x) { return Math.round(((x - 322) * 0.68 + 8) * 10) / 10; }
+function cy(y) { return Math.round(((y - 246) * 0.68 + 6) * 10) / 10; }
+var CROOM = [[332, 254], [796, 254], [796, 925], [332, 925]];
+var CTB = [
+  ['K1', 441, 291, 'k'], ['K2', 509, 291, 'k'], ['K3', 565, 343, 'k'], ['K4', 565, 415, 'k'], ['K5', 505, 467, 'k'], ['K6', 437, 467, 'k'], ['K7', 381, 415, 'k'], ['K8', 381, 339, 'k'],
+  ['L1', 741, 307, 'q'], ['L2', 741, 379, 'q'], ['L3', 741, 447, 'q'],
+  ['M1', 741, 555, 'o'], ['M2', 741, 623, 'o'], ['M3', 741, 695, 'o'], ['M4', 741, 767, 'o'],
+  ['L4', 497, 547, 'q'], ['L5', 497, 619, 'q'], ['L6', 497, 695, 'w'], ['L7', 497, 763, 'q'],
+  ['L8', 373, 679, 'r'], ['L9', 373, 755, 'r'],
+  ['M7', 569, 851, 'o'], ['M6', 641, 851, 'o'], ['M5', 709, 851, 'o']
+];
+function makeCinco(svg) {
+  svg.setAttribute('viewBox', '0 0 ' + CW + ' ' + CH); svg.setAttribute('role', 'img');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var c = { svg: svg, rc: rough.svg(svg) };
+  c.gZones = el(svg, 'g', {}); c.gStatic = el(svg, 'g', {}); c.gLabels = el(svg, 'g', {}); c.gTap = el(svg, 'g', {});
+  var g = c.gStatic, rc = c.rc, seed = 700;
+  function R(o) { var b = { roughness: 1.1, bowing: 1, stroke: INK, strokeWidth: 1.3, seed: ++seed }; for (var k in o) b[k] = o[k]; return b; }
+  function caps(x, y, t, rot, size) { var a = { x: x, y: y, 'font-family': 'Patrick Hand, cursive', 'font-size': size || 11, fill: PENCIL, 'text-anchor': 'middle', 'letter-spacing': '1.5' }; if (rot) a.transform = 'rotate(' + rot + ' ' + x + ' ' + y + ')'; el(g, 'text', a, t); }
+  var L = cx(332), Rr = cx(796), T = cy(254), B = cy(925);
+  // the walls, open where people come in between L3 and M1
+  g.appendChild(rc.linearPath([[Rr, cy(482)], [Rr, T], [L, T], [L, B], [Rr, B], [Rr, cy(522)]], R({ strokeWidth: 1.8 })));
+  g.appendChild(rc.line(Rr + 46, cy(502), Rr - 22, cy(502), R({ stroke: PENCIL, strokeWidth: 1.2 })));
+  g.appendChild(rc.linearPath([[Rr - 6, cy(502) - 9], [Rr - 24, cy(502)], [Rr - 6, cy(502) + 9]], R({ stroke: PENCIL, strokeWidth: 1.2 })));
+  el(g, 'text', { x: Rr + 54, y: cy(502) + 4, 'font-family': 'Patrick Hand, cursive', 'font-size': 11, fill: PENCIL, 'letter-spacing': '1.5' }, 'WAY IN');
+  // the bench behind L1 to L3, the counter behind M1 to M4, the fireplace, the bar
+  g.appendChild(rc.rectangle(cx(770), cy(268), cx(790) - cx(770), cy(476) - cy(268), R({ stroke: PENCIL, strokeWidth: 1, fill: '#E9E2D2', fillStyle: 'hachure', hachureGap: 5, fillWeight: .6 })));
+  g.appendChild(rc.rectangle(cx(770), cy(528), cx(790) - cx(770), cy(796) - cy(528), R({ fill: '#E9E2D2', fillStyle: 'hachure', hachureGap: 5, fillWeight: .7 })));
+  g.appendChild(rc.rectangle(L + 2, cy(520), 15, cy(622) - cy(520), R({ fill: '#B9B2A2', fillStyle: 'cross-hatch', hachureGap: 5, fillWeight: .6 })));
+  caps(L + 30, cy(571), 'FIREPLACE', -90, 9.5);
+  g.appendChild(rc.rectangle(cx(520), cy(884), cx(760) - cx(520), cy(912) - cy(884), R({ fill: '#E9E2D2', fillStyle: 'hachure', hachureGap: 5, fillWeight: .7 })));
+  el(g, 'text', { x: cx(640), y: cy(898) + 4.5, 'font-family': 'Patrick Hand, cursive', 'font-size': 12, fill: INK, 'text-anchor': 'middle', 'letter-spacing': '2', 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3 }, 'BAR');
+  // K: one square table, its eight places around it
+  var kx = cx(473), ky = cy(379), ks = 78;
+  g.appendChild(rc.rectangle(kx - ks / 2, ky - ks / 2, ks, ks, R({ fill: '#FFFDF8', fillStyle: 'solid', strokeWidth: 1.5 })));
+  el(g, 'text', { x: kx, y: ky + 4, 'font-family': 'Patrick Hand, cursive', 'font-size': 22, fill: INK, 'text-anchor': 'middle' }, 'K');
+  caps(kx, ky + 20, 'UP TO 8', 0, 9);
+  CTB.forEach(function (t) {
+    var x = cx(t[1]), y = cy(t[2]), sh = t[3], o = R({ fill: '#FFFDF8', fillStyle: 'solid' });
+    if (sh === 'k') g.appendChild(rc.circle(x, y, 23, R({ fill: '#FFFDF8', fillStyle: 'solid', stroke: PENCIL, strokeWidth: 1.1 })));
+    else if (sh === 'r') g.appendChild(rc.circle(x, y, 31, o));
+    else if (sh === 'o') g.appendChild(rc.circle(x, y, 26, o));
+    else { var w = sh === 'w' ? 48 : 30; g.appendChild(rc.rectangle(x - w / 2, y - 15, w, 30, o)); }
+    el(g, 'text', { x: x, y: y + 4, 'font-family': 'Patrick Hand, cursive', 'font-size': sh === 'k' ? 10 : 11.5, fill: INK, 'text-anchor': 'middle' }, t[0]);
+  });
+  // the name of the room, written like the head of a card
+  el(g, 'text', { x: 470, y: 58, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 44, fill: INK, 'text-anchor': 'middle' }, 'Cinco');
+  g.appendChild(rc.line(404, 70, 538, 68, R({ strokeWidth: 1.4 })));
+  caps(470, 90, 'DOWNSTAIRS', 0, 10);
+  el(c.gTap, 'polygon', { points: CROOM.map(function (q) { return cx(q[0]) + ',' + cy(q[1]); }).join(' '), 'class': 'fl-zn', 'data-st': 'cinco' });
+  return c;
+}
+function renderCinco(c, a, o) {
+  o = o || {};
+  var rc = c.rc, gz = c.gZones, gl = c.gLabels, on = (o.mine || []).indexOf('cinco') >= 0, here = a.people.filter(function (p) { return p.st.indexOf('cinco') >= 0; });
+  while (gz.firstChild) gz.removeChild(gz.firstChild); while (gl.firstChild) gl.removeChild(gl.firstChild);
+  var poly = CROOM.map(function (q) { return [cx(q[0]), cy(q[1])]; });
+  if (on) gz.appendChild(rc.polygon(poly, { roughness: 1.3, bowing: .8, seed: 760, stroke: RED, strokeWidth: 2.6, fill: RED, fillStyle: 'hachure', hachureGap: 9, fillWeight: .6, hachureAngle: -41 }));
+  el(gl, 'text', { x: 386, y: 236, 'font-family': 'Patrick Hand, cursive', 'font-size': 12.5, fill: on ? RED : PENCIL, 'letter-spacing': '1.5' }, 'ON CINCO');
+  var names = [];
+  if (!here.length) el(gl, 'text', { x: 386, y: 266, 'font-family': 'Patrick Hand, cursive', 'font-size': 16, fill: PENCIL }, 'nobody yet');
+  here.forEach(function (p, i) {
+    var you = o.you === p.id || o.sel === p.id;
+    var t = el(gl, 'text', { x: 386, y: 272 + i * 31, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 31, fill: you ? RED : BLUE }, p.n + (o.you === p.id ? ' (you)' : ''));
+    if (p.x) el(t, 'tspan', { 'font-family': 'Patrick Hand, cursive', 'font-weight': 400, 'font-size': 14, fill: PENCIL, dx: 7 }, p.x);
+    names.push(t);
+  });
+  names.forEach(function (t) { try { var l = t.getComputedTextLength(); if (l > 196) t.setAttribute('font-size', Math.max(15, Math.floor(31 * 196 / l))); } catch (e) {} });
+  c.svg.setAttribute('aria-label', 'Cinco from above. On Cinco: ' + (here.length ? here.map(function (p) { return p.n; }).join(', ') : 'nobody') + '.');
+}
+/* the rooms that have a drawing; Cantina has none yet */
+var ROOMS = {
+  cocina: { label: 'Cocina', make: makeMap, render: renderMap, has: function (st) { return !!ZN[st]; } },
+  cinco: { label: 'Cinco', make: makeCinco, render: renderCinco, has: function (st) { return st === 'cinco'; } }
+};
+var RORDER = ['cocina', 'cinco'];
+function roomOf(st) { for (var i = 0; i < RORDER.length; i++) if (ROOMS[RORDER[i]].has(st)) return RORDER[i]; return ''; }
+
 /* a drawing nobody changes: on a person's Home, in a day's sheet, in the preview */
 function roMap(box, a, me) {
   if (!box) return;
-  var p = me && byId(a, me), mine = p ? p.st.filter(function (s) { return ZN[s]; }) : [];
-  if (!a.people.some(function (q) { return q.st.some(function (s) { return ZN[s]; }); })) { box.hidden = true; return; }
-  box.innerHTML = '<div class="pl-paper fl-paper"><svg class="fl-ro"></svg></div>';
+  var p = me && byId(a, me), mine = p ? p.st.filter(function (s) { return roomOf(s); }) : [];
+  // someone with a place in a room sees that room; a manager, the host or a floater sees every room that has people in it
+  var rooms = RORDER.filter(function (r) { return mine.length ? mine.some(function (s) { return ROOMS[r].has(s); }) : a.people.some(function (q) { return q.st.some(function (s) { return ROOMS[r].has(s); }); }); });
+  if (!rooms.length) { box.hidden = true; return; }
+  box.innerHTML = rooms.map(function (r) { return '<div class="pl-paper fl-paper"><svg class="fl-ro" data-room="' + r + '"></svg></div>'; }).join('');
   need().then(function () {
-    var svg = box.querySelector('svg'); if (!svg) return;
-    var c = makeMap(svg); renderMap(c, a, { mine: mine, you: me });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (svg.isConnected) renderMap(c, a, { mine: mine, you: me }); });
+    var svgs = box.querySelectorAll('svg');
+    Array.prototype.forEach.call(svgs, function (svg) {
+      var room = ROOMS[svg.getAttribute('data-room')], c = room.make(svg); room.render(c, a, { mine: mine, you: me });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (svg.isConnected) room.render(c, a, { mine: mine, you: me }); });
+    });
   }).catch(function () { box.hidden = true; });
 }
 
@@ -473,19 +562,21 @@ function draw() {
   var body = host.querySelector('.fl-body');
   if (F.tab === 'brief') return drawB(body);
   var act = document.activeElement, keep = act && body.contains(act) && /^(INPUT|TEXTAREA)$/.test(act.tagName) ? act.id : '';
-  if (!body.querySelector('.fl-board')) { body.innerHTML = '<div class="fl-grid"><div><div class="pl-paper fl-paper"><svg></svg></div><div class="fl-board"></div></div><div class="pl-panel"></div></div>'; keep = ''; F.ctx = null; }
+  if (!body.querySelector('.fl-board')) { body.innerHTML = '<div class="fl-grid"><div><div class="fl-rooms" role="group" aria-label="Which room to show"></div><div class="pl-paper fl-paper"><svg></svg></div><div class="fl-board"></div></div><div class="pl-panel"></div></div>'; keep = ''; F.ctx = null; }
   var board = body.querySelector('.fl-board'), panel = body.querySelector('.pl-panel'), paper = body.querySelector('.fl-paper'), a = F.work;
-  board.hidden = paper.hidden = !a || !!F.err || !a.people.length;
+  var rooms = body.querySelector('.fl-rooms'), room = ROOMS[F.room] ? F.room : 'cocina';
+  board.hidden = paper.hidden = rooms.hidden = !a || !!F.err || !a.people.length;
+  rooms.innerHTML = RORDER.map(function (r) { var n = a ? a.people.filter(function (q) { return q.st.some(function (x) { return ROOMS[r].has(x); }); }).length : 0; return '<button type="button" class="fl-room" data-act="room" data-room="' + r + '" aria-pressed="' + (r === room) + '">' + ROOMS[r].label + (n ? ' <i>' + n + '</i>' : '') + '</button>'; }).join('');
   board.className = 'fl-board' + (F.sel && F.sel.t === 'p' ? ' fl-pick' : '') + (mayPlan() ? '' : ' fl-ro');
   if (a && !board.hidden) board.innerHTML = boardHtml();
   if (!keep) panel.innerHTML = panelHtml();
   if (!a || paper.hidden) return;
   need().then(function () {
     if (F.host !== host || F.work !== a || F.tab !== 'plan') return;
-    var svg = paper.querySelector('svg'), fresh = !F.ctx || F.ctx.svg !== svg;
-    if (fresh) { F.ctx = makeMap(svg); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (F.host === host && F.work && F.tab === 'plan') draw(); }); }
+    var svg = paper.querySelector('svg'), fresh = !F.ctx || F.ctx.svg !== svg || F.ctx.room !== room;
+    if (fresh) { F.ctx = ROOMS[room].make(svg); F.ctx.room = room; if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (F.host === host && F.work && F.tab === 'plan') draw(); }); }
     var sel = F.sel, p = sel && sel.t === 'p' ? byId(a, sel.id) : null;
-    renderMap(F.ctx, a, { mine: p ? p.st : (sel && sel.t === 's' ? [sel.id] : []), sel: p ? p.id : null });
+    ROOMS[room].render(F.ctx, a, { mine: p ? p.st : (sel && sel.t === 's' ? [sel.id] : []), sel: p ? p.id : null });
     svg.setAttribute('class', (p ? 'fl-picking' : '') + (mayPlan() ? '' : ' fl-ro'));
   }).catch(function () { if (F.host === host) paper.hidden = true; }); // no drawing: the rows below say the same
 }
@@ -500,6 +591,7 @@ function onBody(e) {
   var act = document.activeElement; // a phone keeps the typing field focused when a button is tapped: let it go, so the panel can be drawn again
   if (act && act !== b && /^(INPUT|TEXTAREA)$/.test(act.tagName) && a !== 'extra') act.blur();
   if (a === 'retry') return load(F.date);
+  if (a === 'room') { F.room = b.getAttribute('data-room'); return draw(); }
   if (!mayPlan()) return;
   if (a === 'pick') { id = b.getAttribute('data-p'); if (sel && sel.t === 'p' && sel.id !== id) return swap(sel.id, id); F.sel = sel && sel.t === 'p' && sel.id === id ? null : { t: 'p', id: id }; return draw(); }
   if (a === 'st') { var st = b.getAttribute('data-st'); if (sel && sel.t === 'p') return moveTo(sel.id, st); F.sel = sel && sel.t === 's' && sel.id === st ? null : { t: 's', id: st }; return draw(); }
