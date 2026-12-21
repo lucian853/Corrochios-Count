@@ -64,18 +64,21 @@ var pdfP = null;
 
 var CSS = [
 '.fl-tabs{display:flex;gap:6px;margin:0 0 12px}',
-'.fl-tab{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font:800 14px inherit;font-family:inherit;cursor:pointer}',
+'.fl-tab{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font-family:inherit;font-size:13.3333px;font-weight:400;cursor:pointer}',
 '.fl-tab[aria-selected=true]{background:var(--txt);color:var(--bg);border-color:var(--txt)}.fl-tab:focus-visible{outline:2px solid var(--txt);outline-offset:2px}',
 '.fl-board{border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}',
 '.fl-row{display:flex;align-items:stretch;border-bottom:1px solid var(--sep);min-height:54px;cursor:pointer}.fl-row:last-child{border-bottom:0}',
-'.fl-lab{flex:none;width:112px;border:0;border-left:6px solid transparent;border-right:1px solid var(--sep);background:transparent;color:var(--txt);padding:6px 8px 6px 10px;font:800 13.5px inherit;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;cursor:pointer}',
+'.fl-lab{flex:none;width:112px;border:0;border-left:6px solid transparent;border-right:1px solid var(--sep);background:transparent;color:var(--txt);padding:6px 8px 6px 10px;font-family:inherit;font-size:13.3333px;font-weight:400;text-align:left;display:flex;flex-direction:column;justify-content:center;cursor:pointer}',
 '.fl-lab small{font:600 10.5px var(--mono,ui-monospace,monospace);color:var(--faint);letter-spacing:.02em;margin-top:2px;line-height:1.35}',
 '.fl-lab:focus-visible{outline:2px solid var(--txt);outline-offset:-3px}',
 '.fl-ppl{flex:1;display:flex;flex-wrap:wrap;gap:6px;padding:5px 8px;align-items:center;min-width:0}.fl-none{font-size:13px;color:var(--faint);font-weight:600}',
 '.fl-pick .fl-row{background:rgba(200,16,46,.05)}.fl-pick .fl-row.mine{background:transparent}.fl-row.on{background:rgba(200,16,46,.1)}',
 '.fl-ro .fl-row,.fl-ro .fl-lab{cursor:default}',
-'.fl-paper{max-width:600px;margin:0 auto 10px}.fl-paper svg{touch-action:manipulation}.fl-map{margin:0 0 12px}.fl-map[hidden]{display:none}',
-'.fl-rooms{display:flex;gap:6px;max-width:600px;margin:0 auto 8px}.fl-rooms[hidden]{display:none}.fl-room{flex:1;min-height:44px;border:1.5px solid var(--sep);border-radius:12px;background:transparent;color:var(--txt);font:700 14px inherit;font-family:inherit;cursor:pointer}.fl-room[aria-pressed="true"]{border-color:var(--txt);box-shadow:inset 0 0 0 1px var(--txt)}.fl-room i{font:600 11.5px var(--mono,ui-monospace,monospace);font-style:normal;color:var(--dim);margin-left:4px}.fl-room:focus-visible{outline:2px solid var(--txt);outline-offset:2px}',
+'.fl-paper{max-width:600px;margin:0 auto 10px}@media (max-width:520px){.fl-paper{margin-left:-11px;margin-right:-11px;width:calc(100% + 22px)}}.fl-paper svg{touch-action:manipulation}.fl-map{margin:0 0 12px}.fl-map[hidden]{display:none}',
+'.fl-rooms{display:flex;gap:6px;max-width:600px;margin:0 auto 8px}.fl-rooms[hidden]{display:none}.fl-room{flex:1;min-height:44px;border:1.5px solid var(--sep);border-radius:12px;background:transparent;color:var(--txt);font-family:inherit;font-size:13.3333px;font-weight:400;cursor:pointer}.fl-room[aria-pressed="true"]{border-color:var(--txt);box-shadow:inset 0 0 0 1px var(--txt)}.fl-room i{font:600 11.5px var(--mono,ui-monospace,monospace);font-style:normal;color:var(--dim);margin-left:4px}.fl-room:focus-visible{outline:2px solid var(--txt);outline-offset:2px}',
+'.fl-zb{display:block;width:100%;max-width:600px;margin:-6px auto 8px;min-height:44px;border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:13.3333px;font-weight:400;text-align:right;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 4px}.fl-zb[hidden]{display:none}.fl-zb:focus-visible{outline:2px solid var(--txt);outline-offset:-2px}svg.fl-ro{cursor:zoom-in}',
+'.fl-zoomv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}.fl-zh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1.5px solid var(--txt)}.fl-zh b{font-size:16px;font-weight:800}.fl-zh span{display:block;font-size:12.5px;font-weight:600;color:var(--dim)}.fl-zh .pl-btn{flex:none;min-width:88px;min-height:44px}',
+'.fl-zs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.fl-zs .pl-paper{width:820px;max-width:none;margin:0 auto}.fl-zs svg{display:block;width:100%}',
 '.fl-zn{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer}.fl-picking .fl-zn{fill:rgba(200,16,46,.045)}svg.fl-ro .fl-zn{pointer-events:none}',
 '@media(min-width:900px){.fl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.fl-grid .pl-panel{margin-top:0}}',
 '.fl-f{margin-top:14px}.fl-f label{display:block;font:700 11.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 6px}',
@@ -90,7 +93,7 @@ var CSS = [
 '.fl-sl.b{background:#A4C2F4}.fl-sl.y{background:#FFFF00}.fl-sl.g{background:#93C47D}.fl-sl.r{background:#EA4335;color:#fff}.fl-sl.n{background:#1C4587;color:#fff}.fl-sl.gr{background:#F3F3F3}.fl-sl.w{background:#fff}.fl-sl.pk{background:#F4CCCC}',
 '.fl-sv{flex:1;padding:7px 9px;min-width:0;overflow-wrap:anywhere}.fl-sv.c{background:#FFF2CC}.fl-sv.fo{background:#FCE5CD}.fl-sv div{min-height:1.4em}',
 '.fl-kpi{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #000}.fl-kpi div{padding:8px 4px;text-align:center;font-weight:800;font-size:12.5px;border-right:1px solid #000}.fl-kpi div:last-child{border-right:0}.fl-kpi b{display:block;font-size:20px}',
-'.fl-heroK{display:flex;gap:18px;margin-top:8px}.fl-heroK div{font:700 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;color:#C9C2B3}.fl-heroK b{display:block;font:800 24px inherit;font-family:inherit;color:#fff;letter-spacing:-.01em;margin-bottom:2px}'
+'.fl-heroK{display:flex;gap:18px;margin-top:8px}.fl-heroK div{font:700 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;color:#C9C2B3}.fl-heroK b{display:block;font-family:inherit;font-size:13.3333px;font-weight:400;color:#fff;letter-spacing:-.01em;margin-bottom:2px}'
 ].join('\n');
 (function () { var st = document.createElement('style'); st.id = 'fl-css'; st.textContent = CSS; document.head.appendChild(st); })();
 
@@ -172,11 +175,11 @@ function uy(y) { return Math.round((y - MOY) * MK * 10) / 10; }
 /* each section: its outline, where its coloured name tag sits (never a circle: circles and squares are tables), where the names are written */
 var HOSTD = [1368, 616, 1432, 652]; // the host desk, in the way in, between table 38 and table 30
 var ZN = {
-  s1: { p: [[870, 702], [1348, 702], [1348, 884], [870, 884]], t: [1040, 801], n: [1104, 809], w: 232 },
+  s1: { p: [[870, 702], [1348, 702], [1348, 884], [870, 884]], t: [1034, 801], n: [1118, 809], w: 218 },
   s2: { p: [[870, 512], [1348, 512], [1348, 694], [870, 694]], t: [1225, 587], n: [1225, 644], mid: 1, w: 122 },
-  s3: { p: [[880, 324], [1700, 324], [1700, 500], [880, 500]], t: [1160, 403], n: [1224, 411], w: 270, tc: '#8F6400' },
-  s4: { p: [[1452, 512], [1566, 512], [1566, 788], [1798, 788], [1798, 884], [1452, 884]], t: [1508, 812], n: [1572, 820], w: 160 },
-  s5: { p: [[1574, 506], [1798, 506], [1798, 780], [1574, 780]], t: [1660, 572], n: [1652, 636], rot: 1, w: 138 }
+  s3: { p: [[880, 324], [1700, 324], [1700, 500], [880, 500]], t: [1160, 403], n: [1242, 411], w: 255, tc: '#8F6400' },
+  s4: { p: [[1452, 512], [1566, 512], [1566, 788], [1798, 788], [1798, 884], [1452, 884]], t: [1524, 812], n: [1606, 820], w: 132 },
+  s5: { p: [[1574, 506], [1798, 506], [1798, 780], [1574, 780]], t: [1660, 584], n: [1652, 668], rot: 1, w: 106 }
 };
 var ZORDER = ['s3', 's2', 's1', 's4', 's5'];
 /* tables: [name, x, y, shape] — q square, t tall, w wide, r round, o small round (high chairs at the counters and the 60s) */
@@ -233,7 +236,7 @@ function makeMap(svg) {
     if (s === 'r') g.appendChild(rc.circle(x, y, 26, o));
     else if (s === 'o') g.appendChild(rc.circle(x, y, 21, o));
     else { var w = s === 'w' ? 50 : 24, h = s === 't' ? 44 : 24; g.appendChild(rc.rectangle(x - w / 2, y - h / 2, w, h, o)); }
-    el(g, 'text', { x: x, y: y + 3.6, 'font-family': 'Patrick Hand, cursive', 'font-size': t[0].length > 2 ? 8.6 : 10.5, fill: INK, 'text-anchor': 'middle' }, t[0]);
+    el(g, 'text', { x: x, y: y + 4, 'font-family': 'Patrick Hand, cursive', 'font-size': t[0].length > 2 ? 9.2 : 12, fill: INK, 'text-anchor': 'middle' }, t[0]);
   });
   ZORDER.forEach(function (z) { el(c.gTap, 'polygon', { points: pts(ZN[z].p).map(function (q) { return q.join(','); }).join(' '), 'class': 'fl-zn', 'data-st': z }); });
   el(c.gTap, 'polygon', { points: pts([[1352, 600], [1448, 600], [1448, 706], [1352, 706]]).map(function (q) { return q.join(','); }).join(' '), 'class': 'fl-zn', 'data-st': 'host' });
@@ -249,13 +252,13 @@ function renderMap(c, a, o) {
     var Z = ZN[z], on = mine.indexOf(z) >= 0, col = ST[z].col, here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; });
     gz.appendChild(rc.polygon(pts(Z.p), { roughness: 1.3, bowing: .8, seed: 200 + zi, stroke: on ? RED : col, strokeWidth: on ? 2.4 : 1.1, strokeLineDash: on ? undefined : [7, 5], fill: on ? RED : col, fillStyle: 'hachure', hachureGap: on ? 8 : 13, fillWeight: on ? .7 : .32, hachureAngle: -41 + zi * 23 }));
     var tx = ux(Z.t[0]), ty = uy(Z.t[1]), tg = el(gl, 'g', Z.rot ? { transform: 'rotate(90 ' + tx + ' ' + ty + ')' } : {}), tcol = on ? RED : (Z.tc || col);
-    tg.appendChild(rc.rectangle(tx - 32, ty - 8.5, 64, 17, { roughness: .7, bowing: .6, seed: ++seed, stroke: tcol, strokeWidth: 1.2, fill: tcol, fillStyle: 'solid' }));
-    el(tg, 'text', { x: tx, y: ty + 3.8, 'font-family': 'Patrick Hand, cursive', 'font-size': 10.5, fill: '#FFFFFF', 'text-anchor': 'middle', 'letter-spacing': '1.3' }, 'SECTION ' + z.slice(1));
+    tg.appendChild(rc.rectangle(tx - 43, ty - 10.5, 86, 21, { roughness: .7, bowing: .6, seed: ++seed, stroke: tcol, strokeWidth: 1.2, fill: tcol, fillStyle: 'solid' }));
+    el(tg, 'text', { x: tx, y: ty + 4.8, 'font-family': 'Patrick Hand, cursive', 'font-size': 14, fill: '#FFFFFF', 'text-anchor': 'middle', 'letter-spacing': '1.3' }, 'SECTION ' + z.slice(1));
     var nx = ux(Z.n[0]), ny = uy(Z.n[1]), W = Z.w * MK;
     var lines = Z.mid ? here.map(function (p) { return [p]; }) : [here];
     lines.forEach(function (ln, li) {
       if (!ln.length) return;
-      var t = el(gl, 'text', { x: nx, y: ny + li * 21, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 23, 'text-anchor': Z.mid ? 'middle' : 'start', 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' });
+      var t = el(gl, 'text', { x: nx, y: ny + li * 23, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 26, 'text-anchor': Z.mid ? 'middle' : 'start', 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' });
       if (Z.rot) t.setAttribute('transform', 'rotate(90 ' + nx + ' ' + ny + ')');
       ln.forEach(function (p, i) {
         var you = o.you === p.id || o.sel === p.id;
@@ -270,10 +273,10 @@ function renderMap(c, a, o) {
   el(gl, 'text', { x: ux(1400), y: uy(634) + 3.4, 'font-family': 'Patrick Hand, cursive', 'font-size': 9.5, fill: hOn ? RED : INK, 'text-anchor': 'middle', 'letter-spacing': '1.3' }, 'HOST');
   hosts.forEach(function (p, i) {
     var you = o.you === p.id || o.sel === p.id;
-    names.push([el(gl, 'text', { x: ux(1400), y: uy(686) + i * 17, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 20, 'text-anchor': 'middle', fill: you ? RED : BLUE, 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, p.n + (o.you === p.id ? ' (you)' : '')), 108 * MK, 20]);
+    names.push([el(gl, 'text', { x: ux(1400), y: uy(690) + i * 21, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 26, 'text-anchor': 'middle', fill: you ? RED : BLUE, 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, p.n), 112 * MK, 26]);
   });
   // names that are too long for their place are written smaller
-  names.forEach(function (x) { try { var l = x[0].getComputedTextLength(); if (l > x[1]) x[0].setAttribute('font-size', Math.max(12, Math.floor((x[2] || 23) * x[1] / l))); } catch (e) {} });
+  names.forEach(function (x) { try { var l = x[0].getComputedTextLength(); if (l > x[1]) x[0].setAttribute('font-size', Math.max(13, Math.floor((x[2] || 26) * x[1] / l))); } catch (e) {} });
   var said = ZORDER.map(function (z) { var here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; }); return ST[z].label + ': ' + (here.length ? here.map(function (p) { return p.n; }).join(', ') : 'nobody'); }).join('. ') + '. Host desk: ' + (hosts.length ? hosts.map(function (p) { return p.n; }).join(', ') : 'nobody');
   c.svg.setAttribute('aria-label', 'Cocina from above. ' + said + '.');
 }
@@ -361,6 +364,26 @@ var ROOMS = {
 var RORDER = ['cocina', 'cinco'];
 function roomOf(st) { for (var i = 0; i < RORDER.length; i++) if (ROOMS[RORDER[i]].has(st)) return RORDER[i]; return ''; }
 
+/* the drawing is small on a phone: "See it bigger" opens it over the whole screen, to move around with a finger */
+var ZB = '<button type="button" class="fl-zb" data-flzoom>See it bigger</button>';
+function zoomClose() { var v = document.querySelector('.fl-zoomv'); if (!v) return; var back = v._back; v.parentNode.removeChild(v); document.removeEventListener('keydown', zoomKey, true); if (back && back.isConnected) { try { back.focus(); } catch (e) {} } }
+function zoomKey(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); zoomClose(); } }
+function zoomOpen(k, back) {
+  if (!k || !ROOMS[k.room]) return;
+  zoomClose();
+  var v = document.createElement('div'); v.className = 'fl-zoomv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', ROOMS[k.room].label + ', the drawing made bigger'); v._back = back || null;
+  v.innerHTML = '<div class="fl-zh"><div><b>' + ROOMS[k.room].label + '</b><span>Move it around with your finger</span></div><button type="button" class="pl-btn k" data-flzclose>Close</button></div><div class="fl-zs"><div class="pl-paper"><svg class="fl-ro"></svg></div></div>';
+  document.body.appendChild(v); document.addEventListener('keydown', zoomKey, true);
+  v.querySelector('[data-flzclose]').focus();
+  need().then(function () {
+    var svg = v.querySelector('svg'); if (!svg.isConnected) return;
+    var c = ROOMS[k.room].make(svg), o = { mine: k.o.mine, you: k.o.you, sel: k.o.sel }; ROOMS[k.room].render(c, k.a, o);
+    // start on the person's own section when there is one
+    var z = (o.mine || []).filter(function (x) { return ZN[x]; })[0], sc = v.querySelector('.fl-zs');
+    if (z && k.room === 'cocina') { var xs = ZN[z].p.map(function (q) { return ux(q[0]); }), mid = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; sc.scrollLeft = Math.max(0, mid * (svg.getBoundingClientRect().width / MW) - sc.clientWidth / 2 + 12); }
+  }).catch(function () { zoomClose(); });
+}
+
 /* a drawing nobody changes: on a person's Home, in a day's sheet, in the preview */
 function roMap(box, a, me) {
   if (!box) return;
@@ -368,7 +391,8 @@ function roMap(box, a, me) {
   // someone with a place in a room sees that room; a manager, the host or a floater sees every room that has people in it
   var rooms = RORDER.filter(function (r) { return mine.length ? mine.some(function (s) { return ROOMS[r].has(s); }) : a.people.some(function (q) { return q.st.some(function (s) { return ROOMS[r].has(s); }); }); });
   if (!rooms.length) { box.hidden = true; return; }
-  box.innerHTML = rooms.map(function (r) { return '<div class="pl-paper fl-paper"><svg class="fl-ro" data-room="' + r + '"></svg></div>'; }).join('');
+  box.innerHTML = rooms.map(function (r) { return '<div class="pl-paper fl-paper"><svg class="fl-ro" data-room="' + r + '"></svg></div>' + ZB; }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.fl-paper'), function (pp) { pp._fl = { room: pp.querySelector('svg').getAttribute('data-room'), a: a, o: { mine: mine, you: me } }; });
   need().then(function () {
     var svgs = box.querySelectorAll('svg');
     Array.prototype.forEach.call(svgs, function (svg) {
@@ -377,6 +401,13 @@ function roMap(box, a, me) {
     });
   }).catch(function () { box.hidden = true; });
 }
+document.addEventListener('click', function (e) {
+  var t = e.target; if (!t.closest) return;
+  if (t.closest('[data-flzclose]')) return zoomClose();
+  var b = t.closest('[data-flzoom]'), pp = b ? b.previousElementSibling : (t.closest('svg.fl-ro') && !t.closest('.fl-zoomv') ? t.closest('.fl-paper') : null);
+  if (pp && pp._fl) { e.preventDefault(); zoomOpen(pp._fl, b || null); }
+});
+window.addEventListener('hashchange', zoomClose);
 
 /* ---------- what a person sees: their section, then everyone's ---------- */
 function listHtml(a, me, date) {
@@ -576,10 +607,11 @@ function draw() {
   var body = host.querySelector('.fl-body');
   if (F.tab === 'brief') return drawB(body);
   var act = document.activeElement, keep = act && body.contains(act) && /^(INPUT|TEXTAREA)$/.test(act.tagName) ? act.id : '';
-  if (!body.querySelector('.fl-board')) { body.innerHTML = '<div class="fl-grid"><div><div class="fl-rooms" role="group" aria-label="Which room to show"></div><div class="pl-paper fl-paper"><svg></svg></div><div class="fl-board"></div></div><div class="pl-panel"></div></div>'; keep = ''; F.ctx = null; }
+  if (!body.querySelector('.fl-board')) { body.innerHTML = '<div class="fl-grid"><div><div class="fl-rooms" role="group" aria-label="Which room to show"></div><div class="pl-paper fl-paper"><svg></svg></div>' + ZB + '<div class="fl-board"></div></div><div class="pl-panel"></div></div>'; keep = ''; F.ctx = null; }
   var board = body.querySelector('.fl-board'), panel = body.querySelector('.pl-panel'), paper = body.querySelector('.fl-paper'), a = F.work;
   var rooms = body.querySelector('.fl-rooms'), room = ROOMS[F.room] ? F.room : 'cocina';
-  board.hidden = paper.hidden = rooms.hidden = !a || !!F.err || !a.people.length;
+  var zb = body.querySelector('.fl-zb');
+  board.hidden = paper.hidden = rooms.hidden = zb.hidden = !a || !!F.err || !a.people.length;
   rooms.innerHTML = RORDER.map(function (r) { var n = a ? a.people.filter(function (q) { return q.st.some(function (x) { return ROOMS[r].has(x); }); }).length : 0; return '<button type="button" class="fl-room" data-act="room" data-room="' + r + '" aria-pressed="' + (r === room) + '">' + ROOMS[r].label + (n ? ' <i>' + n + '</i>' : '') + '</button>'; }).join('');
   board.className = 'fl-board' + (F.sel && F.sel.t === 'p' ? ' fl-pick' : '') + (mayPlan() ? '' : ' fl-ro');
   if (a && !board.hidden) board.innerHTML = boardHtml();
@@ -590,9 +622,10 @@ function draw() {
     var svg = paper.querySelector('svg'), fresh = !F.ctx || F.ctx.svg !== svg || F.ctx.room !== room;
     if (fresh) { F.ctx = ROOMS[room].make(svg); F.ctx.room = room; if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (F.host === host && F.work && F.tab === 'plan') draw(); }); }
     var sel = F.sel, p = sel && sel.t === 'p' ? byId(a, sel.id) : null;
-    ROOMS[room].render(F.ctx, a, { mine: p ? p.st : (sel && sel.t === 's' ? [sel.id] : []), sel: p ? p.id : null });
+    var opt = { mine: p ? p.st : (sel && sel.t === 's' ? [sel.id] : []), sel: p ? p.id : null };
+    ROOMS[room].render(F.ctx, a, opt); paper._fl = { room: room, a: a, o: opt };
     svg.setAttribute('class', (p ? 'fl-picking' : '') + (mayPlan() ? '' : ' fl-ro'));
-  }).catch(function () { if (F.host === host) paper.hidden = true; }); // no drawing: the rows below say the same
+  }).catch(function () { if (F.host === host) paper.hidden = zb.hidden = true; }); // no drawing: the rows below say the same
 }
 function onBody(e) {
   if (F.tab === 'brief') return onB(e);
