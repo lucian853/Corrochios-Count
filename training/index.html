@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mr B</title>
+<meta name="theme-color" content="#F6F3EC">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mr B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style id="lcss">
+html,body{margin:0;height:100%;background:#F6F3EC;color:#111;font:500 16px/1.4 Manrope,system-ui,sans-serif}
+#load{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#load img{width:96px;height:96px;border-radius:24px;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+#load b{font-size:22px;font-weight:800}#load p{margin:0;max-width:320px;color:#4A4A4A}
+#load a{display:none;align-items:center;justify-content:center;min-height:52px;width:100%;max-width:320px;border:1px solid #111;border-radius:99px;background:#fff;color:#111;font-weight:700;text-decoration:none}
+#load.stop a{display:flex}
+@media (prefers-reduced-motion:no-preference){#load:not(.stop) img{animation:b 1.1s ease-in-out infinite}@keyframes b{50%{transform:translateY(-8px)}}}
+</style>
+</head>
+<body>
+<div id="load" role="status"><img src="../icon-180.png" alt=""><b id="lt">Opening the training</b><p id="lp"></p><a href="../" id="lb">Back to Mr B</a></div>
+<script>
+/* The training itself is a locked file (AES-256). The key is not in this repository: the backend gives it
+   to a phone connected with the manager code, and to nobody else. */
+(function(){
+"use strict";
+var FILE="t-01dda5954c.bin",PICS=["a-la-diabla.webp","celso-pina.webp","cheer.webp","e-barrel.svg","e-barrel2.svg","e-barrel3.svg","e-blue.svg","e-coupe.svg","e-coupefull.svg","e-coupehalf.svg","e-espadin.svg","e-flute.svg","e-high.svg","e-martini.svg","e-oven.svg","e-pit.svg","e-rocks.svg","e-spoonfield.svg","e-spoonorigin.svg","e-spoonrim.svg","e-tin.svg","e-tobala.svg","e-wine.svg","espresso-de-la-olla.webp","espresso-martini.webp","la-coqueta.webp","margarita-cero.webp","margarita.webp","mezcal-margarita.webp","mezcalita.webp","mojito.webp","mrb.webp","negroni.webp","paloma.webp","palomita.webp","point.webp","seq-1.webp","seq-2.webp","seq-3.webp","seq-4.webp","seq-5.webp","seq-6.webp","shake.webp","smokey-tommys.webp","t-a-la-diabla.webp","t-celso-pina.webp","t-espresso-de-la-olla.webp","t-espresso-martini.webp","t-la-coqueta.webp","t-margarita-cero.webp","t-margarita.webp","t-mezcal-margarita.webp","t-mezcalita.webp","t-mojito.webp","t-negroni.webp","t-paloma.webp","t-palomita.webp","t-smokey-tommys.webp","t-tommys.webp","think.webp","tommys.webp","wave.webp"],LSK="mrb-training-1";
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}}
+var $=function(i){return document.getElementById(i)},U=ls("cc-u"),K=ls("cc-k"),NAME=(ls("cc-nm")||"").trim();
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function home(){try{sessionStorage.removeItem("mrb-in")}catch(e){}location.replace("../")}
+function stop(t,p){$("load").classList.add("stop");$("lt").textContent=t;$("lp").textContent=p}
+function err(c){var e=new Error(c);e.code=c;return e}
+async function ask(o){
+  o.who=NAME;var c=new AbortController(),t=setTimeout(function(){c.abort()},30000);
+  try{
+    var r=await fetch(U,{method:"POST",body:JSON.stringify({code:K,training:o}),signal:c.signal}),d=await r.json();
+    if(d.error)throw err(d.error);if(!d.training)throw err("not-ready");return d.training;
+  }finally{clearTimeout(t)}
+}
+/* ---- progress: the app keeps it on the phone; this sends a copy to the backend and brings it back on a new phone ---- */
+var base="",lastSent=0,listener=null,wake=null;
+var snap=function(s){return {exists:!!s,data:function(){return s?{v:1,at:s.at,s:s.s}:undefined},metadata:{fromCache:false,hasPendingWrites:false}}};
+var opening=null;
+function open1(){return opening||(opening=ask({op:"open"}).then(function(d){base=d.saved?String(d.saved.at):"";return d},function(e){opening=null;throw e}))}
+var refused=function(e){return e.code==="bad-code"||e.code==="manager-only"};
+var doc={
+  onSnapshot:function(cb,bad){listener=cb;(async function(){
+    for(var n=0;;n++){try{var d=await open1();cb(snap(d.saved));return}catch(e){if(refused(e)){ls("mrb-tk",null);bad&&bad(e);home();return}await wait(Math.min(60000,5000*(n+1)))}}
+  })();return function(){listener=null}},
+  set:async function(v){
+    // at most one save every 12 seconds, at once when the app is put away; always the newest copy on the phone
+    var gap=12000-(Date.now()-lastSent);if(gap>0&&!document.hidden)await Promise.race([wait(gap),new Promise(function(r){wake=r})]);
+    wake=null;var s=ls(LSK)||v.s,at=v.at;try{at=JSON.parse(s).t||at}catch(e){}
+    lastSent=Date.now();var d=await ask({op:"save",at:String(at),s:s,base:base});
+    if(d.conflict){base=String(d.saved.at);lastSent=0;if(listener)listener(snap(d.saved));return}
+    base=String(at);
+  }
+};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&wake)wake()});
+window.claude={use:async function(n){return n==="user"?{id:async function(){return "me"}}:n==="db"?{collection:function(){return {doc:function(){return doc}}}}:null}};
+/* ---- the phone's own back button steps back inside the training, and leaves only from a main page ---- */
+var nav=null,guard=false;
+document.addEventListener("click",function(){if(nav&&!guard){guard=true;history.pushState({mrb:1},"")}},true);
+addEventListener("popstate",function(){if(!nav)return;guard=false;if(nav.root())home();else nav.back()});
+window.MRB={door:home,name:NAME,start:location.hash==="#spec"?"spec":"today",ready:function(n){nav=n;
+  (window.requestIdleCallback||function(f){setTimeout(f,1500)})(function(){if(navigator.serviceWorker&&navigator.serviceWorker.controller)PICS.reduce(function(p,f){return p.then(function(){return fetch("a/"+f).then(function(r){return r.blob()},function(){})})},Promise.resolve())})}};
+/* ---- unlock and start ---- */
+var hex=function(h){return new Uint8Array(h.match(/../g).map(function(x){return parseInt(x,16)}))};
+async function unlock(key,buf){
+  var k=await crypto.subtle.importKey("raw",hex(key),"AES-GCM",false,["decrypt"]);
+  var z=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12));
+  return await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+function run(html){
+  var d=new DOMParser().parseFromString(html,"text/html"),js=[].slice.call(d.querySelectorAll("script"));
+  js.forEach(function(s){s.remove()});
+  $("lcss").remove();d.querySelectorAll("style").forEach(function(s){document.head.appendChild(document.adoptNode(s))});
+  document.body.replaceWith(document.adoptNode(d.body));
+  js.forEach(function(s){var n=document.createElement("script");n.textContent=s.textContent;document.body.appendChild(n)});
+}
+(async function(){
+  if(!U||!K){home();return}
+  if(!window.crypto||!crypto.subtle||!window.DecompressionStream){stop("This phone's browser is too old","The training needs a newer one. Update the phone, then try again.");return}
+  try{if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(function(){})}catch(e){}
+  var get=function(){return fetch(FILE).then(function(r){if(!r.ok)throw err("file");return r.arrayBuffer()})};
+  try{
+    var key=ls("mrb-tk"),file=get();file.catch(function(){});var html="";
+    if(key)try{html=await unlock(key,await file)}catch(e){if(e.code||e instanceof TypeError)throw e;ls("mrb-tk",null);key=null} // the key was changed: ask again
+    if(!html){key=(await open1()).key;html=await unlock(key,await file);ls("mrb-tk",key)}
+    run(html);
+  }catch(e){
+    if(e.code==="bad-code"||e.code==="manager-only"){ls("mrb-tk",null);stop("Open to the manager for now","This phone is not connected with the manager code.")}
+    else if(e.code==="not-ready")stop("Not switched on yet","The stock sheet does not know about the training yet.");
+    else stop("No signal","The training needs signal the first time. After that it also opens without it.");
+  }
+})();
+})();
+</script>
+</body>
+</html>
