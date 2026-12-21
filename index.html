@@ -139,7 +139,7 @@ main .wrap>:empty{display:none}
 .rimg{width:92px;height:120px;object-fit:contain;background:#fff;border:1px solid var(--sep);border-radius:10px}
 .rimg.cut{background:var(--tile);border-color:transparent;filter:drop-shadow(0 6px 8px var(--shadow))}
 .row.done .rimg.cut,.row.zero .rimg.cut{background:transparent}
-.gauge{position:relative;width:92px;height:120px;touch-action:none}
+.gauge{position:relative;width:92px;height:120px;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .gauge .rimg{width:100%;height:100%}
 .gauge .gfill{position:absolute;left:4px;right:4px;bottom:2px;height:0;background:var(--gfill);border-top:2.5px solid var(--fg);border-radius:4px;pointer-events:none;opacity:0;transition:opacity .15s linear}
 .gauge .glab{position:absolute;right:100%;margin-right:4px;font:700 15px var(--mono);color:var(--fg);background:var(--card);border:1.5px solid var(--fg);border-radius:6px;padding:1px 5px;pointer-events:none;transform:translateY(-50%);opacity:0}
@@ -546,7 +546,7 @@ function rowHtml(i){
   const dis=S.canWrite?"":"disabled";
   const pimg=imgFor(i.id);
   const img=pimg?`<img class="rimg" src="${esc(pimg)}" data-o="${esc(pimg)}" alt="" loading="lazy" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)">`:"";
-  const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Slide or tap at how full the open bottle of ${esc(i.n)} is">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
+  const rimg=pimg?(i.u==="b"&&S.canWrite?`<div class="rside"><div class="gauge" data-g="${i.id}" aria-label="Tap at how full the open bottle of ${esc(i.n)} is, or hold and slide">${img}<i class="gfill"></i><b class="glab"></b></div></div>`:`<div class="rside">${img}</div>`):"";
   const metaBits=`<span class="tot">${badge}</span>${szBtn}${i.q?'<span class="q">every 3 months</span>':""}${i.added?`<span class="new">added · ${esc(i.type||"")}</span>`:""}${oth!==null?`<span class="other">other areas: ${fmt(oth)}</span>`:""}${S.canWrite?`<button type="button" class="szb set edb" data-act="ed" aria-label="Edit ${esc(i.n)}">Edit</button>`:""}`;
   return `<div class="row${cls}" data-p="${i.id}">
     <div class="rtop"><div><div class="pname">${esc(i.n)} <small class="pu">${UNIT[i.u]}${size&&!szBtn?" · "+size:""}</small></div>
@@ -600,25 +600,44 @@ function act(row,what,btn){
 $("list").addEventListener("input",e=>{if(e.target.classList.contains("szin")){S.sizeDraft=e.target.value;return}if(e.target.tagName!=="INPUT")return;const pid=e.target.closest(".row").dataset.p;S.draft[pid+"~"+S.area]=e.target.value});
 $("list").addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key==="Enter"){e.preventDefault();act(e.target.closest(".row"),e.target.classList.contains("szin")?"szset":"add")}});
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;act(b.closest(".row"),b.dataset.act,b)});
-// slide (or tap) on the bottle picture to add how full the open bottle is
-let GA=null;
+// tap the bottle picture at how full the open bottle is, or hold it a moment and slide.
+// Scrolling that starts on a picture scrolls the list and adds nothing (Lucian, 21 Dec:
+// touching a picture while scrolling fast was adding a count by mistake).
+let GA=null,LASTSCROLL=0;
+const G_SLOP=8,G_HOLD=320,G_TAPMAX=350,G_SCROLLQUIET=450;
+window.addEventListener("scroll",()=>{LASTSCROLL=Date.now();if(GA&&!GA.armed)gReset()},{passive:true});
 function gFrac(g,ev){const r=g.getBoundingClientRect();let f=1-(ev.clientY-r.top)/r.height;f=Math.round(f*10)/10;return Math.max(.1,Math.min(.9,f))}
 function gShow(g,f){g.classList.add("on");const fl=g.querySelector(".gfill"),lb=g.querySelector(".glab");fl.style.height=(f*100)+"%";lb.style.bottom=(f*100)+"%";lb.textContent="."+Math.round(f*10)}
+function gReset(){if(!GA)return;clearTimeout(GA.timer);GA.g.classList.remove("on");GA=null}
+function gAdd(id,f){const cur=partsOf(lineFor(id,S.area))||[];commit(id,cur.filter(x=>x>0).concat([f]))}
 $("list").addEventListener("pointerdown",e=>{
-  const g=e.target.closest(".gauge");if(!g||!S.canWrite)return;
-  e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}
-  GA={g,id:g.dataset.g,t:Date.now(),y:e.clientY,moved:false};gShow(g,gFrac(g,e));
+  const g=e.target.closest(".gauge");if(!g||!S.canWrite||e.button>0)return;
+  gReset();
+  const touch=e.pointerType!=="mouse";
+  // a tap that only stops the list gliding is not a count
+  const gliding=touch&&Date.now()-LASTSCROLL<G_SCROLLQUIET;
+  GA={g,id:g.dataset.g,pid:e.pointerId,t:Date.now(),x:e.clientX,y:e.clientY,last:e,armed:!touch,gliding,touch};
+  if(touch)GA.timer=setTimeout(()=>{if(!GA||GA.g!==g)return;GA.armed=true;try{g.setPointerCapture(GA.pid)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}gShow(g,gFrac(g,GA.last))},G_HOLD);
+  else{e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}gShow(g,gFrac(g,e))}
 });
-$("list").addEventListener("pointermove",e=>{if(!GA)return;if(Math.abs(e.clientY-GA.y)>6)GA.moved=true;gShow(GA.g,gFrac(GA.g,e))});
+$("list").addEventListener("pointermove",e=>{
+  if(!GA||e.pointerId!==GA.pid)return;GA.last=e;
+  if(GA.armed){gShow(GA.g,gFrac(GA.g,e));return}
+  if(Math.abs(e.clientX-GA.x)>G_SLOP||Math.abs(e.clientY-GA.y)>G_SLOP)gReset();   // the finger is scrolling
+});
+// once the hold has armed the slide, the page must not scroll under the finger
+$("list").addEventListener("touchmove",e=>{if(GA&&GA.armed&&e.cancelable)e.preventDefault()},{passive:false});
 $("list").addEventListener("pointerup",e=>{
-  if(!GA)return;const{g,id,t,moved}=GA;GA=null;g.classList.remove("on");
-  const dur=Date.now()-t;
-  // a clean tap, or a deliberate slide; a fast flick (attempted scroll) adds nothing
-  if(moved&&dur<280)return;
-  const f=gFrac(g,e);const cur=partsOf(lineFor(id,S.area))||[];
-  commit(id,cur.filter(x=>x>0).concat([f]));
+  if(!GA||e.pointerId!==GA.pid)return;
+  const{g,id,t,armed,gliding,touch}=GA;clearTimeout(GA.timer);GA=null;
+  const f=gFrac(g,e);
+  if(armed){g.classList.remove("on");gAdd(id,f);return}
+  if(!touch||gliding||Date.now()-t>G_TAPMAX){g.classList.remove("on");return}
+  gShow(g,f);setTimeout(()=>g.classList.remove("on"),450);gAdd(id,f);
 });
-$("list").addEventListener("pointercancel",()=>{if(GA){GA.g.classList.remove("on");GA=null}});
+$("list").addEventListener("pointercancel",e=>{if(GA&&e.pointerId===GA.pid)gReset()});
+$("list").addEventListener("contextmenu",e=>{if(e.target.closest(".gauge"))e.preventDefault()});
+$("list").addEventListener("dragstart",e=>{if(e.target.closest(".gauge"))e.preventDefault()});
 
 /* ---- Edit a product: name, group, how it is counted, size ---- */
 const UNITLBL={b:"Bottles and tenths",s:"Singles (bottles or cans)",k:"Kegs",l:"Litres left",kg:"Kg left"};
