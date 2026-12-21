@@ -1,4 +1,4 @@
-/* La Cuadrilla · the day's station plan (v0.31)
+/* La Cuadrilla · the day's station plan (v0.31, sent per area since v0.32)
    A hand sketch of the kitchen seen from above. A manager (or a named planner) places people on
    stations and sends it; each cook then sees their own station, today and on the days ahead.
    The plan is La Cuadrilla's own data: Deputy is never written.
@@ -59,16 +59,16 @@ var CSS = [
 '.pl-hint{font-size:13.5px;color:var(--dim);font-weight:500;line-height:1.45;margin:6px 2px 0;text-align:left}.pl-hint.sm{font-size:12.5px;margin-top:8px}',
 '.pl-lab{display:block;font:700 11.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:14px 0 7px}.pl-lab.warn{color:var(--warn)}',
 '.pl-chips{display:flex;flex-wrap:wrap;gap:7px}',
-'.pl-chip{border:1.5px solid var(--txt);background:var(--card);color:var(--txt);border-radius:8px;min-height:44px;padding:4px 12px;font:700 14px inherit;font-family:inherit;display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15;cursor:pointer}',
+'.pl-chip{border:1.5px solid var(--txt);background:var(--card);color:var(--txt);border-radius:8px;min-height:44px;padding:4px 12px;font-family:inherit;font-size:13.3333px;font-weight:400;display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15;cursor:pointer}',
 '.pl-chip small{font:600 10.5px var(--mono,ui-monospace,monospace);color:var(--faint);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}',
 '.pl-chip.on{background:var(--txt);color:var(--bg)}.pl-chip.wait{border-color:var(--warn);color:var(--warn);border-style:dashed}.pl-chip.wait small{color:var(--warn)}',
 '.pl-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}',
-'.pl-btn{flex:1 1 auto;border:1.5px solid var(--txt);background:var(--card);color:var(--txt);border-radius:999px;min-height:46px;padding:0 14px;font:800 14px inherit;font-family:inherit;cursor:pointer}',
+'.pl-btn{flex:1 1 auto;border:1.5px solid var(--txt);background:var(--card);color:var(--txt);border-radius:999px;min-height:46px;padding:0 14px;font-family:inherit;font-size:13.3333px;font-weight:400;cursor:pointer}',
 '.pl-btn.k{background:var(--txt);color:var(--bg)}.pl-btn.sm{flex:none;min-width:76px}.pl-btn:disabled{opacity:.5;cursor:default}',
 '.pl-btn.big{min-height:52px;font-size:15px;background:linear-gradient(90deg,#C8102E 20%,#E8532F 100%);border-color:transparent;color:#fff}',
 '.pl-btn.big:disabled{background:var(--card);color:var(--good);border-color:var(--line);opacity:1}',
 '.pl-add{display:flex;gap:8px}',
-'.pl-in{width:100%;border:1.5px solid var(--txt);border-radius:8px;background:var(--card);color:var(--txt);padding:11px 12px;font:600 16px inherit;font-family:inherit}',
+'.pl-in{width:100%;border:1.5px solid var(--txt);border-radius:8px;background:var(--card);color:var(--txt);padding:11px 12px;font-family:inherit;font-size:16px;font-weight:400;min-height:44px}',
 '.pl-ta{margin-top:10px;resize:none;font-family:Caveat,cursive;font-size:24px;font-weight:700;color:#C8102E;line-height:1.15;background:#FFFDF8}',
 '.pl-cnt{display:flex;align-items:center;gap:14px}.pl-cnt b{font:700 20px var(--mono,ui-monospace,monospace);min-width:20px;text-align:center}',
 '.pl-rb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--txt);background:var(--card);color:var(--txt);font-size:20px;font-weight:700;cursor:pointer}',
@@ -102,7 +102,8 @@ function live() { return typeof LIVE !== 'undefined' && LIVE; }
 function mayEdit() { return live() ? P.canPlan : atLeast('mgr'); }
 function areaOf(v) { return v && v.areas && v.areas[AREA] ? v.areas[AREA] : null; }
 function sentOf(date) { var s = P.plans[date] && P.plans[date].sent; return s && s.areas && s.areas[AREA] ? s : null; }
-function sentAt(s) { if (!s || !s.at) return ''; var d = String(s.at).slice(0, 10), t = String(s.at).slice(11, 16); return d === today() ? t : dayShort(d) + ' · ' + t; }
+function sentBy(s) { return (s && ((s.w && s.w[AREA]) || s.by)) || 'a manager'; } // since v0.32 each area keeps its own sender and time
+function sentAt(s) { var at = s && ((s.t && s.t[AREA]) || s.at); if (!at) return ''; var d = String(at).slice(0, 10), t = String(at).slice(11, 16); return d === today() ? t : dayShort(d) + ' · ' + t; }
 
 /* short names for the drawing: the first name, or the one a manager typed before */
 function nicks() { try { return JSON.parse(localStorage.getItem('cuadrilla-plnick') || '{}'); } catch (e) { return {}; } }
@@ -348,7 +349,7 @@ function cardHtml(a, me, date, sent, draft) {
     if (same.length) h += '<div class="pl-w">With you: ' + esc(same.map(function (p) { return p.n + (p.ag && p.c > 1 ? ' ×' + p.c : ''); }).join(', ')) + '.</div>';
     h += notes.map(function (n) { return '<div class="pl-stamp">' + esc(String(n.t).replace(/\n+/g, ', ')) + '</div>'; }).join('');
   } else h += '<div class="pl-big">The kitchen plan</div>';
-  h += '<div class="pl-by">' + (draft ? 'Not sent yet. This is how it will look.' : 'Set by ' + esc(first(sent.by || 'a manager')) + ' · ' + esc(sentAt(sent))) + '</div></div><div class="pl-sk"></div>';
+  h += '<div class="pl-by">' + (draft ? 'Not sent yet. This is how it will look.' : 'Set by ' + esc(first(sentBy(sent))) + ' · ' + esc(sentAt(sent))) + '</div></div><div class="pl-sk"></div>';
   return h;
 }
 function nextMine() {
@@ -467,7 +468,7 @@ function panelHtml() {
   var h = '', sel = P.sel, w = P.work, f = P.full[P.date] || {}, s = f.sent && areaOf(f.sent) ? f.sent : null;
   if (P.loading) return '<p class="pl-hint">Reading the plan…</p>';
   if (P.err) return '<p class="pl-hint">' + esc(P.err) + '</p><div class="pl-btns"><button type="button" class="pl-btn" data-act="retry">Try again</button></div>';
-  if (!P.edit) return '<p class="pl-hint">' + (s ? 'Set by ' + esc(first(s.by || 'a manager')) + '. Tap a person on the drawing to see their station.' : 'No kitchen plan has been sent for ' + esc(dayShort(P.date)) + ' yet.') + '</p>';
+  if (!P.edit) return '<p class="pl-hint">' + (s ? 'Set by ' + esc(first(sentBy(s))) + '. Tap a person on the drawing to see their station.' : 'No kitchen plan has been sent for ' + esc(dayShort(P.date)) + ' yet.') + '</p>';
   if (sel && sel.t === 'p' && byId(w, sel.id)) {
     var p = byId(w, sel.id);
     h += '<div class="pl-ph"><b>' + esc(p.n) + '</b><span>' + (p.st.length ? esc(stName(p.st)) : 'not placed yet') + (p.ag ? ' · not on the rota' : '') + '</span></div>';
