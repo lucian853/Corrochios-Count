@@ -1,16 +1,19 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v37';
-const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const CACHE = 'cc-v39';
+const TRAIN = 'mrb-train'; // the locked training file: big, and its name changes with every version, so it is kept until a new one arrives
+const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'training/'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== TRAIN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API calls go to the network
+  if (/\/training\/t-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
+  if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
       const copy = r.clone();
@@ -19,3 +22,23 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('index.html')))
   );
 });
+
+// the locked training file: from the phone when it is there; a new version takes the place of the old one
+async function lockedFile(req) {
+  const c = await caches.open(TRAIN), hit = await c.match(req);
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r.ok) {
+    await c.put(req, r.clone()).catch(() => {});
+    for (const k of await c.keys()) if (k.url.endsWith('.bin') && k.url !== req.url) await c.delete(k);
+  }
+  return r;
+}
+// training pictures: from the phone at once, refreshed quietly behind
+async function picture(e) {
+  const c = await caches.open(TRAIN), hit = await c.match(e.request);
+  const fresh = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; });
+  if (!hit) return fresh;
+  e.waitUntil(fresh.catch(() => {}));
+  return hit;
+}

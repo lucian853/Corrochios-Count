@@ -275,15 +275,69 @@ body.boot main .wrap>:nth-child(2){animation-delay:.05s}
 body.boot main .wrap>:nth-child(3){animation-delay:.1s}
 body.boot main .wrap>:nth-child(4){animation-delay:.15s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+/* the front door: shown only on a phone connected with the manager code */
+#door{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--fg);overflow:auto;-webkit-overflow-scrolling:touch;display:none;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+html.door #door{display:block}html.door,html.door body{overflow:hidden}html.door header,html.door main,html.door #hdsp{visibility:hidden}
+#door .tiles{display:block;width:100%;aspect-ratio:3/1;max-height:30vh;object-fit:cover;border-bottom:2px solid var(--fg)}
+#door .in{max-width:520px;margin:0 auto;padding:16px 16px 0}
+#door .face{display:block;width:96px;height:96px;margin:0 auto;border-radius:24px;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+#door h2{margin:12px 0 0;text-align:center;font:800 28px/1.12 var(--body);letter-spacing:-.02em;color:var(--fg)}#door h2 em{font-style:normal;color:var(--red)}
+#door p{margin:0;text-align:center;font:500 16px/1.4 var(--body);color:var(--muted)}
+#door .way{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;margin-top:12px;padding:16px;text-align:left;text-decoration:none;font:500 16px/1.4 var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.04);cursor:pointer;-webkit-appearance:none}
+#door p+.way{margin-top:24px}
+#door .way i{flex:none;width:56px;height:56px;border:1px solid var(--fg);border-radius:10px;display:grid;place-items:center}
+#door .way span{flex:1;min-width:0;color:var(--muted)}#door .way b{display:block;font:800 22px/1.2 var(--body);letter-spacing:-.01em;color:var(--fg)}
+#door svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#door .find{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:16px 0 8px;border:1px solid var(--fg);border-radius:99px;background:var(--card);color:var(--fg);text-decoration:none;font:700 16px/1.4 var(--body)}
+@media (max-height:700px){#door .tiles{max-height:20vh}#door .face{width:72px;height:72px}#door h2{margin-top:8px}#door p+.way{margin-top:14px}#door .way{min-height:88px;padding:12px 14px}#door .find{margin-top:12px}}
+@media (max-width:379px){#door .way b{font-size:20px}}
+#door .way:active,#door .find:active{transform:scale(.98)}
+#door :focus-visible,#hdoor:focus-visible{outline:3px solid #1D5FA6;outline-offset:2px}
+#hdoor{display:none;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--fg);border-radius:10px;background:var(--card);color:var(--fg);place-items:center;cursor:pointer}
+#hdoor svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.mgr #hdoor{display:grid}
 @media (prefers-reduced-motion:reduce){
   .bar i{transition:none}
   body.boot header,body.boot main .wrap>*{animation:none}
 }
 </style>
 
+<section id="door" aria-label="Mr B">
+  <img class="tiles" src="door.svg" alt="">
+  <div class="in">
+    <img class="face" src="icon-180.png" alt="">
+    <h2>Mr <em>B</em></h2>
+    <p>Corrochio's bar, Dalston</p>
+    <a class="way" id="dtrain" href="training/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7"/></svg></i><span><b>Training and specs</b>Learn the drinks and the bottles</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+    <button type="button" class="way" id="dstock"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v5c0 1.500 3 2.500 3 6v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7c0-3.500 3-4.500 3-6z"/><path d="M7 14h10"/></svg></i><span><b>Stock count</b>Count the bar, area by area</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <a class="find" id="dspec" href="training/#spec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>Find a spec now</a>
+    <p>Straight to the card, no questions</p>
+  </div>
+</section>
+<script>
+/* The front door. Only a phone the backend has confirmed as the manager's sees it; everyone else goes straight to the count, as before. */
+var DOOR=(function(){
+  var H=document.documentElement;
+  function get(s,k){try{return s.getItem(k)}catch(e){return null}}
+  function set(s,k,v){try{v===null?s.removeItem(k):s.setItem(k,v)}catch(e){}}
+  var L=null,T=null;try{L=window.localStorage;T=window.sessionStorage}catch(e){}
+  function open(){set(T,"mrb-in",null);H.classList.add("door");var d=document.getElementById("door");if(d)d.scrollTop=0}
+  function shut(){set(T,"mrb-in","count");H.classList.remove("door");window.scrollTo(0,0)}
+  if(get(L,"cc-admin")==="1"&&get(L,"cc-u")){H.classList.add("mgr");if(get(T,"mrb-in")!=="count")open()}
+  return {open:open,shut:shut,
+    // after every answer from the backend; fresh = nothing has been touched yet in this opening
+    role:function(admin,fresh){
+      var was=get(L,"cc-admin")==="1";
+      if(admin&&!was){set(L,"cc-admin","1");H.classList.add("mgr");if(fresh)open();else set(T,"mrb-in","count")}
+      if(!admin&&was){set(L,"cc-admin",null);set(L,"mrb-tk",null);H.classList.remove("mgr","door")}
+    }};
+})();
+</script>
+
 <header>
   <div class="wrap">
     <div class="top">
+      <button type="button" id="hdoor" aria-label="Back to the front door"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="brand"><img src="icon-180.png" alt=""><h1>Mr <em>B</em></h1></div>
       <div class="countname" id="countname">Connecting…</div>
     </div>
@@ -768,7 +822,7 @@ async function sync(){
     const d=await r.json();
     if(d&&d.error){S.connErr=d.error;inflight=false;renderConn();syncSoon(d.error==="bad-code"?60000:15000);return}
     QUEUE=QUEUE.slice(batch.length);ls("cc-q",JSON.stringify(QUEUE));
-    failures=0;S.connErr=null;S.admin=!!d.admin;S.canWrite=true;
+    failures=0;S.connErr=null;S.admin=!!d.admin;S.canWrite=true;DOOR.role(S.admin,!S.area&&!S.q&&$("setup").hidden);
     applyServer(d,batch);
     inflight=false;renderConn();
     syncSoon(QUEUE.length?900:12000);
@@ -836,7 +890,7 @@ $("sgo").addEventListener("click",async()=>{
     if(d&&d.error){$("serr").textContent="That code isn't right — check it with Lucian.";$("sgo").disabled=false;return}
     API.u=u;API.k=k;API.name=nm;ls("cc-u",u);ls("cc-k",k);ls("cc-nm",nm);
     S.db=true;S.uid=nm;S.connErr=null;S.admin=!!d.admin;S.canWrite=true;
-    $("setup").hidden=true;$("sgo").disabled=false;
+    $("setup").hidden=true;$("sgo").disabled=false;DOOR.role(S.admin,true);
     applyServer(d,[]);syncSoon(12000);
   }catch(e){$("serr").textContent="Couldn't reach it. Check the link and your signal, then try again.";$("sgo").disabled=false}
 });
@@ -1247,6 +1301,9 @@ $("scsheet").addEventListener("click",e=>{
 });
 $("scsheet").addEventListener("input",e=>{if(e.target.id==="scszin"){SC.szDraft=e.target.value;return}if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(vmatch(vtokens(SC.q)))}});
 $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
+
+$("dstock").addEventListener("click",()=>DOOR.shut());
+$("hdoor").addEventListener("click",()=>DOOR.open());
 
 (function start(){
   try{$("showq").checked=true}catch(e){}
