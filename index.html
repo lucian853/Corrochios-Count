@@ -4,7 +4,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mr B</title>
 <meta name="theme-color" content="#F6F3EC">
-<script>/* day or night face, chosen before anything is drawn */(function(){var t=null;try{t=localStorage.getItem("mrb-theme")}catch(e){}if(t!=="day"&&t!=="night")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#141414":"#F6F3EC"})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
 <style>
 /* Mr B in La Cuadrilla's "Mercado ledger" look: paper, black rules, mono numbers, red stamps, one black hero.
-   Day face by default, night face for a dark bar (button in the header, or the phone's dark mode).
+   Day face only (Lucian, 21 Dec: the night face felt forced).
    Same selectors as before, so the page logic is untouched. */
 :root{
   --bg:#F6F3EC; --card:#FFFFFF; --surface:#FFFFFF; --glass2:#F1EEE6; --field:#FFFFFF; --tile:#F1EEE6;
@@ -37,17 +36,6 @@
   --eo:cubic-bezier(.23,1,.32,1); --eio:cubic-bezier(.77,0,.175,1);
   color-scheme:light;
 }
-html[data-theme=night]{
-  --bg:#141414; --card:#1D1D1D; --surface:#1D1D1D; --glass2:#262626; --field:#1D1D1D; --tile:#262626;
-  --fg:#F3F1EA; --muted:rgba(243,241,234,.78); --faint:rgba(243,241,234,.66); --line:#3A3A3A; --sep:#2A2A2A;
-  --accent:#F3F1EA; --ink:#111111; --accent-soft:#262626;
-  --red:#FF6561; --redtx:#FF7A72; --accg:linear-gradient(90deg,#D4183A 20%,#F26A45 100%); --accbg:#3A1E1C;
-  --good:#5FD39A; --good-soft:rgba(95,211,154,.14); --warn:#FF7A72; --warnbg:rgba(255,77,100,.16);
-  --nav:#141414; --pill:linear-gradient(180deg,#fff,#E9E5DA); --pilltx:#111111; --pillb:#FFFFFF;
-  --heroa:#FFFFFF; --herob:#E9E5DA; --herotx:#111111; --herodim:rgba(17,17,17,.72); --heroline:rgba(17,17,17,.45);
-  --gfill:rgba(243,241,234,.26); --shadow:rgba(0,0,0,.6);
-  color-scheme:dark;
-}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;margin:0}
@@ -61,7 +49,7 @@ header .wrap>*+*{margin-top:10px}
 header .top,#areas,header .progress,.chips,.views{transition:max-height .3s var(--eo),opacity .22s var(--eo),margin-top .3s var(--eo)}
 header .top{max-height:56px}#areas{max-height:76px}header .progress{max-height:32px}.chips{max-height:56px}.views{max-height:56px}
 body.fold header .top,body.fold #areas,body.fold header .progress,body.fold .chips,body.fold .views{max-height:0;opacity:0;margin-top:0;overflow:hidden;pointer-events:none}
-/* brand row: icon, "Mr B" with the red B, the count in mono, the day/night button; black rule under it */
+/* brand row: icon, "Mr B" with the red B, the count in mono, black rule under it */
 .top{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--fg);padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:8px;flex:none}
 .brand img{width:30px;height:30px;border-radius:8px;display:block}
@@ -69,10 +57,6 @@ h1{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01
 h1 em{font-style:normal;color:var(--red)}
 .countname{flex:1;min-width:0;text-align:right;font:500 12px/1.3 var(--mono);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .countname b{color:var(--fg);font-weight:500}
-.thm{flex:none;width:44px;height:36px;margin:-4px -6px -4px 0;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--fg);cursor:pointer;border-radius:10px}
-.thm svg{width:20px;height:20px}
-.thm .moon,html[data-theme=night] .thm .sun{display:block}
-.thm .sun,html[data-theme=night] .thm .moon{display:none}
 /* where you are counting: the one black hero strip */
 .here{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-radius:12px;background:linear-gradient(180deg,var(--heroa),var(--herob) 70%);color:var(--herotx);box-shadow:0 10px 24px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
 .here b{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em;display:flex;flex-direction:column;line-height:1.15}
@@ -173,7 +157,7 @@ main .wrap>:empty{display:none}
 .entry input:not(:placeholder-shown){border-color:var(--fg)}
 .entry input::placeholder{color:var(--faint);font-weight:500}
 .entry .sp{flex:1}
-.entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible,.views button:focus-visible,.thm:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.entry input:focus,.entry button:focus-visible,.chip:focus-visible,.here button:focus-visible,.pick button:focus-visible,.views button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .st{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
 .st.saving{background:var(--faint)} .st.saved{background:var(--good)} .st.err{background:var(--red)}
 .admin{font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:stretch;gap:8px;border-top:2px solid var(--fg);padding-top:12px}
@@ -230,6 +214,7 @@ body.editing{overflow:hidden}
 .setup .err{color:var(--warn);font-size:13px}
 .vbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:700 15px var(--body);min-height:46px;min-width:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;white-space:nowrap}
 .vbtn svg{width:19px;height:19px;flex:none}
+button svg{pointer-events:none} /* a tap on an icon counts as a tap on its button (handlers read the button id) */
 #scbtn{border-radius:999px;background:var(--pill);border-color:var(--pillb);color:var(--pilltx);padding:0 18px;box-shadow:0 8px 16px -10px rgba(0,0,0,.7)}
 body.hasvoice main .wrap{padding-bottom:360px}
 /* the scanner sheet */
@@ -281,8 +266,8 @@ body:not(.picking) header .wrap>*+*{margin-top:8px}
 body:not(.picking) .here{padding:7px 8px 7px 12px}
 body:not(.picking) .here b{font-size:16px}
 /* presses: everything pressable dips, 120ms, strong ease-out */
-.entry button,.tstrip button,.pick button,#vgo,.vspeak,.vacts button,.szp button,.tbar button,.addp .acts button,.setup button,.vhead button,.admin button,.vlangb,.here button,.addbtn,.pt,.types button,.valt button,.vopt,.vbtn,.szb,.thm{transition:transform .12s var(--eo),background-color .15s,color .15s}
-.entry button:active,.tstrip button:active,.pick button:active,#vgo:active,.vspeak:active,.vacts button:active,.szp button:active,.tbar button:active,.addp .acts button:active,.setup button:active,.vhead button:active,.admin button:active,.vlangb:active,.here button:active,.addbtn:active,.pt:active,.types button:active,.valt button:active,.vopt:active,.vbtn:active,.szb:active,.thm:active{transform:scale(.96)}
+.entry button,.tstrip button,.pick button,#vgo,.vspeak,.vacts button,.szp button,.tbar button,.addp .acts button,.setup button,.vhead button,.admin button,.vlangb,.here button,.addbtn,.pt,.types button,.valt button,.vopt,.vbtn,.szb{transition:transform .12s var(--eo),background-color .15s,color .15s}
+.entry button:active,.tstrip button:active,.pick button:active,#vgo:active,.vspeak:active,.vacts button:active,.szp button:active,.tbar button:active,.addp .acts button:active,.setup button:active,.vhead button:active,.admin button:active,.vlangb:active,.here button:active,.addbtn:active,.pt:active,.types button:active,.valt button:active,.vopt:active,.vbtn:active,.szb:active{transform:scale(.96)}
 .entry button:disabled{box-shadow:none}
 /* one-time entrance on load */
 body.boot header,body.boot main .wrap>*{animation:rise .4s var(--eo) backwards}
@@ -301,7 +286,6 @@ body.boot main .wrap>:nth-child(4){animation-delay:.15s}
     <div class="top">
       <div class="brand"><img src="icon-180.png" alt=""><h1>Mr <em>B</em></h1></div>
       <div class="countname" id="countname">Connecting…</div>
-      <button type="button" class="thm" id="thm" aria-label="Night look"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
     <div class="conn" id="conn" hidden></div>
     <div id="areas"></div>
@@ -392,8 +376,6 @@ function renderAreas(){
   document.body.classList.toggle("picking",!S.area);
   $("areas").innerHTML=S.area?`<div class="here"><b>${esc(AREAS.find(a=>a.id===S.area).n)} count</b><button type="button" id="chg">Change area</button></div>`:"";
 }
-$("thm").setAttribute("aria-pressed",String(document.documentElement.dataset.theme==="night"));
-$("thm").addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";document.documentElement.dataset.theme=t;ls("mrb-theme",t);$("thm").setAttribute("aria-pressed",String(t==="night"));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#141414":"#F6F3EC"});
 $("areas").addEventListener("click",e=>{if(e.target.id==="chg"){S.area=null;S.view=todayOn()?"today":"all";render();window.scrollTo({top:0})}});
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-pick]");if(!b)return;S.area=b.dataset.pick;S.view=todayOn()?"today":"all";render();window.scrollTo({top:0})});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.group=b.dataset.g;ls("bc-group",S.group);render();window.scrollTo({top:0})});
