@@ -169,13 +169,14 @@ var INK = '#17130F', RED = '#C8102E', BLUE = '#3B5FBF', PENCIL = '#8B8476', NS =
 var MK = 0.62, MOX = 858, MOY = 318, MW = 592, MH = 380;
 function ux(x) { return Math.round((x - MOX) * MK * 10) / 10; }
 function uy(y) { return Math.round((y - MOY) * MK * 10) / 10; }
-/* each section: its outline, where its number sits, where the names are written */
+/* each section: its outline, where its coloured name tag sits (never a circle: circles and squares are tables), where the names are written */
+var HOSTD = [1368, 616, 1432, 652]; // the host desk, in the way in, between table 38 and table 30
 var ZN = {
-  s1: { p: [[870, 702], [1348, 702], [1348, 884], [870, 884]], b: [1068, 798], n: [1096, 807], w: 236 },
-  s2: { p: [[870, 512], [1348, 512], [1348, 694], [870, 694]], b: [1225, 594], n: [1225, 640], mid: 1, w: 122 },
-  s3: { p: [[880, 324], [1700, 324], [1700, 500], [880, 500]], b: [1160, 397], n: [1188, 406], w: 290 },
-  s4: { p: [[1452, 512], [1566, 512], [1566, 788], [1798, 788], [1798, 884], [1452, 884]], b: [1594, 812], n: [1622, 821], w: 170 },
-  s5: { p: [[1574, 506], [1798, 506], [1798, 780], [1574, 780]], b: [1661, 530], n: [1653, 560], rot: 1, w: 205 }
+  s1: { p: [[870, 702], [1348, 702], [1348, 884], [870, 884]], t: [1040, 801], n: [1104, 809], w: 232 },
+  s2: { p: [[870, 512], [1348, 512], [1348, 694], [870, 694]], t: [1225, 587], n: [1225, 644], mid: 1, w: 122 },
+  s3: { p: [[880, 324], [1700, 324], [1700, 500], [880, 500]], t: [1160, 403], n: [1224, 411], w: 270, tc: '#8F6400' },
+  s4: { p: [[1452, 512], [1566, 512], [1566, 788], [1798, 788], [1798, 884], [1452, 884]], t: [1508, 812], n: [1572, 820], w: 160 },
+  s5: { p: [[1574, 506], [1798, 506], [1798, 780], [1574, 780]], t: [1660, 572], n: [1652, 636], rot: 1, w: 138 }
 };
 var ZORDER = ['s3', 's2', 's1', 's4', 's5'];
 /* tables: [name, x, y, shape] — q square, t tall, w wide, r round, o small round (high chairs at the counters and the 60s) */
@@ -186,9 +187,9 @@ var TB = [
   ['35', 1063, 540, 'q'], ['34', 1128, 540, 'q'], ['33', 1190, 540, 'q'], ['32', 1253, 540, 'q'], ['31', 1316, 540, 'q'],
   ['36', 1063, 633, 'q'], ['37', 1130, 633, 'q'], ['38', 1316, 633, 'q'],
   ['42', 1105, 736, 'q'], ['41', 1167, 736, 'q'], ['40', 1253, 736, 'q'], ['39', 1316, 736, 'q'],
-  ['R10', 1063, 858, 'o'], ['R9', 1113, 858, 'o'], ['R8', 1163, 858, 'o'], ['R7', 1213, 858, 'o'], ['R6', 1263, 858, 'o'],
+  ['R10', 1108, 858, 'o'], ['R9', 1157, 858, 'o'], ['R8', 1206, 858, 'o'], ['R7', 1255, 858, 'o'], ['R6', 1304, 858, 'o'],
   ['20', 1482, 540, 'q'], ['21', 1531, 540, 'q'], ['30', 1482, 633, 'r'], ['29', 1536, 633, 'r'], ['28', 1482, 728, 'q'], ['27', 1531, 728, 'q'],
-  ['R5', 1565, 858, 'o'], ['R4', 1615, 858, 'o'], ['R3', 1665, 858, 'o'], ['R2', 1716, 858, 'o'], ['R1', 1765, 858, 'o'],
+  ['R5', 1524, 858, 'o'], ['R4', 1573, 858, 'o'], ['R3', 1622, 858, 'o'], ['R2', 1671, 858, 'o'], ['R1', 1720, 858, 'o'],
   ['22', 1614, 531, 'q'], ['23', 1614, 580, 'q'], ['24', 1614, 629, 'q'], ['25', 1614, 680, 'q'], ['26', 1614, 744, 'q'],
   ['69', 1705, 530, 'o'], ['68', 1705, 579, 'o'], ['67', 1705, 627, 'o'], ['66', 1705, 673, 'o'], ['65', 1705, 723, 'o'],
   ['60', 1766, 530, 'o'], ['61', 1766, 579, 'o'], ['62', 1766, 627, 'o'], ['63', 1766, 673, 'o'], ['64', 1766, 723, 'o']
@@ -218,7 +219,11 @@ function makeMap(svg) {
   caps(1756, 351, 'SIDEWALK'); caps(1756, 462, 'TERRACE');
   g.appendChild(rc.line(ux(1400), uy(452), ux(1400), uy(548), R({ stroke: PENCIL, strokeWidth: 1.2 })));
   g.appendChild(rc.linearPath([[ux(1390), uy(532)], [ux(1400), uy(550)], [ux(1410), uy(532)]], R({ stroke: PENCIL, strokeWidth: 1.2 })));
-  caps(1400, 640, 'WAY IN', -90);
+  caps(1400, 579, 'WAY IN');
+  // the way back to the kitchen, past the back row of the 60s: R1 to R5 stop short of it
+  el(g, 'text', { x: ux(1771), y: uy(836), 'font-family': 'Patrick Hand, cursive', 'font-size': 9, fill: INK, 'text-anchor': 'middle', 'letter-spacing': '1', 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3 }, 'KITCHEN');
+  g.appendChild(rc.line(ux(1750), uy(852), ux(1797), uy(852), R({ stroke: PENCIL, strokeWidth: 1.2 })));
+  g.appendChild(rc.linearPath([[ux(1786), uy(844)], [ux(1798), uy(852)], [ux(1786), uy(860)]], R({ stroke: PENCIL, strokeWidth: 1.2 })));
   g.appendChild(rc.rectangle(ux(1318), uy(886), ux(1514) - ux(1318), uy(918) - uy(886), R({ fill: '#E9E2D2', fillStyle: 'hachure', hachureGap: 5, fillWeight: .7 })));
   el(g, 'text', { x: ux(1416), y: uy(908), 'font-family': 'Patrick Hand, cursive', 'font-size': 12, fill: INK, 'text-anchor': 'middle', 'letter-spacing': '2' }, 'BAR');
   // the 60s: one long high table with a row of flowers down the middle
@@ -231,6 +236,7 @@ function makeMap(svg) {
     el(g, 'text', { x: x, y: y + 3.6, 'font-family': 'Patrick Hand, cursive', 'font-size': t[0].length > 2 ? 8.6 : 10.5, fill: INK, 'text-anchor': 'middle' }, t[0]);
   });
   ZORDER.forEach(function (z) { el(c.gTap, 'polygon', { points: pts(ZN[z].p).map(function (q) { return q.join(','); }).join(' '), 'class': 'fl-zn', 'data-st': z }); });
+  el(c.gTap, 'polygon', { points: pts([[1352, 600], [1448, 600], [1448, 706], [1352, 706]]).map(function (q) { return q.join(','); }).join(' '), 'class': 'fl-zn', 'data-st': 'host' });
   return c;
 }
 /* who stands where, and which sections are lit: o {mine: [stations], you: person id, sel: person id} */
@@ -242,9 +248,9 @@ function renderMap(c, a, o) {
   ZORDER.forEach(function (z, zi) {
     var Z = ZN[z], on = mine.indexOf(z) >= 0, col = ST[z].col, here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; });
     gz.appendChild(rc.polygon(pts(Z.p), { roughness: 1.3, bowing: .8, seed: 200 + zi, stroke: on ? RED : col, strokeWidth: on ? 2.4 : 1.1, strokeLineDash: on ? undefined : [7, 5], fill: on ? RED : col, fillStyle: 'hachure', hachureGap: on ? 8 : 13, fillWeight: on ? .7 : .32, hachureAngle: -41 + zi * 23 }));
-    var bx = ux(Z.b[0]), by = uy(Z.b[1]);
-    gl.appendChild(rc.circle(bx, by, 27, { roughness: .9, seed: ++seed, stroke: on ? RED : INK, strokeWidth: on ? 2.2 : 1.5, fill: '#FFFDF8', fillStyle: 'solid' }));
-    el(gl, 'text', { x: bx, y: by + 6.5, 'font-family': 'Patrick Hand, cursive', 'font-size': 19, fill: on ? RED : INK, 'text-anchor': 'middle' }, z.slice(1));
+    var tx = ux(Z.t[0]), ty = uy(Z.t[1]), tg = el(gl, 'g', Z.rot ? { transform: 'rotate(90 ' + tx + ' ' + ty + ')' } : {}), tcol = on ? RED : (Z.tc || col);
+    tg.appendChild(rc.rectangle(tx - 32, ty - 8.5, 64, 17, { roughness: .7, bowing: .6, seed: ++seed, stroke: tcol, strokeWidth: 1.2, fill: tcol, fillStyle: 'solid' }));
+    el(tg, 'text', { x: tx, y: ty + 3.8, 'font-family': 'Patrick Hand, cursive', 'font-size': 10.5, fill: '#FFFFFF', 'text-anchor': 'middle', 'letter-spacing': '1.3' }, 'SECTION ' + z.slice(1));
     var nx = ux(Z.n[0]), ny = uy(Z.n[1]), W = Z.w * MK;
     var lines = Z.mid ? here.map(function (p) { return [p]; }) : [here];
     lines.forEach(function (ln, li) {
@@ -258,9 +264,17 @@ function renderMap(c, a, o) {
       names.push([t, W]);
     });
   });
+  // the host desk: a small counter in the way in, the host's name under it
+  var hOn = mine.indexOf('host') >= 0, hosts = a.people.filter(function (p) { return p.st.indexOf('host') >= 0; });
+  gl.appendChild(rc.rectangle(ux(HOSTD[0]), uy(HOSTD[1]), ux(HOSTD[2]) - ux(HOSTD[0]), uy(HOSTD[3]) - uy(HOSTD[1]), { roughness: .9, seed: 290, stroke: hOn ? RED : INK, strokeWidth: hOn ? 2.2 : 1.3, fill: '#F1E3C8', fillStyle: 'solid' }));
+  el(gl, 'text', { x: ux(1400), y: uy(634) + 3.4, 'font-family': 'Patrick Hand, cursive', 'font-size': 9.5, fill: hOn ? RED : INK, 'text-anchor': 'middle', 'letter-spacing': '1.3' }, 'HOST');
+  hosts.forEach(function (p, i) {
+    var you = o.you === p.id || o.sel === p.id;
+    names.push([el(gl, 'text', { x: ux(1400), y: uy(686) + i * 17, 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 20, 'text-anchor': 'middle', fill: you ? RED : BLUE, 'paint-order': 'stroke', stroke: '#FFFDF8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, p.n + (o.you === p.id ? ' (you)' : '')), 108 * MK, 20]);
+  });
   // names that are too long for their place are written smaller
-  names.forEach(function (x) { try { var l = x[0].getComputedTextLength(); if (l > x[1]) x[0].setAttribute('font-size', Math.max(13, Math.floor(23 * x[1] / l))); } catch (e) {} });
-  var said = ZORDER.map(function (z) { var here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; }); return ST[z].label + ': ' + (here.length ? here.map(function (p) { return p.n; }).join(', ') : 'nobody'); }).join('. ');
+  names.forEach(function (x) { try { var l = x[0].getComputedTextLength(); if (l > x[1]) x[0].setAttribute('font-size', Math.max(12, Math.floor((x[2] || 23) * x[1] / l))); } catch (e) {} });
+  var said = ZORDER.map(function (z) { var here = a.people.filter(function (p) { return p.st.indexOf(z) >= 0; }); return ST[z].label + ': ' + (here.length ? here.map(function (p) { return p.n; }).join(', ') : 'nobody'); }).join('. ') + '. Host desk: ' + (hosts.length ? hosts.map(function (p) { return p.n; }).join(', ') : 'nobody');
   c.svg.setAttribute('aria-label', 'Cocina from above. ' + said + '.');
 }
 /* ========== the second room: Cinco, downstairs ==========
@@ -341,7 +355,7 @@ function renderCinco(c, a, o) {
 }
 /* the rooms that have a drawing; Cantina has none yet */
 var ROOMS = {
-  cocina: { label: 'Cocina', make: makeMap, render: renderMap, has: function (st) { return !!ZN[st]; } },
+  cocina: { label: 'Cocina', make: makeMap, render: renderMap, has: function (st) { return !!ZN[st] || st === 'host'; } },
   cinco: { label: 'Cinco', make: makeCinco, render: renderCinco, has: function (st) { return st === 'cinco'; } }
 };
 var RORDER = ['cocina', 'cinco'];
