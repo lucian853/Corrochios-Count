@@ -1,6 +1,6 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v40';
-const TRAIN = 'mrb-train'; // the locked training file: big, and its name changes with every version, so it is kept until a new one arrives
+const CACHE = 'cc-v42';
+const TRAIN = 'mrb-train'; // the locked training files: big, and their names change with every version, so each is kept until a new one arrives
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'training/'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API calls go to the network
-  if (/\/training\/t-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
+  if (/\/training\/(t|b\d)-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
   if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
@@ -23,14 +23,14 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// the locked training file: from the phone when it is there; a new version takes the place of the old one
+// a locked training file (t = the training, b1 to b5 = the large bottle pictures): from the phone when it is there; a new version takes the place of the old one of the same kind
 async function lockedFile(req) {
-  const c = await caches.open(TRAIN), hit = await c.match(req);
+  const c = await caches.open(TRAIN), hit = await c.match(req), kind = u => u.split('/').pop().split('-')[0];
   if (hit) return hit;
   const r = await fetch(req);
   if (r.ok) {
     await c.put(req, r.clone()).catch(() => {});
-    for (const k of await c.keys()) if (k.url.endsWith('.bin') && k.url !== req.url) await c.delete(k);
+    for (const k of await c.keys()) if (k.url.endsWith('.bin') && k.url !== req.url && kind(k.url) === kind(req.url)) await c.delete(k);
   }
   return r;
 }
