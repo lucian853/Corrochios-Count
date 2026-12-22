@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#F6F3EC;color:#111;font:500 16px/1.4 M
    to a phone connected with the manager code, and to nobody else. */
 (function(){
 "use strict";
-var FILE="t-01dda5954c.bin",PICS=["a-la-diabla.webp","celso-pina.webp","cheer.webp","e-barrel.svg","e-barrel2.svg","e-barrel3.svg","e-blue.svg","e-coupe.svg","e-coupefull.svg","e-coupehalf.svg","e-espadin.svg","e-flute.svg","e-high.svg","e-martini.svg","e-oven.svg","e-pit.svg","e-rocks.svg","e-spoonfield.svg","e-spoonorigin.svg","e-spoonrim.svg","e-tin.svg","e-tobala.svg","e-wine.svg","espresso-de-la-olla.webp","espresso-martini.webp","la-coqueta.webp","margarita-cero.webp","margarita.webp","mezcal-margarita.webp","mezcalita.webp","mojito.webp","mrb.webp","negroni.webp","paloma.webp","palomita.webp","point.webp","seq-1.webp","seq-2.webp","seq-3.webp","seq-4.webp","seq-5.webp","seq-6.webp","shake.webp","smokey-tommys.webp","t-a-la-diabla.webp","t-celso-pina.webp","t-espresso-de-la-olla.webp","t-espresso-martini.webp","t-la-coqueta.webp","t-margarita-cero.webp","t-margarita.webp","t-mezcal-margarita.webp","t-mezcalita.webp","t-mojito.webp","t-negroni.webp","t-paloma.webp","t-palomita.webp","t-smokey-tommys.webp","t-tommys.webp","think.webp","tommys.webp","wave.webp"],LSK="mrb-training-1";
+var FILE="t-a94a855282.bin",PICS=["a-la-diabla.webp","celso-pina.webp","cheer.webp","e-barrel.svg","e-barrel2.svg","e-barrel3.svg","e-blue.svg","e-coupe.svg","e-coupefull.svg","e-coupehalf.svg","e-espadin.svg","e-flute.svg","e-high.svg","e-martini.svg","e-oven.svg","e-pit.svg","e-rocks.svg","e-spoonfield.svg","e-spoonorigin.svg","e-spoonrim.svg","e-tin.svg","e-tobala.svg","e-wine.svg","espresso-de-la-olla.webp","espresso-martini.webp","la-coqueta.webp","margarita-cero.webp","margarita.webp","mezcal-margarita.webp","mezcalita.webp","mojito.webp","mrb.webp","negroni.webp","paloma.webp","palomita.webp","point.webp","seq-1.webp","seq-2.webp","seq-3.webp","seq-4.webp","seq-5.webp","seq-6.webp","shake.webp","smokey-tommys.webp","t-a-la-diabla.webp","t-celso-pina.webp","t-espresso-de-la-olla.webp","t-espresso-martini.webp","t-la-coqueta.webp","t-margarita-cero.webp","t-margarita.webp","t-mezcal-margarita.webp","t-mezcalita.webp","t-mojito.webp","t-negroni.webp","t-paloma.webp","t-palomita.webp","t-smokey-tommys.webp","t-tommys.webp","think.webp","tommys.webp","wave.webp"],BIG=[["b1-8336e1436e.bin","P121 P066 P235 P065 P212 P184 N001 N002 N013 N015 N016 N020 N021 N024 P001 P002 P003 P004 P005 P006 P007 P008 P009 P010 P011 P012 P014 P015 P016 P017 P018 P019 P020 P021 P022 P023 P024 P025 P026 P027"],["b2-6e7c0ec22b.bin","P028 P029 P030 P031 P032 P033 P034 P035 P036 P037 P038 P039 P041 P042 P043 P044 P048 P049 P050 P051 P052 P053 P054 P056 P058 P059 P060 P061 P062 P063 P064 P067 P069 P070 P071 P072 P073 P077"],["b3-6e5a54ae2c.bin","P078 P080 P082 P083 P084 P085 P086 P087 P088 P093 P094 P096 P098 P099 P100 P101 P102 P103 P104 P105 P107 P108 P109 P110 P111 P117 P118 P120 P122 P123 P124 P129 P133 P138 P139 P140 P141 P142 P145 P146"],["b4-faf46bafd8.bin","P147 P150 P159 P161 P162 P165 P168 P170 P171 P172 P173 P176 P178 P179 P180 P181 P182 P183 P185 P186 P187 P188 P190 P191 P192 P193 P194 P195 P196 P197 P198 P199 P201 P202 P203 P204"],["b5-9730f6c048.bin","P205 P206 P207 P209 P210 P211 P216 P217 P218 P219 P220 P221 P222 P223 P224 P226 P227 P229 P230 P231 P232 P233 P234 P237 P239 P240 P241 P242 P243 P244 P245 P246 P247 P248 P249 P250 P253 P254 P255 P257"]],LSK="mrb-training-1";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}}
 var $=function(i){return document.getElementById(i)},U=ls("cc-u"),K=ls("cc-k"),NAME=(ls("cc-nm")||"").trim();
 var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
@@ -68,13 +68,24 @@ window.claude={use:async function(n){return n==="user"?{id:async function(){retu
 var nav=null,guard=false;
 document.addEventListener("click",function(){if(nav&&!guard){guard=true;history.pushState({mrb:1},"")}},true);
 addEventListener("popstate",function(){if(!nav)return;guard=false;if(nav.root())home();else nav.back()});
-window.MRB={door:home,name:NAME,start:location.hash==="#spec"?"spec":"today",ready:function(n){nav=n;
+/* the large bottle pictures: five locked files, fetched after the training is open and kept on the phone */
+async function part(n){
+  var r=await fetch(BIG[n][0]);if(!r.ok)throw err("file");
+  var z=await open2(KEY,await r.arrayBuffer()),h=new DataView(z).getUint32(0),m=JSON.parse(new TextDecoder().decode(new Uint8Array(z,4,h))),at=4+h,o={};
+  for(var i in m){o[i]=URL.createObjectURL(new Blob([new Uint8Array(z,at,m[i])],{type:"image/webp"}));at+=m[i]}
+  return o;
+}
+window.MRB={bottles:BIG.map(function(b){return b[1].split(" ")}),part:part,door:home,name:NAME,start:location.hash==="#spec"?"spec":"today",ready:function(n){nav=n;
   (window.requestIdleCallback||function(f){setTimeout(f,1500)})(function(){if(navigator.serviceWorker&&navigator.serviceWorker.controller)PICS.reduce(function(p,f){return p.then(function(){return fetch("a/"+f).then(function(r){return r.blob()},function(){})})},Promise.resolve())})}};
 /* ---- unlock and start ---- */
 var hex=function(h){return new Uint8Array(h.match(/../g).map(function(x){return parseInt(x,16)}))};
-async function unlock(key,buf){
+var KEY="";
+async function open2(key,buf){
   var k=await crypto.subtle.importKey("raw",hex(key),"AES-GCM",false,["decrypt"]);
-  var z=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12));
+  return await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12));
+}
+async function unlock(key,buf){
+  var z=await open2(key,buf);
   return await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
 function run(html){
@@ -93,7 +104,7 @@ function run(html){
     var key=ls("mrb-tk"),file=get();file.catch(function(){});var html="";
     if(key)try{html=await unlock(key,await file)}catch(e){if(e.code||e instanceof TypeError)throw e;ls("mrb-tk",null);key=null} // the key was changed: ask again
     if(!html){key=(await open1()).key;html=await unlock(key,await file);ls("mrb-tk",key)}
-    run(html);
+    KEY=key;run(html);
   }catch(e){
     if(e.code==="bad-code"||e.code==="manager-only"){ls("mrb-tk",null);stop("Open to the manager for now","This phone is not connected with the manager code.")}
     else if(e.code==="not-ready")stop("Not switched on yet","The stock sheet does not know about the training yet.");
