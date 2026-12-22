@@ -557,11 +557,11 @@ function usePrev() {
   toast(n ? n + ' people placed as on ' + dayShort(pv.date) : 'Nobody from that plan is on this day'); touch();
 }
 function doSend() {
-  var btn = F.host.querySelector('[data-act="send"]'); if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
+  var btn = F.host.querySelector('[data-act="send"]'), fx = btn && window.MO ? MO.work(btn, 'Sending\u2026') : null; if (btn && !fx) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
   save(true).then(function (v) {
     var n = placed(areaOf(v.sent));
     toast('Sent \u00B7 ' + n + (n === 1 ? ' sees' : ' see') + ' their place' + (v.pushed ? ', ' + v.pushed + ' notified' : ''));
-    draw(); paintHome(); if (window.PLAN) PLAN.paint();
+    draw(); paintHome(); if (window.PLAN) PLAN.paint(); if (window.MO) MO.ok(F.host.querySelector('[data-act="send"]'));
   }).catch(function (e) { toast('Plan not sent: ' + e.message); draw(); });
 }
 
@@ -873,8 +873,8 @@ function onB(e) {
   if (!mayBrief() || !F.bw) return;
   if (a === 'bprev' && v.prev && v.prev.f) { ['service', 'food', 'bar', 'blocked', 'rem1', 'rem2', 'rem3'].forEach(function (k) { if (v.prev.f[k]) F.bw[k] = v.prev.f[k]; }); toast('Copied from ' + dayShort(v.prev.date)); touchB(); return draw(); }
   if (a === 'bshare') {
-    b.disabled = true; b.textContent = 'Sharing\u2026';
-    return saveB(true).then(function (r) { toast('Shared with the team' + (r.pushed ? ' \u00B7 ' + r.pushed + ' notified' : '')); draw(); paintHome(); }).catch(function (er) { toast('Not shared: ' + er.message); draw(); });
+    if (window.MO) MO.work(b, 'Sharing\u2026'); else { b.disabled = true; b.textContent = 'Sharing\u2026'; }
+    return saveB(true).then(function (r) { toast('Shared with the team' + (r.pushed ? ' \u00B7 ' + r.pushed + ' notified' : '')); draw(); paintHome(); if (window.MO) MO.ok(F.host.querySelector('[data-act="bshare"]')); }).catch(function (er) { toast('Not shared: ' + er.message); draw(); });
   }
   if (a === 'bunshare') return saveB(false).then(function () { toast('No longer shared with the team'); draw(); paintHome(); }).catch(function (er) { toast('Not changed: ' + er.message); draw(); });
 }

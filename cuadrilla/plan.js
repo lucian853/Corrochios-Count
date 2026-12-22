@@ -444,11 +444,11 @@ function usePrev() {
   toast(n ? n + ' people placed as on ' + dayShort(pv.date) : 'Nobody from that plan is on this day'); touch();
 }
 function doSend() {
-  var btn = P.host.querySelector('[data-act="send"]'); if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+  var btn = P.host.querySelector('[data-act="send"]'), fx = btn && window.MO ? MO.work(btn, 'Sending…') : null; if (btn && !fx) { btn.disabled = true; btn.textContent = 'Sending…'; }
   save(true).then(function (v) {
     var n = placed(areaOf(v.sent));
     toast('Sent · ' + n + (n === 1 ? ' sees' : ' see') + ' their station' + (v.pushed ? ', ' + v.pushed + ' notified' : ''));
-    draw(); paintHome();
+    draw(); paintHome(); if (window.MO) MO.ok(P.host.querySelector('[data-act="send"]'));
   }).catch(function (e) { toast('Plan not sent: ' + e.message); draw(); });
 }
 
