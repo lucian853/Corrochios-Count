@@ -49,7 +49,7 @@ function fail(e){toast(String(e&&e.message||e).replace(/^Error: /,''));}
 
 /* ===== the sample: made-up people, kept in memory for this visit ===== */
 var EX=[[901,'Waiter A'],[902,'Waiter B'],[903,'Bartender C'],[904,'Chef D'],[905,'Host E'],[906,'Runner F']];
-var SM={pub:{},ck:null,pin:false,hol:null,allow:null,cfg:{rota:1,clock:{mode:'all',who:[]},loc:{mode:'note',lat:0,lng:0,r:150},early:15,hol:1,year:1,days:28}};
+var SM={pub:{},ck:null,pin:false,hol:null,allow:null,cfg:{rota:1,clock:{mode:'all',who:[]},loc:{mode:'note',lat:0,lng:0,r:150},early:15,still:{on:1,after:20,again:30,wait:5},hol:1,year:1,days:28}};
 function smpMe(){return myName()||'You';}
 function nextTxt(b){if(!b||(!b.next&&!b.nextWait))return '';var u=b.m==='h'?' h':(b.next===1?' day':' days');
   return 'In the next leave year: '+(b.next?num(b.next)+u+' booked':'')+(b.next&&b.nextWait?', ':'')+(b.nextWait?plural(b.nextWait,'day')+' waiting':'')+'. ';}
@@ -80,13 +80,13 @@ function smpBal(eid){
 }
 function smpGet(what,p){
   if(what==='pub'){return smpPub(p.mon);}
-  if(what==='me'){var c=SM.ck;return c&&c.o==null?{on:true,onClock:true,pin:SM.pin,id:9000000001,since:c.i,brk:c.bo!=null,brkSince:c.bo||null,brkMins:c.b||0}:{on:true,onClock:false,pin:SM.pin};}
+  if(what==='me'){var c=SM.ck;return c&&c.o==null?{on:true,onClock:true,pin:SM.pin,id:9000000001,since:c.i,brk:c.bo!=null,brkSince:c.bo||null,brkMins:c.b||0,ask:c.ask||null}:(c&&c.na?{on:true,onClock:false,pin:SM.pin,noAnswer:c.na}:{on:true,onClock:false,pin:SM.pin});}
   if(what==='kiosk'){
     var rows=[];(WEEK[SELECTED||today()]||WEEK[today()]||[]).forEach(function(s,i){if(!s.emp||rows.some(function(r){return r.n===s.emp;}))return;
       rows.push({id:1000+i,n:s.emp,s:fmtT(s.start),e:fmtT(s.end),st:(S.kst||{})[1000+i]||'out',since:(S.ksince||{})[1000+i]||''});});
     if(!rows.length)EX.forEach(function(x){rows.push({id:x[0],n:x[1],s:'17:00',e:'23:00',st:(S.kst||{})[x[0]]||'out',since:(S.ksince||{})[x[0]]||''});});
     return {now:nowLon(),people:rows};}
-  if(what==='clock')return [];
+  if(what==='clock'){var k=SM.ck;return k?[{id:9000000001,emp:smpMe(),src:'p',di:14,'do':k.o?22:null,ns:0,au:0,na:k.na?1:0,by:'',brk:k.b||0,'in':k.i,out:k.o||null,end:null,hist:(k.h||[]).slice()}]:[];}
   if(what==='hol'){smpHol();var bal={};EX.forEach(function(x){bal[x[0]]=smpBal(x[0]);});
     return {sw:1,year:smpYear(),cfg:{year:SM.cfg.year,days:SM.cfg.days},list:SM.hol.filter(function(x){return x.e!==900;}),dep:[],bal:bal,left:0,names:EX};}
   if(what==='myhol'){smpHol();return {sw:1,year:smpYear(),bal:smpBal(900),building:0,list:SM.hol.filter(function(x){return x.e===900;}),dep:[]};}
@@ -103,7 +103,7 @@ function smpPub(mon){
 function smpSave(op,b){
   var t=nowLon();
   if(op==='cfg'){var c=b.cfg||{};['rota','hol','early','year','days'].forEach(function(k){if(c[k]!=null)SM.cfg[k]=c[k];});
-    if(c.clock)Object.assign(SM.cfg.clock,c.clock);if(c.loc)Object.assign(SM.cfg.loc,c.loc);
+    if(c.clock)Object.assign(SM.cfg.clock,c.clock);if(c.loc)Object.assign(SM.cfg.loc,c.loc);if(c.still)Object.assign(SM.cfg.still,c.still);
     SMP_SW.rota=SM.cfg.rota?1:0;SMP_SW.hol=SM.cfg.hol?1:0;SMP_SW.clockMode=SM.cfg.clock.mode;SMP_SW.clock=SM.cfg.clock.mode==='off'?0:1;SMP_SW.loc=SM.cfg.loc.mode;return {cfg:SM.cfg};}
   if(op==='pub'){var who=[];Object.keys(b.days||{}).forEach(function(d){(b.days[d]||[]).forEach(function(s){if(s.emp&&who.indexOf(s.emp)<0)who.push(s.emp);});});
     if(!who.length)throw new Error('There is nothing on this week yet.');
@@ -117,6 +117,11 @@ function smpSave(op,b){
   if(op==='be'){SM.ck.b=(SM.ck.b||0)+Math.max(1,Math.round((Date.parse(t)-Date.parse(SM.ck.bo))/6e4));delete SM.ck.bo;return smpGet('me');}
   if(op==='out'){var c2=SM.ck;c2.o=t+':00';var h=Math.max(0,(Date.parse(c2.o)-Date.parse(c2.i))/36e5-(c2.b||0)/60);
     return {on:true,onClock:false,pin:SM.pin,done:{id:9000000001,start:c2.i,end:c2.o,hours:Math.round(h*100)/100,breakMins:c2.b||0}};}
+  if(op==='still'){var k2=SM.ck;if(!k2)throw new Error('You are not clocked in.');k2.h=k2.h||[];
+    if(b.ans==='back'){if(!k2.na)throw new Error('That was too long ago to put back. Tell your manager when you really left.');delete k2.o;delete k2.na;k2.h.push({at:t+':00',k:'r',m:null});return smpGet('me');}
+    if(k2.o!=null)throw new Error('You are not clocked in.');
+    if(b.ans==='yes'){delete k2.ask;k2.h.push({at:t+':00',k:'y',m:14});return smpGet('me');}
+    delete k2.ask;k2.h.push({at:t+':00',k:'n',m:14});return smpSave('out',{});}
   if(op==='pinset'){if(!/^\d{4}$/.test(b.pin||''))throw new Error('A PIN is four numbers.');if(/^(\d)\1{3}$/.test(b.pin)||b.pin==='1234'||b.pin==='4321')throw new Error('Choose a PIN that is harder to guess.');SM.pin=true;return {pin:true};}
   if(op==='kiosk'){if(!/^\d{4}$/.test(b.pin||''))throw new Error('That PIN is not right.');S.kst=S.kst||{};var st=S.kst[b.eid]||'out';
     if(b.step==='in')st='in';else if(b.step==='out')st='out';else if(b.step==='bs')st='brk';else if(b.step==='be')st='in';
@@ -231,7 +236,9 @@ function css(){
   '.ows-who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.ows-who button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--field);color:var(--txt);font:650 12.5px var(--disp);cursor:pointer}',
   '.ows-who button[aria-pressed="true"]{background:var(--txt);color:var(--bg);border-color:var(--txt)}',
   '.ows-meter{height:8px;border-radius:4px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin-top:6px;min-width:160px}.ows-meter i{display:block;height:100%;background:var(--txt)}',
-  '.clk.own{background:transparent;border:1px solid currentColor}',
+  '.clk.own{background:transparent;border:1px solid currentColor}button.clk.own{font-family:inherit;cursor:pointer;line-height:inherit}button.clk.own:hover{background:var(--field)}',
+  '.ow-still{flex-direction:column}#xm-body .ow-cbtn{color:var(--txt);--ow-inv:var(--bg,#F4F1EA)}',
+  '.ow-hist{list-style:none;margin:10px 0 4px;padding:0;border-top:1px solid var(--line)}.ow-hist li{display:flex;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}.ow-hist b{font:700 13.5px var(--mono);min-width:46px}.ow-hist span{flex:1}',
   'html[data-theme] .owh>h2,html[data-theme] .owk-card h2{text-transform:none;letter-spacing:-.01em;font-weight:600;color:var(--txt);font-family:var(--serif,serif)}',
   '@media (max-width:640px){.owk-top{padding:16px 16px 12px}.owk-clock{font-size:38px}.owk-body{padding:14px 16px 20px}.owk-grid{grid-template-columns:1fr 1fr}.ow-bal{grid-template-columns:repeat(2,1fr)}.ow-two{grid-template-columns:1fr}.owk-top h1{font-size:23px}}'
   ].join('\n');
@@ -404,6 +411,11 @@ function clockCard(el,mine){
   var h;
   if(!me){h='<div class="hk">Your clock</div><div class="hv sm">One moment…</div><div class="hs">Reading the clock.</div>';
     loadMe().then(function(){if(S.me)paintClockCard();});}
+  else if(me.onClock&&me.ask){
+    h='<div class="hk"><span class="livedot"></span>On the clock since '+hm(me.since)+exTag()+'</div>'+
+      '<div class="hv sm">Are you still working?</div>'+
+      '<div class="hs">'+askLine(me.ask)+'</div>'+stillBtns();
+  }
   else if(me.onClock){
     h='<div class="hk"><span class="livedot"></span>On the clock'+(me.brk?'<span class="ow-brk">ON A BREAK</span>':'')+exTag()+'</div>'+
       '<div class="hv" id="ec-timer">'+(elapsed(me.since)||'On shift')+'</div>'+
@@ -412,7 +424,11 @@ function clockCard(el,mine){
       '<button class="main" data-ow="ck" data-op="out">'+ic('check')+'<span>Clock out</span></button></div>';
   }else{
     var done=me.done||null;
-    if(done&&Date.now()-Date.parse(done.end)<6*3600e3){
+    if(me.noAnswer){
+      h='<div class="hk">Clocked off for you'+exTag()+'</div><div class="hv sm">Off the clock at '+hm(me.noAnswer.at)+'</div>'+
+        '<div class="hs">There was no answer to "Are you still working?". Still here? Tap below before '+hm(me.noAnswer.until)+' and you are back on with no gap. After that, tell your manager when you really left.</div>'+
+        '<div class="ow-cbtn"><button class="main" data-ow="still" data-a="back">'+ic('clock')+'<span>I was still working</span></button></div>';
+    }else if(done&&Date.now()-Date.parse(done.end)<6*3600e3){
       h='<div class="hk">Today'+exTag()+'</div><div class="hv sm">Done for today</div>'+
         '<div class="hs">Clocked out at '+hm(done.end)+' · '+num(done.hours)+' h'+(done.breakMins?' after '+done.breakMins+' min of breaks':'')+'<br>'+nxTxt+'</div>'+
         '<button type="button" class="ecnb add" data-ow="cknote">'+ic('pen')+'<span>Add a few words for the manager</span></button>';
@@ -432,10 +448,37 @@ function clockCard(el,mine){
     if(locNote&&(me.onClock||sh))h+='<p class="ow-cline">'+locNote+'</p>';
     h+='<button type="button" class="ow-clink" data-ow="pin">'+(me.pin?'Change my PIN for the tablet at the door':'Set a PIN for the tablet at the door')+'</button>';
   }
-  el.innerHTML=h;
+  el.innerHTML=h;meWatch();setTimeout(askCheck,0);
   /* the filled button takes the card\'s own background as its text colour */
   var cs=getComputedStyle(el);el.style.setProperty('--ow-inv',cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:'#111');
   return true;
+}
+function askLine(a){return (a.end?'Your shift ended at '+hm(a.end)+'. ':'')+'Answer by '+hm(a.by)+'. With no answer you are clocked off at '+hm(a.at)+'.';}
+function stillBtns(){return '<div class="ow-cbtn ow-still"><button class="main" data-ow="still" data-a="yes">'+ic('check')+'<span>Yes, still working</span></button><button data-ow="still" data-a="out">'+ic('clock')+'<span>No, clock me out</span></button></div>';}
+/* the question opens by itself, once for each time it is asked, whatever page the person is on */
+function askCheck(){
+  var me=S.me;if(!me||!me.onClock||!me.ask||S.askSeen===me.ask.at)return;
+  S.askSeen=me.ask.at;
+  openSheet('Are you still working?','<p class="sheetp">'+askLine(me.ask)+'</p>'+stillBtns()+
+    '<p class="note" style="text-align:left;margin:12px 2px 0">Your answer and the time are kept with your shift, so your manager can see them.'+(sw().loc==='off'?'':' Your distance from the building is noted with it.')+'</p>');
+}
+function stillTap(btn){
+  var a=btn.dataset.a,lab=btn.querySelector('span'),was=lab.textContent;
+  document.querySelectorAll('[data-ow="still"]').forEach(function(x){x.disabled=true;});lab.textContent='One moment…';
+  whereAmI().then(function(loc){return save('still',Object.assign({ans:a},loc));}).then(function(st){
+    S.me=st;S.meAt=Date.now();closeSheet();
+    toast(a==='yes'?'Thank you. You stay on the clock.':a==='back'?'Back on the clock, with no gap.':'Clocked out. '+(st.done?num(st.done.hours)+' h today.':''));
+    paintClockCard();if(isLive())empClockRead(true);
+  }).catch(function(e){document.querySelectorAll('[data-ow="still"]').forEach(function(x){x.disabled=false;});lab.textContent=was;fail(e);});
+}
+/* while somebody is on the clock the app looks again once a minute, and at once when it comes back to the screen */
+function meWatch(){
+  if(S.watch)return;S.watch=true;
+  var look=function(force){if(document.hidden||!clockOn())return;var m=S.me;if(!force&&!(m&&(m.onClock||m.noAnswer)))return;
+    var was=JSON.stringify([m&&m.onClock,m&&m.ask,m&&m.noAnswer]);
+    loadMe(true).then(function(n){if(n&&JSON.stringify([n.onClock,n.ask,n.noAnswer])!==was&&typeof paintClockCard==='function')paintClockCard();askCheck();});};
+  setInterval(function(){look(false);},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)look(true);});
 }
 function whereAmI(){
   return new Promise(function(res){
@@ -543,7 +586,31 @@ function kioskTap(e){
     }).catch(function(er){b.disabled=false;K.msg=String(er.message||er);kioskWin();});return;}
 }
 /* Times: a small tag on records that came from our own clock, and where each came from */
-function chip(t){return t&&Number(t.id)>=9000000000?'<span class="clk own" title="Clocked in La Cuadrilla">LA CUADRILLA CLOCK</span>':'';}
+function chip(t){return t&&Number(t.id)>=9000000000?'<button type="button" class="clk own" data-ow="ckinfo" data-id="'+Number(t.id)+'" title="Clocked in La Cuadrilla. Tap for the record.">LA CUADRILLA CLOCK</button>':'';}
+function ckDate(id){var n=('000000'+Math.floor((Number(id)-9000000000)/1000)).slice(-6);return '20'+n.slice(0,2)+'-'+n.slice(2,4)+'-'+n.slice(4,6);}
+var HK={q:'Asked "Are you still working?"',y:'Answered: yes, still working',n:'Answered: clock me out',z:'No answer, clocked off',r:'Said "I was still working", back on the clock'};
+function ckInfo(b){
+  var id=Number(b.dataset.id),date=isLive()?ckDate(id):today(),far=function(m){return m==null?'':' · '+(m>=1000?(Math.round(m/100)/10)+' km':m+' m')+' from the building';};
+  openSheet('The clock record','<p class="sheetp">Reading…</p>');
+  get('clock',{date:date}).then(function(list){
+    var r=(list||[]).filter(function(x){return Number(x.id)===id;})[0];
+    if(!r){$('xm-body').innerHTML='<p class="sheetp">This record is no longer there.</p>';return;}
+    var src=r.src==='k'?'on the tablet at the door':r.src==='m'?'added by hand'+(r.by?' by '+E(r.by):''):'on their phone';
+    var rows=[[r['in'],'Clocked in '+src+far(r.di)]];
+    (r.hist||[]).forEach(function(x){rows.push([x.at,x.k==='z'&&r.out?'No answer in time. Clocked off from '+hm(r.out):(HK[x.k]||x.k)+far(x.m)]);});
+    if(r.out&&!r.na)rows.push([r.out,r.au?'Closed by the 04:00 rule':'Clocked out'+far(r['do'])]);
+    rows.sort(function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:0;});
+    $('xm-body').innerHTML='<p class="sheetp"><b>'+E(r.emp)+'</b>'+exTag()+' · '+dwm(date)+(r.end?' · rostered until '+hm(r.end):'')+(r.ns?' · no shift on the rota':'')+'</p>'+
+      '<ul class="ow-hist">'+rows.map(function(x){return '<li><b>'+hm(x[0])+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
+      (r.brk?'<p class="sheetp">Breaks: '+r.brk+' min.</p>':'')+
+      '<p class="note" style="text-align:left;margin:12px 2px 0">Kept in La Cuadrilla only. To correct the times, close this and use the sheet\'s own edit. '+
+      (atLeast('super')?'<button class="ow-x" data-ow="ckvoid" data-id="'+id+'">Remove this record</button>':'')+'</p>';
+  }).catch(function(e){$('xm-body').innerHTML='<p class="sheetp">'+E(String(e&&e.message||e))+'</p>';});
+}
+function ckVoid(b){
+  if(!b.dataset.armed){arm(b,'Remove it? Tap again');return;}
+  save('ckvoid',{id:Number(b.dataset.id)}).then(function(){closeSheet();toast('Removed. It stays in the history, hidden.');if(typeof renderTimes==='function')renderTimes();}).catch(fail);
+}
 function addTime(){
   if(!ready()||sw().clockMode==='off'){toast('Switch the La Cuadrilla clock on in Settings first.');return;}
   var d=($('t-date')&&$('t-date').value)||today();
@@ -775,6 +842,8 @@ function settings(body){
       row('Check where the phone is','Note it: the distance from the building is kept beside the clock-in. Must be here: a phone further away cannot clock. Only the distance in metres is kept, never the position.',sg('loc.mode',[['off','Off'],['note','Note it'],['must','Must be here']],c.loc.mode))+
       row('Where the building is',(c.loc.lat?'Set. Within '+c.loc.r+' m counts as here.':'Not set yet. Stand at the venue and tap the button.'),'<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-r" inputmode="numeric" style="width:64px" value="'+c.loc.r+'" aria-label="Metres that count as here"><i>m</i></span><button class="btn" data-ow="sethere">Use where I am now</button></span>')+
       row('Earliest clock-in before a shift','Somebody who tries earlier is told from when they can. 0 lets people clock in at any time.','<span class="msin"><input id="ows-early" inputmode="numeric" style="width:64px" value="'+c.early+'" aria-label="Minutes before the shift"><i>min</i></span>')+
+      row('Ask "Are you still working?"','Somebody still on the clock after their shift has ended gets a notification. Yes keeps them on. With no answer in 5 minutes they are clocked off from the minute of the question, the sheet is marked for you in Times, and they have an hour to say they were still working.',sg('still.on',[[0,'Off'],[1,'On']],c.still.on))+
+      row('When to ask','Minutes after the rostered end for the first question, and minutes after a Yes before asking again.','<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-safter" inputmode="numeric" style="width:56px" value="'+c.still.after+'" aria-label="Minutes after the shift ends"><i>min</i></span><span class="msin"><input id="ows-sagain" inputmode="numeric" style="width:56px" value="'+c.still.again+'" aria-label="Minutes before asking again"><i>min</i></span></span>')+
       row('The tablet at the door','Open this on the tablet by the door. People tap their name and type their own four-number PIN.','<button class="btn" data-ow="kiosk">Open the clock screen</button>')+
       row('Shifts left on the clock','Closed at 04:00 the next morning and marked, as in Times today.','<span class="chip">04:00</span>')+'</div>'+
     '<div class="card mscard"><div class="mshd">Holiday</div>'+
@@ -794,6 +863,7 @@ function setTap(b){
   if(k==='rota'){if(+v&&!c.rota&&!b.dataset.armed){arm(b,'Turn it on? Tap again');return;}return setSave({rota:+v},+v?'On. Publish a week from the Builder.':'Off. The team sees Deputy\'s rota.');}
   if(k==='hol'){if(+v&&!c.hol&&!b.dataset.armed){arm(b,'Turn it on? Tap again');return;}return setSave({hol:+v},+v?'On. The team can ask from their phone.':'Off.');}
   if(k==='clock.mode'){if(v==='all'&&c.clock.mode!=='all'&&!b.dataset.armed){arm(b,'Everyone? Tap again');return;}return setSave({clock:{mode:v}},v==='off'?'Off. Everybody clocks in Deputy.':v==='some'?'Pick the people below.':'On for everyone.');}
+  if(k==='still.on'){if(+v&&c.clock.mode==='off'){toast('Switch the La Cuadrilla clock on first.');return;}return setSave({still:{on:+v}},+v?'On. People are asked after their shift ends.':'Off. Nobody is asked.');}
   if(k==='loc.mode'){if(v!=='off'&&!c.loc.lat&&isLive()){toast('Set where the building is first: stand at the venue and tap the button below.');return;}return setSave({loc:{mode:v}});}
 }
 function arm(b,txt){b.dataset.armed='1';var was=b.textContent;b.textContent=txt;setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent=was;}},4000);}
@@ -808,6 +878,8 @@ document.addEventListener('change',function(e){
   if(id==='ows-year')setSave({year:+e.target.value});
   else if(id==='ows-days')setSave({days:+e.target.value});
   else if(id==='ows-early')setSave({early:+e.target.value});
+  else if(id==='ows-safter')setSave({still:{after:+e.target.value}});
+  else if(id==='ows-sagain')setSave({still:{again:+e.target.value}});
   else if(id==='ows-r')setSave({loc:{r:+e.target.value}});
   else if(id==='ow-hf'||id==='ow-ht')askCount();
 });
@@ -824,6 +896,9 @@ document.addEventListener('click',function(e){
   else if(a==='seen')seenTap(b);
   else if(a==='seenlook'){show('sched');try{location.hash='sched';}catch(er){}if(isLive()&&b.dataset.mon!==ROTAMON)wkGo(b.dataset.mon);}
   else if(a==='ck')clockTap(b);
+  else if(a==='still')stillTap(b);
+  else if(a==='ckinfo')ckInfo(b);
+  else if(a==='ckvoid')ckVoid(b);
   else if(a==='cknote'){if(typeof MYCLOCK!=='undefined'&&MYCLOCK&&MYCLOCK.note&&MYCLOCK.note.sheetId)shiftNoteSheet();else if(isLive())empClockRead(true).then(function(){if(MYCLOCK&&MYCLOCK.note&&MYCLOCK.note.sheetId)shiftNoteSheet();else toast('Give it a moment, then try again.');});else toast('Example. Signed in, your note goes to your manager.');}
   else if(a==='pin')pinSet();
   else if(a==='pk')pinKey(b.dataset.k);
@@ -860,7 +935,11 @@ function paint(){
     if(location.hash==='#kiosk'&&!$('ow-kiosk')&&(isLive()||SAMPLE))kioskOpen();
   }catch(e){}
 }
+function smpAsk(k){var c=SM.ck,t=nowLon();if(!c||(c.o!=null&&k!=='z'))return;c.h=c.h||[];
+  if(k==='z'){var q=c.ask?c.ask.at:t+':00';delete c.ask;c.o=q;c.na={id:9000000001,at:q,until:new Date(Date.parse(q)+36e5).toISOString().slice(0,19)};c.h.push({at:t+':00',k:'z',m:null});}
+  else{c.ask={at:t+':00',by:new Date(Date.parse(t+':00Z')+3e5).toISOString().slice(0,19),end:null};c.h.push({at:t+':00',k:'q',m:null});}
+  S.me=smpGet('me');S.meAt=Date.now();if(typeof paintClockCard==='function')paintClockCard();askCheck();}
 function reset(){S.pub={};S.me=null;S.hol=null;S.myhol=null;S.kiosk=null;S.names=null;ST.cfg=null;}
 window.OWN={ping:ping,week:week,paint:paint,builder:builder,clockOn:clockOn,clockCard:clockCard,loadMe:loadMe,chip:chip,addTime:addTime,holPage:holPage,holOn:holOn,awayTxt:awayTxt,
-  needItems:needItems,needCount:needCount,avail:avail,settings:settings,kiosk:kioskOpen,reset:reset,sw:sw,_s:S,_smp:SM,_st:ST};
+  needItems:needItems,needCount:needCount,avail:avail,settings:settings,kiosk:kioskOpen,reset:reset,sw:sw,_s:S,_smp:SM,_st:ST,_ask:smpAsk};
 })();
