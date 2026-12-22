@@ -391,7 +391,7 @@ document.addEventListener('click', function (e) {
   if (b.hasAttribute('data-pane')) { T.pane = b.getAttribute('data-pane'); paint(); return; }
   var a = b.getAttribute('data-td'), d = b.getAttribute('data-d');
   if (a === 'who') { if (!(thisWeek() && WEEK[d] && WEEK[d].length)) { toast('Nobody is on the rota for ' + dayOf(d)); return; } var keep = HERODATE; HERODATE = d; try { openBreakdown(); } finally { HERODATE = keep; } }
-  else if (a === 'times') { show('times'); try { location.hash = 'times'; } catch (err) {} }
+  else if (a === 'times') { if (typeof TPAGE !== 'undefined') TPAGE = 'day'; show('times'); try { location.hash = 'times'; } catch (err) {} }
   else if (a === 'notes') go('notes', d);
   else if (a === 'go') go(b.getAttribute('data-k'), d);
 });

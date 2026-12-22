@@ -476,6 +476,93 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   .tgrid>.tact{grid-column:4/6}
   .tgrid.hd>span.c-vs,.tgrid.hd>span:last-child{display:none}
 }
+/* ===== v0.37 Times, "To approve" as a checklist (the layout Lucian chose, 22 Dec): the sheets that need a look are cards
+   with the reason in plain words, the ones close to the rota sit in one pile with one Approve ===== */
+:root{--tamb:#E9B949}html[data-theme=day],html[data-theme=ledger]{--tamb:#8A5F00}
+.tasum{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--glass));min-height:40px}
+.tasum:empty{display:none}
+.tasum>div{display:flex;align-items:baseline;gap:6px;padding:9px 14px 8px;font-size:12px;color:var(--dim);white-space:nowrap}
+.tasum>div+div{border-left:1px solid var(--sep)}
+.tasum b{font:700 15px var(--mono,inherit);color:var(--txt);font-variant-numeric:tabular-nums}
+.tasum b.w{color:var(--warn)}.tasum .old b{font-size:12.5px}
+.tb{display:flex;flex-direction:column;gap:18px}
+.tb>.tpile{order:-1}
+.tb>.card{order:-2}
+.tsec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 2px 9px}
+.tsec h2{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--txt);display:flex;align-items:center;gap:8px}
+.tsec h2 em{font:700 11px var(--mono,inherit);font-style:normal;background:var(--warn);color:var(--ink,#fff);border-radius:99px;padding:1px 7px;letter-spacing:0;min-width:22px;text-align:center}
+.tsec h2 em.g{background:var(--good)}
+.tsec p{margin:0;font-size:12px;color:var(--dim)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));gap:12px}
+.tav{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;font:800 11.5px var(--mono,inherit);letter-spacing:0;background:var(--rs,var(--field));color:var(--ink,#fff)}
+.tav.rk-mgr{--rs:var(--r-mgr)}.tav.rk-adm{--rs:var(--r-adm)}.tav.rk-bar{--rs:var(--r-bar)}.tav.rk-bbk{--rs:var(--r-bbk)}.tav.rk-wai{--rs:var(--r-wai)}
+.tav.rk-hst{--rs:var(--r-hst)}.tav.rk-run{--rs:var(--r-run)}.tav.rk-kp{--rs:var(--r-kp)}.tav.rk-kit{--rs:var(--r-kit)}.tav.rk-x{--rs:var(--r-x)}
+.tcd{background:var(--card,var(--glass));border:1px solid var(--line);border-top:3px solid var(--tc,var(--line));border-radius:13px;padding:12px 13px 11px;cursor:pointer;display:flex;flex-direction:column;min-width:0;transition:background-color .15s ease}
+.tcd.t-r{--tc:var(--warn)}.tcd.t-a{--tc:var(--tamb)}
+.tcd .h{display:flex;align-items:center;gap:9px;min-width:0}
+.tcd .tn{min-width:0;flex:1}
+.tcd .tn b{display:block;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcd .tn span{font:600 11px var(--mono,inherit)}
+.tcd .tn em,.tok .n em{font:700 9px var(--mono,inherit);font-style:normal;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.tcd .dy{font:700 10.5px var(--mono,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:right;white-space:nowrap;flex:none}
+.tcd .dy small{display:block;font:600 11.5px var(--mono,inherit);letter-spacing:0;color:var(--txt);margin-top:2px;text-transform:none}
+.tcd .why{font-size:12.5px;font-weight:650;margin:9px 0 8px;line-height:1.35;flex:1;text-wrap:pretty}
+.tcd .why i{font-style:normal;color:var(--tc)}
+.tcd .tt{display:flex;border:1px solid var(--sep);border-radius:8px;background:var(--glass-2)}
+.tcd .tt>div{padding:6px 8px;flex:1 1 auto}.tcd .tt>div+div{border-left:1px solid var(--sep)}
+.tcd .tt>div.s{flex:0 0 auto}
+.tcd .tt small{display:block;font:700 9px var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tcd .tt b{font:600 12px var(--mono,inherit);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tcd .tt b u{text-decoration:none;color:var(--tc);font-weight:700}
+.tcd .f{display:flex;align-items:center;gap:8px;margin-top:9px}
+.tcd .f .vs{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.tcd .f .btn{flex:none}
+.tokbox{background:var(--card,var(--glass));border:1px solid var(--line);border-top:3px solid var(--good);border-radius:13px;overflow:hidden}
+.tokh{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.tokh>div{flex:1;min-width:0}.tokh b{font-size:13.5px;font-weight:700}.tokh p{margin:2px 0 0;font-size:11.5px;color:var(--dim)}
+.tokh .btn{flex:none;padding:8px 13px;font-size:12px;font-weight:800}
+.tokmore{display:block;width:100%;border:0;border-top:1px solid var(--sep);background:var(--glass-2);color:var(--txt);font:700 12px var(--disp,inherit);padding:10px 14px;text-align:left;cursor:pointer}
+.tokmore .svgi{float:right;width:14px;height:14px;margin-top:1px;transition:transform .2s ease}
+.tokbox.open .tokmore .svgi{transform:rotate(180deg)}
+.tokl{display:none}.tokbox.open .tokl{display:block}
+.tokd{font:700 10px var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:7px 14px 5px;background:var(--glass-2);border-top:1px solid var(--sep)}
+.tok{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 14px;min-height:42px;cursor:pointer;transition:background-color .15s ease}
+.tok+.tok{border-top:1px solid var(--sep)}
+.tok .tav{width:26px;height:26px;border-radius:7px;font-size:10px}
+.tok .n{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.tok .n b{font-size:13px;font-weight:700}.tok .n small{font:500 10.5px var(--mono,inherit);color:var(--dim)}
+.tok .n em{margin-left:0}
+.tok .n .clk{font-size:9.5px;padding:1px 5px}
+.tok .t{font:500 11.5px var(--mono,inherit);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tok .t b{color:var(--txt);font-weight:700;margin-left:8px}
+.tok .c{font:600 11.5px var(--mono,inherit);white-space:nowrap;min-width:38px;text-align:right}
+.tokb{width:30px;height:30px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--good);border-color:var(--good)}
+html[data-theme^=ledger] .btn.tokb{border-color:var(--good);color:var(--good)}
+.tokb .svgi{width:14px;height:14px;stroke-width:2.4;margin:0}
+.tokb.mo-busy{border-color:transparent}
+@media (hover:hover){.tcd:hover,.tok:hover{background:var(--glass-2)}.tcd:hover .tt{background:var(--card,var(--glass))}}
+.tcd:active,.tok:active{opacity:.75}
+.tcd.mo-leaving{transform:scale(.97)}
+@media (min-width:1100px){
+  .tb{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,400px);gap:18px;align-items:start}
+  .tb>.tpile{order:0}.tb.one{grid-template-columns:minmax(0,1fr)}.tb.one>.tpile{max-width:560px}
+  .tb>.card{grid-column:1/-1}
+  .tokmore{display:none}.tokl{display:block}
+}
+@media (max-width:760px){
+  .tasum{width:100%}
+  .tasum>div{flex:1 1 0;flex-direction:column-reverse;align-items:flex-start;gap:1px;padding:8px 12px 7px;font:700 9.5px var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase}
+  .tasum b{font-size:16px;letter-spacing:0}.tasum .old{display:none}
+  .tb{gap:16px}.tcards{grid-template-columns:1fr;gap:8px}
+  .tcd{border-top:1px solid var(--line);border-left:3px solid var(--tc,var(--line));padding:10px 12px;border-radius:12px}
+  .tcd .why{margin:7px 0 6px;flex:none}
+  .tcd .tt{border:0;background:none;gap:14px}.tcd .tt>div{padding:0;flex:0 0 auto}.tcd .tt>div+div{border-left:0}
+  .tcd .tt small{font-size:8.5px}.tcd .tt b{font-size:12px}
+  .tcd .f{margin-top:8px}
+  .tokh{padding:11px 12px}
+  .tok{padding-left:12px;gap:8px}.tok .c-cost{display:none}
+  .btn.tokb{width:40px;height:40px;min-height:40px}
+}
 /* ===== v0.22 Insights ===== */
 .ibar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .ibar input[type=date]{width:auto}
@@ -1508,12 +1595,13 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
   <section class="view" id="v-times">
     <div class="bweek">
       <div class="seg" id="t-seg" role="group" aria-label="Times pages">
-        <button data-p="day" aria-pressed="true">Day sheets</button>
-        <button data-p="approve" aria-pressed="false">To approve <span class="cnt z" id="t-cnt-ap">·</span></button>
+        <button data-p="approve" aria-pressed="true">To approve <span class="cnt z" id="t-cnt-ap">·</span></button>
+        <button data-p="day" aria-pressed="false">Day sheets</button>
         <button data-p="req" aria-pressed="false">Requests <span class="cnt z" id="t-cnt-rq">·</span></button>
       </div>
+      <div class="tasum" id="ta-sum"></div>
     </div>
-    <div id="t-page-day">
+    <div id="t-page-day" style="display:none">
     <div class="bbar">
       <button class="btn" id="t-prev" aria-label="Previous day">‹</button>
       <input type="date" id="t-date" aria-label="Day">
@@ -1524,10 +1612,8 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     <div id="t-actions"></div>
     <div class="card" id="t-list"></div>
     </div>
-    <div id="t-page-approve" style="display:none">
-      <div class="tiles" id="ta-sum" style="margin-bottom:14px"></div>
-      <div id="ta-actions"></div>
-      <div class="card" id="ta-list"></div>
+    <div id="t-page-approve">
+      <div class="tb" id="ta-list"></div>
     </div>
     <div id="t-page-req" style="display:none">
       <div class="card" id="tr-list"></div>
@@ -1637,7 +1723,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.36 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.37 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -2388,7 +2474,7 @@ document.getElementById("xm-close").onclick=()=>document.getElementById("xmodal"
 document.getElementById("xmodal").addEventListener("click",e=>{
   if(e.target.id==="xmodal"){e.currentTarget.classList.remove("on");return;}
   const b=e.target.closest("[data-xgo]");if(!b)return;
-  document.getElementById("xmodal").classList.remove("on");show(b.dataset.xgo);try{location.hash=b.dataset.xgo}catch(err){}
+  document.getElementById("xmodal").classList.remove("on");if(b.dataset.xgo==="times")TPAGE="day";show(b.dataset.xgo);try{location.hash=b.dataset.xgo}catch(err){}
 });
 
 /* ===== Needs you: everything waiting on a supervisor or manager, in one list ===== */
@@ -3008,7 +3094,8 @@ document.addEventListener("click",async e=>{
 });
 
 /* ================= Times: day sheets · to approve · requests (supervisors & managers) ================= */
-let TPAGE="day";
+let TPAGE="approve"; /* Times opens on what is waiting (Lucian, 22 Dec) */
+let TOKOPEN=false;
 function vsRota(t){
   if(!t.rs)return `<span class="clk">NOT ON ROTA</span>`;
   const out=[];const di=minsBetween(t.start,t.rs);
@@ -3053,6 +3140,7 @@ const T_HEAD=`<div class="tgrid hd"><span></span><span>Who</span><span class="c-
 function tSeg(){
   document.querySelectorAll("#t-seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===TPAGE)));
   ["day","approve","req"].forEach(p=>{const e=document.getElementById("t-page-"+p);if(e)e.style.display=p===TPAGE?"":"none";});
+  document.getElementById("ta-sum").style.display=TPAGE==="approve"?"":"none";
 }
 document.getElementById("t-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;TPAGE=b.dataset.p;renderTimes();});
 async function renderTimes(){
@@ -3087,25 +3175,78 @@ async function renderTimes(){
   act.innerHTML=abtns.length?`<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">${abtns.join("")}</div>`:"";
   el.innerHTML=ts.length||ns.length?T_HEAD+(TFILTER==="on"?ts.filter(t=>t.onClock):ts).map(t=>tRow(t)).join("")+(TFILTER?"":ns.map(tNoShow).join("")):'<p class="note" style="text-align:left;margin:6px">No timesheets this day.</p>';
 }
+/* ---- "To approve" as a checklist (the layout Lucian chose, 22 Dec 2026). A sheet goes to "Check first" when the person came in late,
+   was in or stayed more than TLIM.extra minutes beyond the rota, left more than TLIM.short minutes before its end, was not on the rota,
+   or the sheet is longer than TLIM.long hours. Everything else is "Close to the rota". The limits are a first proposal: his to set. ---- */
+const TLIM={extra:30,short:120,long:16};
+const tDur=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":""):m+" min";
+function tLook(t){
+  const o={late:0,early:0,left:0,over:0,long:t.hours!=null&&t.hours>TLIM.long,off:!t.rs};
+  if(t.rs){const di=minsBetween(t.start,t.rs);if(di>5)o.late=di;else if(di<-15)o.early=-di;
+    if(t.end&&t.re){const dq=minsBetween(t.end,t.re);if(dq<-15)o.left=-dq;else if(dq>20)o.over=dq;}}
+  const short=o.left>TLIM.short?o.left:0,over=o.over>TLIM.extra?o.over:0,early=o.early>TLIM.extra?o.early:0;
+  o.tier=o.long||o.late||short?"r":(o.off||over||early)?"a":"";
+  o.sev=o.long?1e5:Math.max(o.late,short,over,early,o.off?45:0);
+  o.inBad=!o.long&&!!(o.late||early);o.outBad=o.long||!!(short||over);
+  const hi=x=>"<i>"+x+"</i>";
+  if(o.long)o.why=`Clocked out at ${hi(fmtT(t.end||"")+((t.end||"").slice(0,10)>(t.start||"").slice(0,10)?" the next day":""))}. ${fH(t.hours)} h on one sheet.`;
+  else{const p=[];
+    if(o.off)p.push(hi("Not on the rota")+" that day");
+    if(o.late)p.push(`in ${hi(tDur(o.late)+" late")}`);
+    if(early)p.push(`in ${hi(tDur(early)+" early")}`);
+    if(short)p.push(`left ${hi(tDur(short)+" before")} the rota end`);
+    if(over)p.push(`stayed ${hi(tDur(over)+" over")} the rota`);
+    o.why=p.length?(p.join(", ").replace(/^[a-z]/,c=>c.toUpperCase())+"."):"";}
+  return o;
+}
+/* a sheet longer than TLIM.long hours is a mistake until someone has looked: one CHECK chip instead of "on time, 12 h over" */
+const tChips=t=>t.hours!=null&&t.hours>TLIM.long?`<span class="clk miss">CHECK · ${fH(t.hours)} H</span>`:vsRota(t);
+const tRoleName=a=>{a=String(a||"").trim();return /^[A-Z][A-Z ]+$/.test(a)?a[0]+a.slice(1).toLowerCase():a;};
+const tKey=t=>{const tk=t.id||(t.emp+"|"+t.start);TSHOWN[tk]=t;return pESC(String(tk));};
+function tWho(t,short){
+  const v=venueOf(t),rk=rkOf(t.area,v)||"x",role=tRoleName(t.area),tag=v==="Cinco"||v==="Cantina"?`<em>${v.toUpperCase()}</em>`:"";
+  return short?`<span class="tav rk-${rk}" aria-hidden="true">${ini(t.emp)}</span><span class="n"><b title="${pESC(t.emp)}">${pESC(first(t.emp))}</b>${role?`<small>${pESC(role)}</small>`:""}${tag}`
+    :`<span class="tav rk-${rk}" aria-hidden="true">${ini(t.emp)}</span><div class="tn"><b>${pESC(t.emp)}</b>${role?`<span class="rc-${rk}">${pESC(role)}</span>`:""}${tag}</div>`;
+}
+function tCard(t,L){
+  const u=(x,bad)=>bad?`<u>${x}</u>`:x,mgr=atLeast("mgr");
+  return `<div class="tcd t-${L.tier}" data-tk="${tKey(t)}"><div class="h">${tWho(t)}<span class="dy">${stDate(t.date)}${mgr?`<small class="c-cost">${tCost(t)}</small>`:""}</span></div>
+    <p class="why">${L.why}</p>
+    <div class="tt"><div><small>Rota</small><b>${t.rs?fmtT(t.rs)+"–"+fmtT(t.re||""):"—"}</b></div><div><small>Clocked</small><b>${u(fmtT(t.start||""),L.inBad)}–${u(fmtT(t.end||""),L.outBad)}</b></div>${t.breakMins?`<div class="s"><small>Break</small><b>${t.breakMins}m</b></div>`:""}<div class="s"><small>Hours</small><b>${t.hours!=null?fH(t.hours):"—"}</b></div></div>
+    <div class="f"><div class="vs">${tChips(t)}</div>${t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:""}</div></div>`;
+}
+function tOkRow(t,L){
+  const dev=[L.early?`<span class="clk">EARLY ${fMins(L.early)}</span>`:"",L.left?`<span class="clk">LEFT ${fMins(L.left)} EARLY</span>`:"",L.over?`<span class="clk">+${fMins(L.over)} OVER</span>`:""].join("");
+  return `<div class="tok" data-tk="${tKey(t)}">${tWho(t,1)}${dev}</span><span class="t">${fmtT(t.start||"")}–${fmtT(t.end||"")}<b>${t.hours!=null?fH(t.hours)+" h":"—"}</b></span>${atLeast("mgr")?`<span class="c c-cost">${tCost(t)}</span>`:""}${t.id?`<button class="btn tokb" data-ap="${t.id}" title="Approve" aria-label="Approve ${pESC(first(t.emp))}'s hours">${ic("check")}</button>`:""}</div>`;
+}
 async function renderApprove(){
-  const el=document.getElementById("ta-list"),sum=document.getElementById("ta-sum"),act=document.getElementById("ta-actions");
+  const el=document.getElementById("ta-list"),sum=document.getElementById("ta-sum");
   const to=today(),from=addDays(to,-13);
-  el.innerHTML=skRows(5);
-  let v=null;try{v=await getSheets(from,to);}catch(e){el.innerHTML='<p class="note" style="text-align:left;margin:6px">Couldn\'t read them: '+pESC(e.message)+'</p>';return;}
-  const wait=v.sheets.filter(t=>!t.onClock&&!t.approved).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?-1:1);
+  if(!el.firstChild)el.innerHTML='<div class="card">'+skRows(5)+'</div>';
+  let v=null;try{v=await getSheets(from,to);}catch(e){sum.innerHTML="";el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">Couldn\'t read them: '+pESC(e.message)+'</p></div>';return;}
+  const wait=v.sheets.filter(t=>!t.onClock&&!t.approved);
   if(NEEDS){NEEDS.toApprove=wait.length;paintBadges();}
-  const hrs=wait.reduce((u,t)=>u+(t.hours||0),0),est=wait.reduce((u,t)=>u+(t.est||0),0);
-  const late=wait.filter(t=>t.rs&&minsBetween(t.start,t.rs)>5).length;
-  sum.innerHTML=`<div class="tile"><div class="k">Waiting for approval</div><div class="v"${wait.length?' style="color:var(--warn)"':''}>${wait.length}</div><div class="s">last two weeks</div></div>
-    <div class="tile"><div class="k">Hours waiting</div><div class="v">${fH(hrs)}<span style="font-size:15px;color:var(--dim)"> h</span></div><div class="s">${wait.length?"oldest "+stDate(wait[0].date):"nothing waiting"}</div></div>
-    <div class="tile"><div class="k">Came in late</div><div class="v"${late?' style="color:var(--warn)"':''}>${late}</div><div class="s">check before approving</div></div>`
-    +(atLeast("mgr")?`<div class="tile"><div class="k">Cost waiting</div><div class="v">≈${gbp(est)}</div><div class="s">at real rates</div></div>`:"");
-  const ids=wait.filter(t=>t.id).map(t=>t.id);
-  act.innerHTML=ids.length>=2?`<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px"><button class="btn gold" id="ta-apall" data-ids="${ids.join(",")}">Approve all ${ids.length}</button></div>`:"";
-  if(!wait.length){el.innerHTML='<p class="note" style="text-align:left;margin:6px">All approved — nothing left behind ✦</p>';return;}
-  const byD={};wait.forEach(t=>(byD[t.date]=byD[t.date]||[]).push(t));
-  el.innerHTML=Object.keys(byD).sort().map(d=>{const L=byD[d];const di=L.filter(t=>t.id).map(t=>t.id);
-    return `<div class="tday">${stDate(d)} · ${L.length} sheet${L.length>1?"s":""}${di.length>=2?`<button class="btn" data-apday="${di.join(",")}">Approve these ${di.length}</button>`:""}</div>`+T_HEAD+L.map(t=>tRow(t)).join("");}).join("");
+  const hrs=L=>L.reduce((u,t)=>u+(t.hours||0),0),est=wait.reduce((u,t)=>u+(t.cost||t.est||0),0);
+  const pl=n=>n===1?"":"s";
+  sum.innerHTML=`<div><b${wait.length?' class="w"':''} data-roll="ta-n">${wait.length}</b><span>${innerWidth<=760?"waiting":"sheet"+pl(wait.length)+" waiting"}</span></div>
+    <div><b data-roll="ta-h">${fH(hrs(wait))}</b><span>hours</span></div>`
+    +(atLeast("mgr")?`<div><b data-roll="ta-c">≈${gbp(est)}</b><span>${innerWidth<=760?"cost":"at our pay rates"}</span></div>`:"")
+    +(wait.length?`<div class="old"><span>oldest</span><b>${stDate(wait.reduce((a,t)=>t.date<a?t.date:a,wait[0].date))}</b></div>`:"");
+  if(!wait.length){el.className="tb one";el.innerHTML='<div class="card"><p class="note" style="text-align:left;margin:6px">All approved — nothing left behind ✦</p></div>';if(window.MO)MO.rollAll(sum);return;}
+  const LK=new Map(wait.map(t=>[t,tLook(t)]));
+  const chk=wait.filter(t=>LK.get(t).tier).sort((a,b)=>LK.get(b).sev-LK.get(a).sev||(a.date<b.date?1:-1));
+  const fine=wait.filter(t=>!LK.get(t).tier).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?1:-1);
+  let h=`<section class="tchk" aria-label="Check first"><div class="tsec"><h2>Check first<em data-roll="ta-nc">${chk.length}</em></h2><p>${chk.length?"Late, more than 30 min early or over, more than 2 h short, off the rota, or a very long sheet. Worst first.":"Nothing needs a look. Every sheet waiting is close to the rota."}</p></div>${chk.length?`<div class="tcards">${chk.map(t=>tCard(t,LK.get(t))).join("")}</div>`:""}</section>`;
+  if(fine.length){
+    const ids=fine.filter(t=>t.id).map(t=>t.id);let last="",rows="";
+    fine.forEach(t=>{if(t.date!==last){rows+=`<div class="tokd">${stDate(t.date)}</div>`;last=t.date;}rows+=tOkRow(t,LK.get(t));});
+    h+=`<section class="tpile" aria-label="Close to the rota"><div class="tsec"><h2>Close to the rota<em class="g" data-roll="ta-nf">${fine.length}</em></h2></div>
+      <div class="tokbox${TOKOPEN?" open":""}"><div class="tokh"><div><b>${fine.length} sheet${pl(fine.length)} · ${fH(hrs(fine))} h</b><p>On time and within the limits.</p></div>${ids.length>=2?`<button class="btn gold" data-apday="${ids.join(",")}">Approve these ${ids.length}</button>`:""}</div>
+      <button type="button" class="tokmore" aria-expanded="${TOKOPEN?"true":"false"}"><span>${TOKOPEN?"Hide them":"Show them"}</span>${ic("chev")}</button>
+      <div class="tokl">${rows}</div></div></section>`;
+  }
+  el.className="tb"+(fine.length?"":" one");el.innerHTML=h;
+  if(window.MO)MO.rollAll(document.getElementById("v-times"));
 }
 async function renderReqs(){
   const el=document.getElementById("tr-list");
@@ -3134,7 +3275,7 @@ async function approveMany(b,label){
   renderTimes();
 }
 document.getElementById("t-page-approve").addEventListener("click",e=>{
-  const all=e.target.closest("#ta-apall");if(all){all.dataset.ids=all.dataset.ids;approveMany(all);return;}
+  const more=e.target.closest(".tokmore");if(more){TOKOPEN=!TOKOPEN;const bx=more.closest(".tokbox");bx.classList.toggle("open",TOKOPEN);more.setAttribute("aria-expanded",String(TOKOPEN));more.firstElementChild.textContent=TOKOPEN?"Hide them":"Show them";return;}
   const day=e.target.closest("[data-apday]");if(day){day.dataset.ids=day.dataset.apday;approveMany(day);}
 });
 document.getElementById("t-date").onchange=renderTimes;
@@ -3225,7 +3366,9 @@ async function tApproveClick(e){
   b.disabled=true;if(ap&&!fx)b.textContent="…";
   try{
     await apiPost({fn:ap?"approve":"unapprove",id:id});
-    if(fx){await fx.done();await MO.closeRow(b.closest(".tgrid"));}
+    if(fx){await fx.done();const row=b.closest(".tgrid,.tcd,.tok");
+      if(row&&row.classList.contains("tcd")){if(!MO.calm()){row.classList.add("mo-leaving");await new Promise(r=>setTimeout(r,230));}}
+      else await MO.closeRow(row);}
     const nm=tSheetWho(id);
     toast(ap?(nm?`Approved ${nm}'s hours. In Deputy now.`:"Approved — it's in Deputy now"):"Approval undone",ap?{undo:()=>tUnapprove(id)}:null);
     tSheetMark(id,!!ap);
@@ -4008,7 +4151,7 @@ function show(v){
   if(v==="settings"&&typeof renderMset==="function")renderMset();}
 {let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(moveInd);});}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
-tabs.forEach(t=>t.onclick=()=>{const again=t.getAttribute("aria-pressed")==="true";show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}if(again)tabAgain(t.dataset.v);});
+tabs.forEach(t=>t.onclick=()=>{const again=t.getAttribute("aria-pressed")==="true";if(t.dataset.v==="times"&&!again)TPAGE="approve";show(t.dataset.v);try{location.hash=t.dataset.v}catch(e){}if(again)tabAgain(t.dataset.v);});
 /* tapping the tab you are already on: back to the top, and a fresh read of the rota */
 let AGAINT=0;
 async function tabAgain(v){
@@ -4066,7 +4209,7 @@ document.getElementById("tiles").addEventListener("click",e=>{
   const t=e.target.closest(".tile[data-go]");if(!t)return;
   let go=t.dataset.go;
   if(go==="alerts"){const a=document.getElementById("alerts");if(a)a.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(go==="times"&&!atLeast("super"))return;
+  if(go==="times"){if(!atLeast("super"))return;TPAGE="day";}
   if(go==="insights"){if(!atLeast("mgr"))return;if(typeof IRANGE!=="undefined"){IRANGE="thisweek";IPAGE="overview";}}
   if(go==="rota"&&atLeast("mgr"))go="build";
   show(go);try{location.hash=go}catch(e){}
@@ -4716,7 +4859,7 @@ function openTimesheetSheet(t){
   const can=LIVE&&atLeast("super")&&t.id&&!t.onClock;
   let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="av${t.onClock?" b":""}" style="width:40px;height:40px;font-size:14px">${ini(t.emp)}</div><div class="who"><div class="n" style="font-size:16px">${pESC(t.emp)}</div><div class="d">${pESC([t.venue,t.area].filter(Boolean).join(" · "))}${t.date?" · "+dLong(t.date):""}</div></div>${t.onClock?'<span class="clk in"><span class="pulse"></span>ON NOW</span>':t.approved?'<span class="chip bar">APPROVED</span>':'<span class="chip mgr">TO APPROVE</span>'}</div>`;
   h+=`<div class="sheetk"><div><div class="k">Rostered</div><div class="v">${t.rs?fmtT(t.rs)+" – "+fmtT(t.re||""):"not on the rota"}</div></div><div><div class="k">Clocked</div><div class="v">${fmtT(t.start||"")} – ${t.onClock?"…":fmtT(t.end||"")}</div></div>
-    <div><div class="k">Break · hours</div><div class="v">${t.breakMins!=null?t.breakMins+" min":"—"} · ${t.hours!=null?fH(t.hours)+" h":"—"}</div></div><div><div class="k">Against the rota</div><div class="v">${vsRota(t)||"—"}</div></div>
+    <div><div class="k">Break · hours</div><div class="v">${t.breakMins!=null?t.breakMins+" min":"—"} · ${t.hours!=null?fH(t.hours)+" h":"—"}</div></div><div><div class="k">Against the rota</div><div class="v">${tChips(t)||"—"}</div></div>
     ${atLeast("mgr")?`<div><div class="k">Cost</div><div class="v">${tCost(t)||"—"}</div></div>`:""}</div>`;
   if(t.comment)h+=`<p class="sheetp">“${pESC(t.comment)}”</p>`;
   if(t.onClock)h+=`<p class="sheetp" style="color:var(--dim)">Still on the clock — approve once they've clocked out.</p>`;
@@ -4740,7 +4883,7 @@ document.addEventListener("click",e=>{
   if(r){const s=shiftByRef(r.dataset.sref);if(s)openShiftSheet(s);return;}
   const bl=e.target.closest(".lane i[data-bi]");
   if(bl){if(typeof bShow==="function")bShow(bl.dataset.bd,+bl.dataset.bi);return;}
-  const tg=e.target.closest(".tgrid[data-tk]");
+  const tg=e.target.closest(".tgrid[data-tk],.tcd[data-tk],.tok[data-tk]");
   if(tg){const t=TSHOWN[tg.dataset.tk];if(t)openTimesheetSheet(t);return;}
   const lv=e.target.closest(".lv[data-lv]");
   if(lv){const l=MYLV_SHOWN[+lv.dataset.lv];if(l)openLeaveSheet(l);return;}
