@@ -476,6 +476,47 @@ input[type=time]{background:var(--field);border:1px solid var(--line);border-rad
   .tgrid>.tact{grid-column:4/6}
   .tgrid.hd>span.c-vs,.tgrid.hd>span:last-child{display:none}
 }
+/* ===== v0.38: corrected times, undo, notes and the 4am rule on Times; the clock screens only read Deputy's clock ===== */
+html[data-theme] .clk.ed,.clk.ed{color:var(--tamb)}
+.tcd .tnt{margin:0 0 8px;padding:1px 0 1px 9px;border-left:2px solid var(--line);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.tcd .tnt b{display:block;font:700 9px var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tse{display:grid;grid-template-columns:1fr 1fr .9fr .7fr;gap:8px;margin:12px 0 0}
+.tsf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tsf small,.tshist>small,.tsn>small,.ecn small{font:700 9.5px var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tsf small i{font-style:normal;color:var(--tamb)}
+#ts-vs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tsf input{width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--txt);font:700 16px var(--mono,inherit);padding:0 8px;font-variant-numeric:tabular-nums}
+.tsf input:focus-visible,.tsn textarea:focus-visible,.snt:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.tsf.h b{height:46px;display:flex;align-items:center;font:700 21px var(--mono,inherit);font-variant-numeric:tabular-nums}
+.tsf.h b.ch{color:var(--tamb)}
+html[data-theme^=ledger] .tsf input,html[data-theme^=ledger] .tsn textarea,html[data-theme^=ledger] .snt{border-radius:6px;background:var(--card);border:1.5px solid var(--line)}
+html[data-theme] .tsf input{margin:0;height:46px;font:700 16px var(--mono,inherit);padding:0 8px}
+.tsmsg{margin:6px 2px 0;font-size:12.5px;font-weight:650;color:var(--warn)}.tsmsg:empty{display:none}
+.tsq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.tsq .btn{font-size:12px;padding:8px 11px}
+.tsraw,.tsby{font-size:12.5px;color:var(--dim);margin:12px 2px 0;line-height:1.5}
+.tsraw b{color:var(--txt);font:600 12px var(--mono,inherit)}
+.tsraw button,.tshl button{background:none;border:0;color:var(--txt);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px 4px;margin:-8px 0}
+.tshist{margin-top:12px;border-top:1px solid var(--sep);padding-top:9px}
+.tshl{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;flex-wrap:wrap}
+.tshl span{flex:1;min-width:120px;font-variant-numeric:tabular-nums}.tshl s{color:var(--dim)}
+.tshl em{font-style:normal;font-size:11px;color:var(--dim);white-space:nowrap}
+.tsn{display:block;margin-top:13px}
+.tsn p{margin:4px 0 0;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.tsn textarea,.snt{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--txt);font:500 14px/1.4 inherit;font-family:inherit;padding:9px 10px;resize:vertical;min-height:58px}
+.snc{font:600 11px var(--mono,inherit);color:var(--dim);text-align:right;margin:4px 2px 10px}
+.ecro{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 13px;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:13.5px;font-weight:650;line-height:1.35}
+.ecro .svgi{width:18px;height:18px;flex:none;opacity:.85}
+.ecn{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.ecn small{color:inherit;opacity:.7}
+.ecn p{margin:4px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ecnb{background:none;border:0;color:inherit;font:800 13px var(--disp);text-decoration:underline;cursor:pointer;padding:8px 2px;min-height:44px}
+.ecnb.add{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:12px;border:1.5px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:13px;text-decoration:none;font-size:14.5px}
+.ecnb .svgi{width:16px;height:16px}
+.clkst{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;margin-top:14px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:13.5px;text-align:left}
+.clkst b{font-weight:800}.clkst small{flex-basis:100%;font-size:12px;opacity:.75}
+.clkst .livedot{width:9px;height:9px;border-radius:50%;background:var(--accb);flex:none}
+@media (max-width:420px){.tse{grid-template-columns:1fr 1fr}.tsf.h b{height:auto}}
 /* ===== v0.37 Times, "To approve" as a checklist (the layout Lucian chose, 22 Dec): the sheets that need a look are cards
    with the reason in plain words, the ones close to the rota sit in one pile with one Approve ===== */
 :root{--tamb:#E9B949}html[data-theme=day],html[data-theme=ledger]{--tamb:#8A5F00}
@@ -1618,7 +1659,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     <div id="t-page-req" style="display:none">
       <div class="card" id="tr-list"></div>
     </div>
-    <p class="note" style="text-align:left;margin-top:10px">Read straight from Deputy's time clock and matched to the rota. Approve writes the sheet into Deputy as approved — the undo arrow reverses it. Deputy prices a sheet only once it's approved, so ≈ costs are our estimate at real rates until then.</p>
+    <p class="note" style="text-align:left;margin-top:10px">Read from Deputy's time clock and matched to the rota. Approving, corrected times and notes are La Cuadrilla's own records: nothing is written to Deputy. Costs are hours at our pay rates.</p>
   </section>
 
   <section class="view" id="v-team">
@@ -1723,7 +1764,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.37 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.38 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1963,6 +2004,7 @@ async function apiPost(body){
 async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
+  BEV=+info.v||0;try{localStorage.setItem("cuadrilla-bev",String(BEV))}catch(e){}
   CFG.who=info.who||"";CFG.role=info.role||"staff";if(info.vapid)CFG.vapid=info.vapid;LS.set(CFG);
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   LIVE=true;
@@ -2661,35 +2703,24 @@ function untilTxt(iso){
 }
 const VCOL=Object.fromEntries(VENUES);
 let MYLV=null;
-/* clock in/out — the person's own sheet only (Lucian's 6 Dec go-ahead) */
-let MYCLOCK=null;
+/* the clock belongs to Deputy: La Cuadrilla reads it and never presses it
+   (Lucian, 22 Dec 2026: "Nothing moves in Deputy. We only extract data.") */
+let MYCLOCK=null,BEV=+(function(){try{return localStorage.getItem("cuadrilla-bev")}catch(e){return 0}})()||0;
+/* approving, corrections and notes are La Cuadrilla's own records from backend v0.24 on; an older backend would still write to Deputy, so nothing is sent to it */
+const ownStore=()=>!LIVE||BEV>=24;
+const NEED24="Paused until the backend update is live";
 async function wireClock(){
   const b=document.getElementById("clockbtn");if(!b)return;
-  if(isEmp())return; // staff clock in and out from Home
-  if(!(LIVE&&CFG.who)){ // demo: fake toggle so the flow can be felt
-    b.disabled=false;b.style.display="";
-    b.textContent=MYCLOCK&&MYCLOCK.onClock?"Clock out":"Clock in";
-    b.onclick=()=>{MYCLOCK={onClock:!(MYCLOCK&&MYCLOCK.onClock)};
-      toast(MYCLOCK.onClock?"Demo: on the clock":"Demo: clocked out");wireClock();};
-    return;}
-  b.textContent="Checking the clock…";
-  try{MYCLOCK=await api({fn:"myclock"});}
-  catch(e){b.textContent="Clock in";b.title=e.message;return;}
+  if(isEmp())return; // staff see the clock on Home
+  if(!(LIVE&&CFG.who)){b.style.display="none";return;}
+  try{MYCLOCK=await api({fn:"myclock"});}catch(e){b.style.display="none";return;}
   paintClock(b);
 }
 function paintClock(b){
-  b.disabled=false;
-  if(MYCLOCK.onClock){b.style.display="";b.textContent="Clock out · on since "+fmtT(MYCLOCK.since||"");}
-  else b.textContent="Clock in";
-  b.onclick=async()=>{
-    b.disabled=true;b.textContent=MYCLOCK.onClock?"Clocking out…":"Clocking in…";
-    try{
-      const d=await apiPost({fn:MYCLOCK.onClock?"clockout":"clockin"});
-      MYCLOCK={onClock:!!d.onClock,since:d.since||null};
-      toast(MYCLOCK.onClock?"On the clock — buen servicio ✦":"Clocked out"+(d.hours!=null?" · "+fH(d.hours)+" h on the sheet":""));
-    }catch(e){toast("Couldn't: "+e.message);}
-    paintClock(b);
-  };
+  const on=!!(MYCLOCK&&MYCLOCK.onClock);
+  b.style.display=on||b.dataset.sh?"":"none";b.classList.toggle("on",on);
+  b.innerHTML=on?`<span class="livedot"></span><b>On the clock since ${fmtT(MYCLOCK.since||"")}</b><small>Clock out in Deputy when you finish</small>`
+    :`<b>Not on the clock</b><small>Clock in and out in Deputy. It shows here.</small>`;
 }
 function renderMe(){
   const me=myName();
@@ -2707,9 +2738,9 @@ function renderMe(){
       <div class="big">${DOW[(dt.getUTCDay()+6)%7]} ${dt.getUTCDate()} · ${fmtT(next.start)} – ${fmtT(next.end)}</div>
       <div class="sub">${venueOf(next)}${next.comment||next.area?" · "+(next.comment||next.area):""}</div>
       <span class="soon">${untilTxt(next.start)}</span>
-      <button class="btn gold" style="width:100%;margin-top:14px;padding:14px;font-size:15px;font-weight:800" id="clockbtn" disabled>Clock in</button>`;
+      <div class="clkst" id="clockbtn" data-sh="1" style="display:none"></div>`;
   } else hero.innerHTML=`<div class="sub">Hola ${first(me)}</div><div class="big">No shifts this week</div><div class="sub">rest up — the next rota appears when it's published</div>
-      <button class="btn gold" style="width:100%;margin-top:14px;padding:14px;font-size:15px;font-weight:800;display:none" id="clockbtn" disabled>Clock in</button>`;
+      <div class="clkst" id="clockbtn" style="display:none"></div>`;
   wireClock();
   const wk=document.getElementById("me-week");
   const tot=mine.reduce((t,s)=>t+(hourOf(s.end,s.date)-hourOf(s.start,s.date)),0);
@@ -2737,9 +2768,8 @@ function renderMe(){
 }
 
 /* ===== v0.28 — the employee app =====
-   Staff get their own interface: Home (clock in and out), Schedule, Time off, Me.
-   Supervisors and managers keep the manager interface. Same data and the same
-   backend routes as before; the only Deputy writes are still a person's own clock. */
+   Staff get their own interface: Home (their shift and the clock, read from Deputy), Schedule, Time off, Me.
+   Supervisors and managers keep the manager interface. Nothing here writes to Deputy. */
 const isEmp=()=>role()==="staff";
 const homeView=()=>isEmp()?"home":"tonight";
 const eEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2774,17 +2804,17 @@ function empShell(){
 function myShifts(days){const out=[];Object.keys(days||{}).sort().forEach(d=>(days[d]||[]).forEach((s,i)=>{if(!s.open&&isMe(s.emp))out.push(Object.assign({date:d,_i:i},s));}));return out;}
 
 /* ---- the clock card ---- */
-let ECLOCKAT=0,ECERR=false,ECBUSY=false,NEXTWK=null,NEXTAT=0,MYPROF=null,PROFTRIED=false;
+let ECLOCKAT=0,ECERR=false,NEXTWK=null,NEXTAT=0,MYPROF=null,PROFTRIED=false;
 /* the shift the clock is about: today's (or last night's), until two hours after it ends — the backend's own window */
 function clockShift(mine){const now=Date.now();return mine.find(s=>s.date<=today()&&Date.parse(s.end)>now-2*3600e3)||null;}
 function clockState(mine){
-  const sh=clockShift(mine),last=cacheGet("clockout");
+  const sh=clockShift(mine),L=MYCLOCK&&MYCLOCK.last,last=L&&L.at?{at:Date.parse(L.at),hours:L.hours}:null;
   if(MYCLOCK&&MYCLOCK.onClock)return{k:"on",sh:sh};
   if(sh){
     if(last&&last.at>Date.parse(sh.start)-30*6e4)return{k:"done",sh:sh,last:last};
     return{k:"due",sh:sh};
   }
-  if(last&&last.date===today()&&Date.now()-last.at<6*3600e3)return{k:"done",sh:null,last:last};
+  if(last&&Date.now()-last.at<6*3600e3)return{k:"done",sh:null,last:last};
   return{k:"off",sh:null};
 }
 function eElapsed(){const t=MYCLOCK&&MYCLOCK.since?Date.now()-Date.parse(MYCLOCK.since):NaN;
@@ -2792,17 +2822,18 @@ function eElapsed(){const t=MYCLOCK&&MYCLOCK.since?Date.now()-Date.parse(MYCLOCK
 const eElHtml=()=>{const e=eElapsed();return e?(e.h?e.h+"<em>h</em>":"")+e.m+"<em>min</em>":"On shift";};
 const eElTxt=()=>{const e=eElapsed();return e?(e.h?e.h+" h ":"")+e.m+" min":"";};
 function paintClockCard(){
-  const el=document.getElementById("eh-clock");if(!el||!isEmp()||ECBUSY)return;
+  const el=document.getElementById("eh-clock");if(!el||!isEmp())return;
   const mine=myShifts(WEEK),st=clockState(mine),sh=st.sh,now=Date.now(),real=LIVE&&CFG.who;
   const where=s=>eEsc(venueOf(s)+(s.area&&s.area.toLowerCase()!==venueOf(s).toLowerCase()?" · "+s.area:""));
   const nx=mine.find(s=>Date.parse(s.start)>now&&s!==sh)||myShifts(NEXTWK)[0]||null;
   const nxTxt=nx?"Next shift "+eDay(nx.date)+", "+fmtT(nx.start)+" to "+fmtT(nx.end)+" at "+venueOf(nx):"Nothing else on the rota for you yet.";
+  const ro=t=>`<p class="ecro">${ic("clock")}<span>${t}</span></p>`;
   let h;
   if(st.k==="on"){
     h=`<div class="hk"><span class="livedot"></span>On the clock</div>
       <div class="hv" id="ec-timer">${eElHtml()}</div>
       <div class="hs">Clocked in at ${fmtT(MYCLOCK.since||"")||"the start"}${sh?" · "+where(sh)+"<br>Rostered until "+fmtT(sh.end):""}</div>
-      <button class="ecbtn out" id="ec-btn"${OFFLINE?" disabled":""}>Clock out</button>`;
+      ${ro("Clock out in Deputy when you finish.")}`;
   }else if(st.k==="due"){
     const started=Date.parse(sh.start)<=now,over=Date.parse(sh.end)<=now;
     const when=over?"finished at "+fmtT(sh.end):started?"started at "+fmtT(sh.start):untilTxt(sh.start);
@@ -2810,73 +2841,56 @@ function paintClockCard(){
     h=`<div class="hk">${sh.date===today()?"Today's shift":"Your shift"}</div>
       <div class="hv">${fmtT(sh.start)}<em>to</em>${fmtT(sh.end)}</div>
       <div class="hs">${where(sh)} · ${when}</div>
-      <button class="ecbtn" id="ec-btn"${wait||ECERR||OFFLINE?" disabled":""}>${wait?"Checking the clock…":"Clock in"}</button>`;
+      ${ro(wait?"Reading the clock…":"Clock in with Deputy when you start. It shows here.")}`;
   }else if(st.k==="done"){
     h=`<div class="hk">Today</div><div class="hv sm">Done for today</div>
       <div class="hs">Clocked out at ${eHHMM(st.last.at)}${st.last.hours!=null?" · "+fH(st.last.hours)+" h on your timesheet":""}<br>${nxTxt}</div>`;
   }else{
     h=`<div class="hk">Today</div><div class="hv sm">Day off</div><div class="hs">${nxTxt}</div>`;
   }
+  /* a few words for the manager about this shift: kept in La Cuadrilla, shown beside the hours */
+  const nt=real&&MYCLOCK&&MYCLOCK.note;
+  if(nt&&nt.sheetId&&(st.k==="on"||st.k==="done"))
+    h+=nt.text?`<div class="ecn"><small>Your note for the manager</small><p>“${eEsc(nt.text)}”</p><button type="button" class="ecnb" id="ec-note">Change it</button></div>`
+      :`<button type="button" class="ecnb add" id="ec-note">${ic("pen")}<span>Add a few words for the manager</span></button>`;
   if((ECERR||OFFLINE)&&(st.k==="on"||st.k==="due"))
-    h+=`<div class="ecnote">Can't reach the clock right now. If you are starting or finishing, tell a manager the time. <button id="ec-retry">Try again</button></div>`;
+    h+=`<div class="ecnote">Can't reach the clock right now. <button id="ec-retry">Try again</button></div>`;
   el.innerHTML=h;
 }
 async function empClockRead(force){
   if(!isEmp())return;
-  if(!(LIVE&&CFG.who)){if(!MYCLOCK)MYCLOCK={onClock:false};paintClockCard();return;} // the sample: a pretend clock
+  if(!(LIVE&&CFG.who)){if(!MYCLOCK)MYCLOCK={onClock:false};paintClockCard();return;} // the sample: nobody on the clock
   if(!force&&ECLOCKAT&&Date.now()-ECLOCKAT<20000){paintClockCard();return;}
   ECLOCKAT=Date.now()||1;paintClockCard();
   try{MYCLOCK=await api({fn:"myclock"});ECERR=false;}catch(e){ECERR=true;}
   paintClockCard();
 }
-function clockErr(m){
-  if(/no shift on the rota/.test(m))return "You're not on today's rota, so the app can't clock you in. Speak to a manager.";
-  if(/already on the clock/.test(m))return "You're already on the clock.";
-  if(/not on the clock/.test(m))return "You're not on the clock.";
-  if(/cannot match/.test(m))return "Your sign-in isn't linked to your Deputy profile yet. Tell a manager.";
-  return "That didn't go through. Check your connection and try again.";
-}
-async function doClockIn(b){
-  const fx=window.MO?MO.tick(b,"Clocking in…"):null;
-  b.disabled=true;if(!fx)b.textContent="Clocking in…";ECBUSY=true;
-  try{
-    if(!(LIVE&&CFG.who)){MYCLOCK={onClock:true,since:new Date().toISOString()};if(fx)await fx.done();toast("Sample: on the clock");}
-    else{const d=await apiPost({fn:"clockin"});
-      MYCLOCK={onClock:!!d.onClock,since:d.since||new Date().toISOString(),sheetId:d.sheetId};
-      if(fx)await fx.done();
-      toast("You're on the clock. Buen servicio.");}
-  }catch(e){toast(clockErr(e.message));
-    if(LIVE&&CFG.who){try{MYCLOCK=await api({fn:"myclock"});}catch(_){}}}
-  ECBUSY=false;paintClockCard();
-}
-function clockOutSheet(){
-  openSheet("Clock out",`<p class="sheetp">You clocked in at <b>${fmtT(MYCLOCK.since||"")||"the start"}</b>${eElTxt()?", "+eElTxt()+" ago":""}.</p>
-    <p class="sheetp" style="font-weight:700;margin-top:14px">Did you take a break?</p>
-    <div class="brk" id="co-brk" role="group" aria-label="Break taken">${[0,15,30,45,60].map(m=>`<button class="avd" data-m="${m}" aria-pressed="false">${m?m+" min":"No"}</button>`).join("")}</div>
-    <button class="btn gold" id="co-go" disabled style="width:100%;padding:15px;font-size:15.5px;font-weight:800">Choose your break first</button>
-    <p class="note" style="text-align:left;margin:12px 2px 0">This closes your timesheet for the shift. A manager checks and approves it afterwards.</p>`);
+const SN_MAX=140;
+function shiftNoteSheet(){
+  const nt=MYCLOCK&&MYCLOCK.note;if(!nt)return;
+  openSheet("A few words for the manager",`<p class="sheetp">Anything your manager should know about this shift? For example: you stayed on to help the bar.</p>
+    <textarea class="snt" id="sn-t" maxlength="${SN_MAX}" rows="3" placeholder="A few words" aria-label="Your note for the manager">${eEsc(nt.text||"")}</textarea>
+    <div class="snc"><span id="sn-n">${(nt.text||"").length}</span> of ${SN_MAX}</div>
+    <button class="btn gold" id="sn-go" style="width:100%;padding:15px;font-size:15.5px;font-weight:800">Save the note</button>
+    <p class="note" style="text-align:left;margin:12px 2px 0">Your manager sees it beside your hours when they check the timesheet. It stays in La Cuadrilla.</p>`);
+  const t=document.getElementById("sn-t");try{t.focus();t.setSelectionRange(t.value.length,t.value.length);}catch(e){}
 }
 document.getElementById("eh-clock").addEventListener("click",e=>{
   if(e.target.closest("#ec-retry")){ECLOCKAT=0;ECERR=false;connect(false).then(()=>empClockRead(true),()=>empClockRead(true));return;}
-  const b=e.target.closest("#ec-btn");if(!b||b.disabled)return;
-  if(MYCLOCK&&MYCLOCK.onClock)clockOutSheet();else doClockIn(b);
+  if(e.target.closest("#ec-note"))shiftNoteSheet();
 });
+document.addEventListener("input",e=>{if(e.target.id==="sn-t"){const n=document.getElementById("sn-n");if(n)n.textContent=e.target.value.length;}});
 document.addEventListener("click",async e=>{
-  const m=e.target.closest("#co-brk .avd");
-  if(m){document.querySelectorAll("#co-brk .avd").forEach(x=>x.setAttribute("aria-pressed",String(x===m)));
-    const g=document.getElementById("co-go");g.disabled=false;g.dataset.m=m.dataset.m;g.textContent="Clock out now";return;}
-  const go=e.target.closest("#co-go");if(!go||go.disabled)return;
-  go.disabled=true;go.textContent="Clocking out…";
-  const brk=+go.dataset.m||0;let hours=null;
+  const go=e.target.closest("#sn-go");if(!go||go.disabled)return;
+  const nt=MYCLOCK&&MYCLOCK.note;if(!nt)return;
+  const txt=document.getElementById("sn-t").value.replace(/\s+/g," ").trim().slice(0,SN_MAX);
+  go.disabled=true;go.textContent="Saving…";
   try{
-    if(LIVE&&CFG.who){const d=await apiPost({fn:"clockout",break:brk});hours=d.hours!=null?d.hours:null;}
-    else{const el=eElapsed();hours=el?Math.max(0,Math.round((el.h+el.m/60-brk/60)*100)/100):null;}
-    MYCLOCK={onClock:false};
-    cacheSet("clockout",{date:today(),at:Date.now(),hours:hours});
+    const d=await apiPost({fn:"shiftnote",id:nt.sheetId,note:txt});
+    MYCLOCK.note={sheetId:d.sheetId||nt.sheetId,text:d.note||""};
     document.getElementById("xmodal").classList.remove("on");
-    toast("Clocked out"+(hours!=null?" · "+fH(hours)+" h on your timesheet":""));
-  }catch(err){go.disabled=false;go.textContent="Clock out now";toast(clockErr(err.message));
-    if(/not on the clock/.test(err.message)){MYCLOCK={onClock:false};document.getElementById("xmodal").classList.remove("on");}}
+    toast(d.note?"Saved. Your manager will see it.":"Note removed");
+  }catch(err){go.disabled=false;go.textContent="Save the note";toast("That didn't save. Try again.");}
   paintClockCard();
 });
 setInterval(()=>{if(!document.body.classList.contains("emp")||document.hidden)return;
@@ -3117,7 +3131,7 @@ function tRow(t,opts){
   opts=opts||{};
   const st=t.onClock
     ?'<span class="clk in"><span class="pulse"></span>ON NOW</span>'
-    :t.approved?`<span class="chip bar">APPROVED</span>${t.id?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">${ic("undo")}</button>`:""}`
+    :t.approved?`<span class="chip bar" title="${pESC(tApBy(t))}">APPROVED</span>${t.id&&!t.inDeputy?`<button class="btn tundo" data-un="${t.id}" title="Undo the approval" aria-label="Undo the approval">${ic("undo")}</button>`:""}`
     :(t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:'<span class="chip mgr">TO APPROVE</span>');
   const sub=[t.area,t.comment?"“"+pESC(t.comment)+"”":""].filter(Boolean).join(" · ");
   const tk=t.id||(t.emp+"|"+t.start);TSHOWN[tk]=t;
@@ -3127,7 +3141,7 @@ function tRow(t,opts){
     <div class="tc">${fmtT(t.start||"")}</div><div class="tc">${t.onClock?"…":fmtT(t.end||"")}</div>
     <div class="tc c-brk">${t.breakMins!=null?(t.breakMins?t.breakMins+"m":'<span class="tc f">0</span>'):'<span class="tc f">—</span>'}</div>
     <div class="tc">${t.hours!=null?fH(t.hours)+" h":"—"}</div>
-    <div class="vs c-vs">${vsRota(t)}</div>
+    <div class="vs c-vs">${tChips(t)}</div>
     <div class="tc c-cost">${tCost(t)}</div>
     <div class="tact">${st}</div></div>`;
 }
@@ -3181,26 +3195,31 @@ async function renderTimes(){
 const TLIM={extra:30,short:120,long:16};
 const tDur=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":""):m+" min";
 function tLook(t){
-  const o={late:0,early:0,left:0,over:0,long:t.hours!=null&&t.hours>TLIM.long,off:!t.rs};
+  const o={late:0,early:0,left:0,over:0,long:t.hours!=null&&t.hours>TLIM.long,off:!t.rs,auto:!!t.auto,note:!!(t.pnote&&t.pnote.t)};
   if(t.rs){const di=minsBetween(t.start,t.rs);if(di>5)o.late=di;else if(di<-15)o.early=-di;
     if(t.end&&t.re){const dq=minsBetween(t.end,t.re);if(dq<-15)o.left=-dq;else if(dq>20)o.over=dq;}}
   const short=o.left>TLIM.short?o.left:0,over=o.over>TLIM.extra?o.over:0,early=o.early>TLIM.extra?o.early:0;
-  o.tier=o.long||o.late||short?"r":(o.off||over||early)?"a":"";
-  o.sev=o.long?1e5:Math.max(o.late,short,over,early,o.off?45:0);
-  o.inBad=!o.long&&!!(o.late||early);o.outBad=o.long||!!(short||over);
+  o.tier=o.auto||o.long||o.late||short?"r":(o.off||over||early||o.note)?"a":"";
+  o.sev=o.long?1e5:o.auto?9e4:Math.max(o.late,short,over,early,o.off?45:0,o.note?1:0);
+  o.inBad=!o.long&&!!(o.late||early);o.outBad=o.auto||o.long||!!(short||over);
   const hi=x=>"<i>"+x+"</i>";
-  if(o.long)o.why=`Clocked out at ${hi(fmtT(t.end||"")+((t.end||"").slice(0,10)>(t.start||"").slice(0,10)?" the next day":""))}. ${fH(t.hours)} h on one sheet.`;
+  if(o.auto)o.why=`No clock-out. ${hi("Closed at 04:00")} by the 4am rule. Put in the real time.`;
+  else if(o.long)o.why=`Clocked out at ${hi(fmtT(t.end||"")+((t.end||"").slice(0,10)>(t.start||"").slice(0,10)?" the next day":""))}. ${fH(t.hours)} h on one sheet.`;
   else{const p=[];
     if(o.off)p.push(hi("Not on the rota")+" that day");
     if(o.late)p.push(`in ${hi(tDur(o.late)+" late")}`);
     if(early)p.push(`in ${hi(tDur(early)+" early")}`);
     if(short)p.push(`left ${hi(tDur(short)+" before")} the rota end`);
     if(over)p.push(`stayed ${hi(tDur(over)+" over")} the rota`);
+    if(!p.length&&o.note)p.push(hi("Left a note")+" for you");
     o.why=p.length?(p.join(", ").replace(/^[a-z]/,c=>c.toUpperCase())+"."):"";}
   return o;
 }
 /* a sheet longer than TLIM.long hours is a mistake until someone has looked: one CHECK chip instead of "on time, 12 h over" */
-const tChips=t=>t.hours!=null&&t.hours>TLIM.long?`<span class="clk miss">CHECK · ${fH(t.hours)} H</span>`:vsRota(t);
+const tChips=t=>(t.auto?`<span class="clk miss">AUTO OFF 04:00</span>`:t.hours!=null&&t.hours>TLIM.long?`<span class="clk miss">CHECK · ${fH(t.hours)} H</span>`:vsRota(t))+(t.edited?`<span class="clk ed">EDITED</span>`:"");
+/* who approved it: our own mark carries a name; a sheet approved in Deputy itself is only read */
+const tApBy=t=>t.apBy&&t.apBy!=="Deputy"?"Approved by "+first(t.apBy):t.inDeputy?"Approved in Deputy":"";
+const tNotes=t=>(t.pnote&&t.pnote.t?`<p class="tnt"><b>${pESC(first(t.emp))}</b>“${pESC(t.pnote.t)}”</p>`:"")+(t.mnote&&t.mnote.t?`<p class="tnt"><b>${pESC(first(t.mnote.by||"")||"Manager")}</b>“${pESC(t.mnote.t)}”</p>`:"");
 const tRoleName=a=>{a=String(a||"").trim();return /^[A-Z][A-Z ]+$/.test(a)?a[0]+a.slice(1).toLowerCase():a;};
 const tKey=t=>{const tk=t.id||(t.emp+"|"+t.start);TSHOWN[tk]=t;return pESC(String(tk));};
 function tWho(t,short){
@@ -3211,12 +3230,12 @@ function tWho(t,short){
 function tCard(t,L){
   const u=(x,bad)=>bad?`<u>${x}</u>`:x,mgr=atLeast("mgr");
   return `<div class="tcd t-${L.tier}" data-tk="${tKey(t)}"><div class="h">${tWho(t)}<span class="dy">${stDate(t.date)}${mgr?`<small class="c-cost">${tCost(t)}</small>`:""}</span></div>
-    <p class="why">${L.why}</p>
-    <div class="tt"><div><small>Rota</small><b>${t.rs?fmtT(t.rs)+"–"+fmtT(t.re||""):"—"}</b></div><div><small>Clocked</small><b>${u(fmtT(t.start||""),L.inBad)}–${u(fmtT(t.end||""),L.outBad)}</b></div>${t.breakMins?`<div class="s"><small>Break</small><b>${t.breakMins}m</b></div>`:""}<div class="s"><small>Hours</small><b>${t.hours!=null?fH(t.hours):"—"}</b></div></div>
+    <p class="why">${L.why}</p>${tNotes(t)}
+    <div class="tt"><div><small>Rota</small><b>${t.rs?fmtT(t.rs)+"–"+fmtT(t.re||""):"—"}</b></div><div><small>${t.edited?"Corrected":"Clocked"}</small><b>${u(fmtT(t.start||""),L.inBad)}–${u(fmtT(t.end||""),L.outBad)}</b></div>${t.breakMins?`<div class="s"><small>Break</small><b>${t.breakMins}m</b></div>`:""}<div class="s"><small>Hours</small><b>${t.hours!=null?fH(t.hours):"—"}</b></div></div>
     <div class="f"><div class="vs">${tChips(t)}</div>${t.id?`<button class="btn gold tappr" data-ap="${t.id}">Approve</button>`:""}</div></div>`;
 }
 function tOkRow(t,L){
-  const dev=[L.early?`<span class="clk">EARLY ${fMins(L.early)}</span>`:"",L.left?`<span class="clk">LEFT ${fMins(L.left)} EARLY</span>`:"",L.over?`<span class="clk">+${fMins(L.over)} OVER</span>`:""].join("");
+  const dev=[L.early?`<span class="clk">EARLY ${fMins(L.early)}</span>`:"",L.left?`<span class="clk">LEFT ${fMins(L.left)} EARLY</span>`:"",L.over?`<span class="clk">+${fMins(L.over)} OVER</span>`:"",t.edited?`<span class="clk ed">EDITED</span>`:""].join("");
   return `<div class="tok" data-tk="${tKey(t)}">${tWho(t,1)}${dev}</span><span class="t">${fmtT(t.start||"")}–${fmtT(t.end||"")}<b>${t.hours!=null?fH(t.hours)+" h":"—"}</b></span>${atLeast("mgr")?`<span class="c c-cost">${tCost(t)}</span>`:""}${t.id?`<button class="btn tokb" data-ap="${t.id}" title="Approve" aria-label="Approve ${pESC(first(t.emp))}'s hours">${ic("check")}</button>`:""}</div>`;
 }
 async function renderApprove(){
@@ -3236,7 +3255,7 @@ async function renderApprove(){
   const LK=new Map(wait.map(t=>[t,tLook(t)]));
   const chk=wait.filter(t=>LK.get(t).tier).sort((a,b)=>LK.get(b).sev-LK.get(a).sev||(a.date<b.date?1:-1));
   const fine=wait.filter(t=>!LK.get(t).tier).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?1:-1);
-  let h=`<section class="tchk" aria-label="Check first"><div class="tsec"><h2>Check first<em data-roll="ta-nc">${chk.length}</em></h2><p>${chk.length?"Late, more than 30 min early or over, more than 2 h short, off the rota, or a very long sheet. Worst first.":"Nothing needs a look. Every sheet waiting is close to the rota."}</p></div>${chk.length?`<div class="tcards">${chk.map(t=>tCard(t,LK.get(t))).join("")}</div>`:""}</section>`;
+  let h=`<section class="tchk" aria-label="Check first"><div class="tsec"><h2>Check first<em data-roll="ta-nc">${chk.length}</em></h2><p>${chk.length?"Late, more than 30 min early or over, more than 2 h short, off the rota, no clock-out, or a note for you. Worst first.":"Nothing needs a look. Every sheet waiting is close to the rota."}</p></div>${chk.length?`<div class="tcards">${chk.map(t=>tCard(t,LK.get(t))).join("")}</div>`:""}</section>`;
   if(fine.length){
     const ids=fine.filter(t=>t.id).map(t=>t.id);let last="",rows="";
     fine.forEach(t=>{if(t.date!==last){rows+=`<div class="tokd">${stDate(t.date)}</div>`;last=t.date;}rows+=tOkRow(t,LK.get(t));});
@@ -3262,6 +3281,7 @@ document.getElementById("t-sum").addEventListener("click",e=>{
 });
 async function approveMany(b,label){
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
+  if(!ownStore()){toast(NEED24);return;}
   if(!b.dataset.armed){b.dataset.armed="1";const was=b.textContent;b.textContent="Sure? Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=was;}},4000);return;}
   const ids=b.dataset.ids.split(",").map(Number);b.disabled=true;
   let done=0;
@@ -3270,7 +3290,7 @@ async function approveMany(b,label){
     try{await apiPost({fn:"approve",id:id});done++;}
     catch(err){toast("Stopped at one that failed: "+err.message);break;}
   }
-  toast(done===ids.length?`All ${done} approved — they're in Deputy now`:`Approved ${done} of ${ids.length}`);
+  toast(done===ids.length?`All ${done} approved`:`Approved ${done} of ${ids.length}`);
   Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;
   renderTimes();
 }
@@ -3362,6 +3382,7 @@ async function tApproveClick(e){
   const ap=e.target.closest("button[data-ap]"),un=e.target.closest("button[data-un]");
   const b=ap||un;if(!b)return;
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
+  if(!ownStore()){toast(NEED24);return;}
   const id=+(ap?b.dataset.ap:b.dataset.un),fx=ap&&window.MO?MO.tick(b,"Approving…"):null;
   b.disabled=true;if(ap&&!fx)b.textContent="…";
   try{
@@ -3370,13 +3391,13 @@ async function tApproveClick(e){
       if(row&&row.classList.contains("tcd")){if(!MO.calm()){row.classList.add("mo-leaving");await new Promise(r=>setTimeout(r,230));}}
       else await MO.closeRow(row);}
     const nm=tSheetWho(id);
-    toast(ap?(nm?`Approved ${nm}'s hours. In Deputy now.`:"Approved — it's in Deputy now"):"Approval undone",ap?{undo:()=>tUnapprove(id)}:null);
+    toast(ap?(nm?`Approved ${nm}'s hours.`:"Approved"):"Approval undone",ap?{undo:()=>tUnapprove(id)}:null);
     tSheetMark(id,!!ap);
     renderTimes();
   }catch(err){toast("Couldn't: "+err.message);b.disabled=false;if(fx)fx.reset();else if(ap)b.textContent="Approve";}
 }
-/* One sheet changed and Deputy has confirmed it: change it in what we already hold, so the list closes up at once
-   instead of going blank while everything is read again. The next read (a minute at most) brings Deputy's own figures. */
+/* One sheet changed and the backend has confirmed it: change it in what we already hold, so the list closes up at once
+   instead of going blank while everything is read again. The next read (a minute at most) brings the full figures. */
 function tSheetMark(id,approved){
   let hit=false;
   Object.keys(SHEETC).forEach(k=>{const c=SHEETC[k];((c.v&&c.v.sheets)||[]).forEach(t=>{if(t.id===id){t.approved=approved;hit=true;}});c.t=Math.max(c.t,Date.now()-30e3);});
@@ -3389,7 +3410,7 @@ function tSheetWho(id){
   return "";
 }
 async function tUnapprove(id){
-  if(!(LIVE&&atLeast("super")))return;
+  if(!(LIVE&&atLeast("super"))||!ownStore())return;
   try{await apiPost({fn:"unapprove",id:id});const nm=tSheetWho(id);toast(nm?`Undone. ${nm}'s hours wait for approval again.`:"Approval undone");tSheetMark(id,false);renderTimes();}
   catch(err){toast("Couldn't undo it: "+err.message);}
 }
@@ -4855,21 +4876,131 @@ function openRequestSheet(r){
   else h+=`<p class="sheetp" style="color:var(--dim)">${r.status==="approved"?"Approved":"Declined"}${r.by?" by "+pESC(first(r.by)):""}${r.decided?" on "+dLong(r.decided.slice(0,10)):""}.${r.status==="approved"?" It is entered in Deputy by a manager, as usual.":""}</p>`;
   openSheet("Your request",h);
 }
+/* ===== v0.38 — the timesheet window. The times can be corrected, every change can be undone and both sides can leave a note.
+   All of it is La Cuadrilla's own record on top of what Deputy's clock says. Deputy is never written. ===== */
+let TSW=null;
+const tHM=iso=>String(iso||"").slice(11,16);
+const tAt=at=>{at=String(at||"");return at.length>=16?stDate(at.slice(0,10))+" "+at.slice(11,16):"";};
+const tSpan=(a,b)=>fmtT(a||"")+" – "+(b?fmtT(b)+(String(b).slice(0,10)>String(a||"").slice(0,10)?" next day":""):"…");
+const TS_KEYS=["start","end","breakMins","hours","approved","auto","wasAuto","edited","raw","hist","mnote","pnote","apBy","apAt","inDeputy"];
+function tSheetPatch(id,d){
+  let hit=null;
+  Object.keys(SHEETC).forEach(k=>{const c=SHEETC[k];((c.v&&c.v.sheets)||[]).forEach(t=>{if(t.id!==id)return;
+    TS_KEYS.forEach(q=>{if(d[q]!==undefined)t[q]=d[q];else delete t[q];});
+    if(d.est!==undefined){t.est=d.est;t.cost=d.cost;}hit=t;});c.t=Math.max(c.t,Date.now()-30e3);});
+  if(TSW&&TSW.id===id&&!hit){TS_KEYS.forEach(q=>{if(d[q]!==undefined)TSW[q]=d[q];else delete TSW[q];});hit=TSW;}
+  return hit;
+}
+/* what the three boxes say, counted the way the backend counts it */
+function tsCalc(){
+  const i=document.getElementById("ts-in"),o=document.getElementById("ts-out"),b=document.getElementById("ts-brk"),t=TSW;if(!i||!t)return null;
+  const p=v=>{const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(v||"");return m?+m[1]*60+ +m[2]:null;};
+  const a=p(i.value);let z=p(o.value);const br=b.value===""?0:+b.value;
+  if(a==null||z==null)return {bad:"Both times are needed, like 17:00."};
+  if(!(br>=0&&br<=180)||br!==Math.round(br))return {bad:"The break is 0 to 180 minutes."};
+  const next=z<=a;if(next)z+=1440;
+  const hours=Math.round(Math.max(0,(z-a-br)/60)*100)/100,d0=String(t.start).slice(0,10),tz=String(t.start).slice(16);
+  return {start:i.value,end:o.value,brk:br,hours:hours,next:next,bad:hours>0?"":"That leaves no hours on the sheet.",
+    sIso:d0+"T"+i.value+tz,eIso:(next?addDays(d0,1):d0)+"T"+o.value+tz};
+}
+function tsPaint(){
+  const t=TSW,c=tsCalc();if(!t||!c)return;
+  const note=document.getElementById("ts-note"),msg=document.getElementById("ts-msg"),hb=document.getElementById("ts-h"),sv=document.getElementById("ts-save"),ap=document.getElementById("ts-ap");
+  const dT=!c.bad&&(c.start!==tHM(t.start)||c.end!==tHM(t.end)||c.brk!==(t.breakMins||0));
+  const dN=!!note&&note.value.replace(/\s+/g," ").trim()!==((t.mnote&&t.mnote.t)||"");
+  msg.textContent=c.bad||"";
+  if(!c.bad){hb.textContent=fH(c.hours);hb.classList.toggle("ch",dT);
+    document.getElementById("ts-nd").textContent=c.next?" next day":"";
+    document.getElementById("ts-vs").innerHTML=tChips(Object.assign({},t,{start:c.sIso,end:c.eIso,hours:c.hours,auto:t.auto&&!dT,edited:t.edited||dT}))||"—";}
+  sv.disabled=!!c.bad||!(dT||dN);ap.disabled=!!c.bad;
+  ap.textContent=(dT||dN)&&!c.bad?"Save and approve":"Approve";
+  return {c:c,dT:dT,dN:dN};
+}
+async function tsSave(){
+  const t=TSW,st=tsPaint();if(!t||!st||st.c.bad)return false;
+  if(!(st.dT||st.dN))return true;
+  const c=st.c,body={fn:"sheetedit",id:t.id};
+  if(c.start!==tHM(t.start))body.start=c.start;
+  if(c.end!==tHM(t.end))body.end=c.end;
+  if(c.brk!==(t.breakMins||0))body.breakMins=c.brk;
+  if(st.dN)body.note=document.getElementById("ts-note").value;
+  tSheetPatch(t.id,await apiPost(body));NEEDS=null;
+  return true;
+}
+function tsHist(t,edit){
+  const hs=t.hist||[];if(!hs.length)return "";
+  const lab={in:"In",out:"Out","break":"Break"},last={};hs.forEach((x,i)=>{last[x.f]=i;});
+  const v=(x,q)=>x.f==="break"?q+" min":fmtT(q||"");
+  return `<div class="tshist"><small>Changes</small>${hs.map((x,i)=>`<div class="tshl"><span><b>${lab[x.f]||x.f}</b> <s>${v(x,x.a)}${x.auto?" (4am rule)":""}</s> → ${v(x,x.b)}</span><em>${pESC(first(x.by||""))}${x.at?" · "+tAt(x.at):""}</em>${edit&&last[x.f]===i?`<button type="button" data-tsundo="${x.f}">Undo</button>`:""}</div>`).reverse().join("")}</div>`;
+}
 function openTimesheetSheet(t){
-  const can=LIVE&&atLeast("super")&&t.id&&!t.onClock;
+  TSW=t;
+  const fn=first(t.emp),can=LIVE&&atLeast("super")&&t.id&&!t.onClock,own=BEV>=24,edit=can&&!t.approved&&own,raw=t.raw;
+  const box=(k,v,id)=>`<div><div class="k">${k}</div><div class="v"${id?` id="${id}"`:""}>${v}</div></div>`;
   let h=`<div class="row" style="border:0;padding:0 0 6px"><div class="av${t.onClock?" b":""}" style="width:40px;height:40px;font-size:14px">${ini(t.emp)}</div><div class="who"><div class="n" style="font-size:16px">${pESC(t.emp)}</div><div class="d">${pESC([t.venue,t.area].filter(Boolean).join(" · "))}${t.date?" · "+dLong(t.date):""}</div></div>${t.onClock?'<span class="clk in"><span class="pulse"></span>ON NOW</span>':t.approved?'<span class="chip bar">APPROVED</span>':'<span class="chip mgr">TO APPROVE</span>'}</div>`;
-  h+=`<div class="sheetk"><div><div class="k">Rostered</div><div class="v">${t.rs?fmtT(t.rs)+" – "+fmtT(t.re||""):"not on the rota"}</div></div><div><div class="k">Clocked</div><div class="v">${fmtT(t.start||"")} – ${t.onClock?"…":fmtT(t.end||"")}</div></div>
-    <div><div class="k">Break · hours</div><div class="v">${t.breakMins!=null?t.breakMins+" min":"—"} · ${t.hours!=null?fH(t.hours)+" h":"—"}</div></div><div><div class="k">Against the rota</div><div class="v">${tChips(t)||"—"}</div></div>
-    ${atLeast("mgr")?`<div><div class="k">Cost</div><div class="v">${tCost(t)||"—"}</div></div>`:""}</div>`;
+  h+=`<div class="sheetk">${box("Rostered",t.rs?fmtT(t.rs)+" – "+fmtT(t.re||""):"not on the rota")}`
+    +(edit?"":box(t.edited?"Corrected":"Clocked",fmtT(t.start||"")+" – "+(t.onClock?"…":fmtT(t.end||"")))+box("Break · hours",(t.breakMins!=null?t.breakMins+" min":"—")+" · "+(t.hours!=null?fH(t.hours)+" h":"—")))
+    +(edit&&atLeast("mgr")?box("Cost",tCost(t)||"—")+box("Against the rota",tChips(t)||"—","ts-vs").replace("<div>",'<div style="grid-column:1/-1">')
+      :box("Against the rota",tChips(t)||"—","ts-vs")+(atLeast("mgr")?box("Cost",tCost(t)||"—"):""))+`</div>`;
+  if(t.auto)h+=`<p class="sheetp warn">Deputy has no clock-out for this shift, so the 4am rule closed it at 04:00.${edit?" Put in the time "+pESC(fn)+" really left.":""}</p>`;
+  if(edit){
+    h+=`<div class="tse"><label class="tsf"><small>In</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="17:00" id="ts-in" value="${tHM(t.start)}"></label>
+      <label class="tsf"><small>Out<i id="ts-nd"></i></small><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="23:30" id="ts-out" value="${tHM(t.end)}"></label>
+      <label class="tsf"><small>Break, min</small><input type="number" id="ts-brk" min="0" max="180" step="5" inputmode="numeric" value="${t.breakMins||0}"></label>
+      <div class="tsf h"><small>Hours</small><b id="ts-h">${t.hours!=null?fH(t.hours):"—"}</b></div></div>
+      <p class="tsmsg" id="ts-msg" role="status"></p>`;
+    const q=[];
+    if(t.rs)q.push(`<button type="button" class="btn" data-tsq="in" data-v="${tHM(t.rs)}">In = rota start ${fmtT(t.rs)}</button>`);
+    if(t.re)q.push(`<button type="button" class="btn" data-tsq="out" data-v="${tHM(t.re)}">Out = rota end ${fmtT(t.re)}</button>`);
+    if(q.length)h+=`<div class="tsq">${q.join("")}</div>`;
+  }
+  if(raw)h+=`<p class="tsraw">Deputy's clock says <b>${raw.end?tSpan(raw.start,raw.end):"in "+fmtT(raw.start||"")+", no clock-out"}</b>${raw.end&&raw.hours!=null?", "+fH(raw.hours)+" h":""}.${edit&&t.edited?` <button type="button" data-tsundo="all">Back to the clock times</button>`:""}</p>`;
+  h+=tsHist(t,edit);
   if(t.comment)h+=`<p class="sheetp">“${pESC(t.comment)}”</p>`;
+  if(t.pnote&&t.pnote.t)h+=`<div class="tsn"><small>${pESC(fn)}'s note</small><p>“${pESC(t.pnote.t)}”</p></div>`;
+  if(edit)h+=`<label class="tsn"><small>Your note on this shift</small><textarea id="ts-note" maxlength="280" rows="2" placeholder="Only if something needs saying">${pESC((t.mnote&&t.mnote.t)||"")}</textarea></label>`;
+  else if(t.mnote&&t.mnote.t)h+=`<div class="tsn"><small>Note by ${pESC(first(t.mnote.by||"")||"a manager")}</small><p>“${pESC(t.mnote.t)}”</p></div>`;
   if(t.onClock)h+=`<p class="sheetp" style="color:var(--dim)">Still on the clock — approve once they've clocked out.</p>`;
+  if(t.approved&&tApBy(t))h+=`<p class="tsby">${pESC(tApBy(t))}${t.apAt&&t.apBy!=="Deputy"?" · "+tAt(t.apAt):""}.${t.inDeputy?" Undo it in Deputy if it is wrong.":""}</p>`;
+  if(can&&!own)h+=`<p class="tsby">Approving and corrections are paused until the backend update is live.</p>`;
   const acts=[];
-  if(can&&!t.approved)acts.push(`<button class="btn gold" data-ap="${t.id}">Approve</button>`);
-  if(can&&t.approved)acts.push(`<button class="btn" data-un="${t.id}">Undo the approval</button>`);
+  if(edit)acts.push(`<button class="btn" id="ts-save" disabled>Save</button>`,`<button class="btn gold" id="ts-ap" data-ap="${t.id}">Approve</button>`);
+  if(can&&own&&t.approved&&!t.inDeputy)acts.push(`<button class="btn" data-un="${t.id}">Undo the approval</button>`);
   if(atLeast("super"))acts.push(`<a class="btn" href="${DEPUTY_URL}" target="_blank" rel="noopener">Open Deputy ${ic("ext")}</a>`);
   if(acts.length)h+=`<div class="sheetacts">${acts.join("")}</div>`;
   openSheet("Timesheet",h);
+  if(edit)tsPaint();
 }
+/* clicks inside the timesheet window that are about corrections; true = handled here */
+async function tsClick(e){
+  const t=TSW;if(!t||!document.getElementById("ts-in"))return false;
+  const q=e.target.closest("[data-tsq]");
+  if(q){document.getElementById(q.dataset.tsq==="in"?"ts-in":"ts-out").value=q.dataset.v;tsPaint();return true;}
+  const un=e.target.closest("[data-tsundo]"),sv=e.target.closest("#ts-save"),ap=e.target.closest("#ts-ap");
+  if(!un&&!sv&&!ap)return false;
+  const b=un||sv||ap;if(b.disabled)return true;
+  const was=b.textContent;b.disabled=true;
+  try{
+    if(un){tSheetPatch(t.id,await apiPost({fn:"sheetundo",id:t.id,f:un.dataset.tsundo}));NEEDS=null;
+      toast(un.dataset.tsundo==="all"?"Back to the clock times":"Change undone");openTimesheetSheet(TSW);renderTimes();return true;}
+    const st=tsPaint(),dirty=st&&(st.dT||st.dN);
+    if(sv){b.textContent="Saving…";await tsSave();toast("Saved. "+fH(TSW.hours)+" h on the sheet");openTimesheetSheet(TSW);renderTimes();return true;}
+    if(dirty){b.textContent="Saving…";await tsSave();}
+    b.disabled=false;b.textContent="Approve";
+    return false; // the usual approve takes it from here
+  }catch(err){b.disabled=false;b.textContent=was;toast("Couldn't: "+err.message);return true;}
+}
+/* typing 1730 gives 17:30, typing 930 gives 09:30: the colon is put in for you (a phone's number pad has none) */
+function tsType(el,done){
+  const d=el.value.replace(/\D/g,"").slice(0,4);let v=d;
+  if(d.length===3)v=+d[0]>2?"0"+d[0]+":"+d.slice(1):d.slice(0,2)+":"+d[2];
+  else if(d.length===4)v=d.slice(0,2)+":"+d.slice(2);
+  else if(done&&d.length)v=d.padStart(2,"0")+":00";
+  if(v!==el.value)el.value=v;
+}
+document.getElementById("xm-body").addEventListener("input",e=>{const t=e.target.closest("#ts-in,#ts-out,#ts-brk,#ts-note");if(!t)return;
+  if((t.id==="ts-in"||t.id==="ts-out")&&e.inputType!=="deleteContentBackward")tsType(t);tsPaint();});
+document.getElementById("xm-body").addEventListener("focusout",e=>{const t=e.target.closest("#ts-in,#ts-out");if(t){tsType(t,true);tsPaint();}});
 function openSwapPicker(){
   const up=(MYSHIFTS||[]).filter(s=>s.date>=today());
   const h=up.length?`<p class="sheetp" style="margin:0 0 8px;color:var(--dim)">Pick the shift you can't make. It goes in the pool for a teammate to take; a supervisor confirms.</p>`+up.map(s=>`<div class="mwk" style="padding:10px 0"><div class="dd"><div class="dw">${DOW[(new Date(s.date+"T12:00:00Z").getUTCDay()+6)%7]}</div><div class="dn">${new Date(s.date+"T12:00:00Z").getUTCDate()}</div></div><div class="inf"><div class="n">${venueOf(s)} · ${fmtT(s.start)}–${fmtT(s.end)}</div><div class="d">${pESC(s.comment||s.area||"")}</div></div><button class="swp" data-swap="${s.date}" data-desc="${venueOf(s)} ${fmtT(s.start)}–${fmtT(s.end)}" aria-label="Put this shift up for grabs">${ic("swap")}</button></div>`).join("")
@@ -4900,7 +5031,9 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-bedit]");if(b){closeSheets();const [d,i]=b.dataset.bedit.split("|");bShow(d,+i);return;}
   if(e.target.closest("#swap-pick")){openSwapPicker();return;}
 });
-document.getElementById("xm-body").addEventListener("click",e=>{if(e.target.closest("button[data-ap],button[data-un]")){tApproveClick(e).then(()=>closeSheets());}});
+document.getElementById("xm-body").addEventListener("click",async e=>{
+  if(await tsClick(e))return;
+  if(e.target.closest("button[data-ap],button[data-un]")){tApproveClick(e).then(()=>closeSheets());}});
 /* phone: swipe in from the left edge = back; the hardware/gesture back closes an open sheet first */
 (function(){
   let sx=null,sy=null,st=0;
