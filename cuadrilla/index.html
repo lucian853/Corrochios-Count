@@ -1542,6 +1542,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     <div class="greet" id="eh-greet"></div>
     <div class="herocard eclock" id="eh-clock"></div>
     <div class="card" id="eh-news" hidden></div>
+    <div class="card" id="eh-team" hidden></div>
     <h2 class="sec ns" id="eh-plan-h" hidden>Your station today</h2>
     <div class="card" id="eh-plan" hidden></div>
     <h2 class="sec ns" id="eh-foh-h" hidden>Your section today</h2>
@@ -1693,6 +1694,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
   <section class="view" id="v-me">
     <div class="card" id="emp-prof" hidden></div>
     <div class="card hero" id="me-hero"></div>
+    <div class="card" id="me-team" hidden style="margin-top:12px"></div>
     <h2 class="sec" data-f="meweek">Your week <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
     <div class="fold" id="f-meweek"><div><div class="card" id="me-week"></div></div></div>
     <h2 class="sec" data-f="meleave">Your time off <i class="chev"><svg class="svgi" aria-hidden="true"><use href="#i-chev"/></svg></i></h2>
@@ -1764,7 +1766,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.38 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.39 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1900,6 +1902,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 <script src="floor.js"></script>
 <script src="today.js"></script>
 <script src="motion.js"></script>
+<script src="team.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -3454,6 +3457,7 @@ function weekOf(name){
   return {n,h,next,main};
 }
 async function renderTeam(){
+  if(window.TM&&atLeast("mgr")){TM.render();return;}   /* v0.39: the Team area lives in team.js */
   const el=document.getElementById("tm-list"),sum=document.getElementById("tm-sum");
   let ps=null;
   if(LIVE&&atLeast("mgr")){
@@ -4168,6 +4172,7 @@ function show(v){
   if(v==="build")bSync();
   if(v==="times"){const td=document.getElementById("t-date");if(!td.value)td.value=today();renderTimes();}
   if(v==="team")renderTeam();
+  if((v==="home"||v==="me")&&window.TM&&isEmp())TM.mine(v);
   if(v==="insights"&&typeof renderInsights==="function")renderInsights();
   if(v==="settings"&&typeof renderMset==="function")renderMset();}
 {let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(moveInd);});}
