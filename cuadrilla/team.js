@@ -294,7 +294,7 @@ function sampleFacts(ps){
   });
   return f;
 }
-function emptyStore(){return {docs:{},onb:{},notes:{},goals:{},thanks:[],hours:{},asks:[],steps:null,folder:'',house:[]};}
+function emptyStore(){return {docs:{},onb:{},notes:{},goals:{},thanks:[],hours:{},dhours:{},asks:[],steps:null,folder:'',house:[]};}
 function sampleStore(ps){
   var S=emptyStore(),t=today(),by='Manager A',id=function(n){var p=ps.filter(function(x){return x.name===n;})[0];return p?p.id:'';};
   ps.forEach(function(p){if(p._hours)S.hours[p.id]=p._hours;});
@@ -405,7 +405,7 @@ function shared(p){return /\d|corrochio|^admin\b|^test\b/i.test(p.name)&&!p.dob;
 function vm(p){
   var f=(FACTS&&FACTS[p.name])||T.wj[p.name]||null;
   if(!f&&!LIVE&&p._rk)f={rk:p._rk,job:p._job,ven:p._ven};
-  var days=p.start?dayDiff(p.start,today()):null,hrs=p.hours!=null?p.hours:(STORE&&STORE.hours[p.id]!=null?STORE.hours[p.id]:null);
+  var days=p.start?dayDiff(p.start,today()):null,hrs=p.hours!=null?p.hours:(STORE&&STORE.dhours&&STORE.dhours[p.id]!=null?STORE.dhours[p.id]:(STORE&&STORE.hours[p.id]!=null?STORE.hours[p.id]:null));  /* Deputy's contract hours first, then our own */
   var parts=p.name.split(/\s+/).filter(Boolean);
   return {p:p,id:p.id,name:p.name,short:parts.slice(0,2).join(' '),first:fname(p.name),ini:parts.slice(0,2).map(function(w){return w[0];}).join(''),
     rk:f?f.rk:'',job:f?f.job:'',grp:f?GRP[f.rk]||'':'',ven:f?f.ven:'',f:(FACTS&&FACTS[p.name])||null,hours:hrs,days:days,
