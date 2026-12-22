@@ -1631,7 +1631,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     <div class="bwrap"><table class="bt" id="btable"></table></div>
     <div id="b-dayhd"></div>
     <div id="b-day"></div>
-    <p class="note" style="text-align:left;margin-top:10px">Live rota = exactly what Deputy holds, read-only. My draft = your own copy to plan in: click a shift to change it, click an empty box to add one, “+ Split” for parts (Flor: Host 11:00–17:00, then Waiter to close). Each shift takes the colour of its role. Day notes belong to the day and take as many notes as you need. Drafts and notes never touch Deputy — publishing still happens there. Click a day's heading to see its timeline below.</p>
+    <p class="note" style="text-align:left;margin-top:10px">Live rota = what the team sees: Deputy's rota, or La Cuadrilla's own for a week you have published here. My draft = your own copy to plan in: click a shift to change it, click an empty box to add one, “+ Split” for parts (Flor: Host 11:00–17:00, then Waiter to close). Each shift takes the colour of its role. Day notes belong to the day and take as many notes as you need. Drafts and notes never touch Deputy — publishing still happens there. Click a day's heading to see its timeline below.</p>
   </section>
 
   <section class="view" id="v-times">
@@ -1649,6 +1649,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
       <input type="date" id="t-date" aria-label="Day">
       <button class="btn" id="t-next" aria-label="Next day">›</button>
       <span id="t-status" style="color:var(--faint);font-size:11.5px;font-weight:600;margin-left:auto"></span>
+      <button class="btn" id="t-addtime" data-ow="attime" hidden>Add a time by hand</button>
     </div>
     <div class="tiles" id="t-sum" style="margin-bottom:14px"></div>
     <div id="t-actions"></div>
@@ -1738,7 +1739,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
   <section class="view" id="v-settings">
     <h2 style="margin-top:4px">Settings</h2>
     <div id="ms" hidden>
-      <div class="seg" id="ms-seg" role="group" aria-label="Settings pages"><button data-p="labour" aria-pressed="true">Labour budget</button><button data-p="pay" aria-pressed="false">Pay rates</button><button data-p="access" aria-pressed="false">Access</button><button data-p="device" aria-pressed="false">Device</button></div>
+      <div class="seg" id="ms-seg" role="group" aria-label="Settings pages"><button data-p="labour" aria-pressed="true">Labour budget</button><button data-p="pay" aria-pressed="false">Pay rates</button><button data-p="access" aria-pressed="false">Access</button><button data-p="own" aria-pressed="false">Without Deputy</button><button data-p="device" aria-pressed="false">Device</button></div>
       <div id="ms-body"></div>
     </div>
     <div id="ms-bar" hidden><span>Changes not saved yet</span><button class="btn" id="ms-undo">Discard</button><button class="btn gold" id="ms-save">Save</button></div>
@@ -1755,6 +1756,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
         <option value="super">Supervisor — rota & holidays</option>
         <option value="staff">Staff — the rota & my shifts</option>
       </select>
+      <button class="btn" id="s-kiosk" data-ow="kiosk" hidden style="width:100%;margin:10px 0 2px">Use this screen as the clock at the door</button>
       <div style="display:flex;gap:8px;margin-top:4px">
         <button class="btn gold" id="s-save">Save & connect</button>
         <button class="btn" id="s-demo">Open the sample</button>
@@ -1766,7 +1768,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.39 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.40 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1903,6 +1905,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 <script src="today.js"></script>
 <script src="motion.js"></script>
 <script src="team.js"></script>
+<script src="own.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -2008,6 +2011,7 @@ async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
   BEV=+info.v||0;try{localStorage.setItem("cuadrilla-bev",String(BEV))}catch(e){}
+  if(window.OWN)OWN.ping(info.own||null);   /* v0.40: our own publish, clock and holiday switches */
   CFG.who=info.who||"";CFG.role=info.role||"staff";if(info.vapid)CFG.vapid=info.vapid;LS.set(CFG);
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,info.site);try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   LIVE=true;
@@ -2052,6 +2056,7 @@ function renderAll(focusDate){
   if(document.getElementById("v-settings").classList.contains("on")&&typeof renderMset==="function")renderMset();
   if(window.PLAN)PLAN.paint();
   if(window.FOH)FOH.paint();
+  if(window.OWN)OWN.paint();
 }
 let MONEY={},WKBUD={};
 let ROTAMON=null;
@@ -2062,17 +2067,17 @@ function cacheSet(k,v){try{localStorage.setItem("cuadrilla-cache-"+k,JSON.string
 async function loadWeek(mon,focus){
   ROTAMON=mon;
   const c=cacheGet("wk-"+mon);
-  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;if(window.PLAN)PLAN.setWeek(c);if(window.FOH)FOH.setWeek(c);
+  if(c&&c.days){WEEK=c.days;if(c.money)Object.assign(MONEY,c.money);if(c.budget!==undefined)WKBUD[mon]=c.budget;if(window.PLAN)PLAN.setWeek(c);if(window.FOH)FOH.setWeek(c);if(window.OWN&&c.pub!==undefined)OWN._s.pub[mon]=c.pub;
     SELECTED=(focus&&WEEK[focus])?focus:mon;renderAll(SELECTED);}
-  let days=null,money=null,budget,plans,canPlan,foh={};
-  try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;if(p.team)setTeam(p.team);plans=p.plans;canPlan=p.canPlan;if(window.PLAN)PLAN.setWeek(p);foh={briefs:p.briefs,canFloor:p.canFloor,canBrief:p.canBrief};if(window.FOH)FOH.setWeek(p);dnSetWeek(p,mon);}
+  let days=null,money=null,budget,plans,canPlan,foh={},pub;
+  try{const p=await api({fn:"weekpack",start:mon});days=p.days;money=p.money;budget=p.budget;if(p.team)setTeam(p.team);plans=p.plans;canPlan=p.canPlan;if(window.PLAN)PLAN.setWeek(p);foh={briefs:p.briefs,canFloor:p.canFloor,canBrief:p.canBrief};if(window.FOH)FOH.setWeek(p);dnSetWeek(p,mon);pub=p.pub===undefined?null:p.pub;if(window.OWN)OWN._s.pub[mon]=pub;}
   catch(e){/* older backend: fall through to fn=week */}
   if(!days)days=await api({fn:"week",start:mon});
   if(ROTAMON!==mon)return; // they moved on while this loaded
   WEEK=days;
   if(money)Object.assign(MONEY,money);
   if(budget!==undefined)WKBUD[mon]=budget;
-  cacheSet("wk-"+mon,{days:days,money:money||null,budget:budget,plans:plans,canPlan:canPlan,briefs:foh.briefs,canFloor:foh.canFloor,canBrief:foh.canBrief});
+  cacheSet("wk-"+mon,{days:days,money:money||null,budget:budget,plans:plans,canPlan:canPlan,briefs:foh.briefs,canFloor:foh.canFloor,canBrief:foh.canBrief,pub:pub});
   SELECTED=(focus&&WEEK[focus])?focus:mon;
   renderAll(SELECTED);
 }
@@ -2552,9 +2557,10 @@ function needsItems(n,opts){
   (n.swaps||[]).forEach(s=>it.push(`<div class="nd"><div class="ic">${ic("swap")}</div><div style="flex:1"><div class="tag">Swap</div><div class="t">${first(s.takenBy)} takes ${first(s.who)}'s ${stDate(s.date)} shift</div><div class="w">${pESC(s.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="swapdecide" data-id="${s.id}" data-ok="1">Approve</button><button class="btn" data-dec="swapdecide" data-id="${s.id}" data-ok="">Decline</button></div></div></div>`));
   (n.claims||[]).forEach(c=>it.push(`<div class="nd"><div class="ic">${ic("hand")}</div><div style="flex:1"><div class="tag">Open shift offer</div><div class="t">${first(c.who)} offers to cover ${stDate(c.date)}</div><div class="w">${pESC(c.desc||"")}</div><div class="acts"><button class="btn gold" data-dec="claimdecide" data-id="${c.id}" data-ok="1">Approve</button><button class="btn" data-dec="claimdecide" data-id="${c.id}" data-ok="">Decline</button></div></div></div>`));
   if(opts.sheets&&n.toApprove)it.push(`<div class="nd"><div class="ic">${ic("clock")}</div><div style="flex:1"><div class="tag">Timesheets</div><div class="t">${n.toApprove} timesheet${n.toApprove>1?"s":""} to approve</div><div class="w">${n.oldest?"oldest from "+stDate(n.oldest)+" — ":""}approved sheets keep pay and cost right</div><div class="acts"><button class="btn gold" data-goapprove="1">Review them ›</button></div></div></div>`);
+  if(window.OWN)OWN.needItems(it);
   return it;
 }
-function needsCount(n){return (n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length+(n.toApprove||0);}
+function needsCount(n){return (n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length+(n.toApprove||0)+(window.OWN?OWN.needCount():0);}
 function paintBadges(){
   const n=NEEDS;
   const put=(e,t)=>{if(window.MO)MO.roll(e,t);else e.textContent=t;};
@@ -2826,6 +2832,7 @@ const eElHtml=()=>{const e=eElapsed();return e?(e.h?e.h+"<em>h</em>":"")+e.m+"<e
 const eElTxt=()=>{const e=eElapsed();return e?(e.h?e.h+" h ":"")+e.m+" min":"";};
 function paintClockCard(){
   const el=document.getElementById("eh-clock");if(!el||!isEmp())return;
+  if(window.OWN&&OWN.clockCard(el,myShifts(WEEK)))return;   /* v0.40: the clock is ours for this person */
   const mine=myShifts(WEEK),st=clockState(mine),sh=st.sh,now=Date.now(),real=LIVE&&CFG.who;
   const where=s=>eEsc(venueOf(s)+(s.area&&s.area.toLowerCase()!==venueOf(s).toLowerCase()?" · "+s.area:""));
   const nx=mine.find(s=>Date.parse(s.start)>now&&s!==sh)||myShifts(NEXTWK)[0]||null;
@@ -2866,6 +2873,7 @@ async function empClockRead(force){
   if(!force&&ECLOCKAT&&Date.now()-ECLOCKAT<20000){paintClockCard();return;}
   ECLOCKAT=Date.now()||1;paintClockCard();
   try{MYCLOCK=await api({fn:"myclock"});ECERR=false;}catch(e){ECERR=true;}
+  if(window.OWN&&OWN.clockOn())await OWN.loadMe(force);
   paintClockCard();
 }
 const SN_MAX=140;
@@ -2897,7 +2905,7 @@ document.addEventListener("click",async e=>{
   paintClockCard();
 });
 setInterval(()=>{if(!document.body.classList.contains("emp")||document.hidden)return;
-  const t=document.getElementById("ec-timer");if(t)t.innerHTML=eElHtml();
+  const t=document.getElementById("ec-timer");if(t){if(!(window.OWN&&OWN.clockOn()))t.innerHTML=eElHtml();}
   else if(document.getElementById("v-home").classList.contains("on"))paintClockCard();},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&isEmp()&&LIVE)empClockRead(Date.now()-ECLOCKAT>60000);});
 
@@ -3219,7 +3227,7 @@ function tLook(t){
   return o;
 }
 /* a sheet longer than TLIM.long hours is a mistake until someone has looked: one CHECK chip instead of "on time, 12 h over" */
-const tChips=t=>(t.auto?`<span class="clk miss">AUTO OFF 04:00</span>`:t.hours!=null&&t.hours>TLIM.long?`<span class="clk miss">CHECK · ${fH(t.hours)} H</span>`:vsRota(t))+(t.edited?`<span class="clk ed">EDITED</span>`:"");
+const tChips=t=>(t.auto?`<span class="clk miss">AUTO OFF 04:00</span>`:t.hours!=null&&t.hours>TLIM.long?`<span class="clk miss">CHECK · ${fH(t.hours)} H</span>`:vsRota(t))+(t.edited?`<span class="clk ed">EDITED</span>`:"")+(window.OWN?OWN.chip(t):"");
 /* who approved it: our own mark carries a name; a sheet approved in Deputy itself is only read */
 const tApBy=t=>t.apBy&&t.apBy!=="Deputy"?"Approved by "+first(t.apBy):t.inDeputy?"Approved in Deputy":"";
 const tNotes=t=>(t.pnote&&t.pnote.t?`<p class="tnt"><b>${pESC(first(t.emp))}</b>“${pESC(t.pnote.t)}”</p>`:"")+(t.mnote&&t.mnote.t?`<p class="tnt"><b>${pESC(first(t.mnote.by||"")||"Manager")}</b>“${pESC(t.mnote.t)}”</p>`:"");
@@ -3613,7 +3621,7 @@ async function bSync(){
   BMODE=BMODEW[mon]||"live";
   bRender();
   if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
-    api({fn:"avail"}).then(a=>{BAVAIL=a||{};bRender();}).catch(()=>{});
+    api({fn:"avail"}).then(a=>{BAVAIL=a||{};if(window.OWN)OWN.avail(BAVAIL);bRender();}).catch(()=>{});
 }
 function bOpen(){return bSync();}
 function bSetMode(m){
@@ -3733,7 +3741,7 @@ function bChip(d,i,s,band){
   const P=bParts(s),m=bMain(P);
   const na=s.emp&&(BAVAIL[s.emp]||[]).includes(d);
   const cls=k=>"bsh rk-"+(k||"x")+" v-"+s.venue+(s.emp?"":" open")+(na?" noav":"");
-  const at=`data-d="${d}" data-i="${i}"${na?' title="They said they can\'t do this day"':''}`;
+  const at=`data-d="${d}" data-i="${i}"${na?' title="'+((window.OWN&&OWN.awayTxt(s.emp,d))||"They said they can't do this day")+'"':''}`;
   if(!m)return `<button class="${cls("")} one" ${at}><span class="l1"><span class="tm">no times yet</span></span></button>`;
   const mi=P.indexOf(m),lab=p=>p.k&&(rPlain(p.a)||!p.a)?BRN[p.k]:p.a;
   const role=lab(m),typed=!!m.a&&!rPlain(m.a);
@@ -3857,6 +3865,7 @@ function bRender(){
   bStats();
   bGuards(days);
   bDay();
+  if(window.OWN)OWN.builder();
 }
 /* the selected day's timeline sits under the grid */
 function bDay(){
@@ -3897,7 +3906,7 @@ function bGuards(days){
     const hrs=L.reduce((t,x)=>t+x.h,0);
     if(hrs>48)w.push(`${p} — ${fH(hrs)}h this week (over the 48h line)`);
     const na=(BAVAIL[p]||[]);
-    L.forEach(x=>{if(na.includes(x.d))w.push(`${p} — rostered ${bdw(x.d)}, a day they said they can't do`);});
+    L.forEach(x=>{if(na.includes(x.d))w.push(`${p} — rostered ${bdw(x.d)}, ${(window.OWN&&OWN.awayTxt(p,x.d,1))||"a day they said they can't do"}`);});
   }
   const wb=document.getElementById("b-wbtn");
   if(wb)wb.innerHTML=!Object.keys(per).length?"":w.length
@@ -4183,7 +4192,7 @@ let AGAINT=0;
 async function tabAgain(v){
   scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
   if(!LIVE||Date.now()-AGAINT<4000)return;AGAINT=Date.now();
-  Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;MYLV=null;MYSTUFF=null;
+  Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;MYLV=null;MYSTUFF=null;if(window.OWN)OWN.reset();
   try{
     if(v==="home"){ECLOCKAT=0;NEXTAT=0;}
     if(v==="tonight"||v==="me"||v==="home"||v==="off")await loadWeek(monday(today()),today());
@@ -5283,6 +5292,7 @@ async function renderMset(force){
   document.querySelectorAll("#ms-seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===MSPAGE)));
   dev.hidden=MSPAGE!=="device";
   if(MSPAGE==="device"){body.innerHTML="";msBar();return;}
+  if(MSPAGE==="own"){body.innerHTML="";if(window.OWN)OWN.settings(body);msBar();return;}
   if(!MS||force){
     body.innerHTML='<div class="card mscard"><div class="mshd"><span class="sk" style="width:16ch"></span></div><div class="msrow"><span class="sk" style="width:22ch"></span><span class="sk" style="width:8ch"></span></div><div class="msrow"><span class="sk" style="width:26ch"></span><span class="sk" style="width:8ch"></span></div></div>';
     try{await msLoad(force);}

@@ -1,7 +1,7 @@
 /* La Cuadrilla service worker — app shell cache so the app opens instantly
    and works offline. The backend (script.google.com) is never cached. */
-const V = "cuadrilla-v39";
-const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./plan.js", "./rough.js", "./floor.js", "./today.js", "./team.js", "./motion.js", "./briefpdf.js"];
+const V = "cuadrilla-v40";
+const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./plan.js", "./rough.js", "./floor.js", "./today.js", "./team.js", "./own.js", "./motion.js", "./briefpdf.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
