@@ -280,7 +280,10 @@ body.boot main .wrap>:nth-child(4){animation-delay:.15s}
 html.door #door{display:block}html.door,html.door body{overflow:hidden}html.door header,html.door main,html.door #hdsp{visibility:hidden}
 #door .tiles{display:block;width:100%;aspect-ratio:3/1;max-height:30vh;object-fit:cover;border-bottom:2px solid var(--fg)}
 #door .in{max-width:520px;margin:0 auto;padding:16px 16px 0}
-#door .face{display:block;width:96px;height:96px;margin:0 auto;border-radius:24px;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+#door .face{display:block;position:relative;width:96px;height:96px;margin:0 auto;border-radius:24px;overflow:hidden;background:#C60B38;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+#door .face img{position:absolute;inset:0;width:100%;height:100%}#door .face .ring{animation:ring 24s linear infinite;will-change:transform}
+/* the plate ring round Mr B turns slowly; he stays still */
+@keyframes ring{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#door .face .ring{animation:none}}
 #door h2{margin:12px 0 0;text-align:center;font:800 28px/1.12 var(--body);letter-spacing:-.02em;color:var(--fg)}#door h2 em{font-style:normal;color:var(--red)}
 #door p{margin:0;text-align:center;font:500 16px/1.4 var(--body);color:var(--muted)}
 #door .way{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;margin-top:12px;padding:16px;text-align:left;text-decoration:none;font:500 16px/1.4 var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.04);cursor:pointer;-webkit-appearance:none}
@@ -305,7 +308,7 @@ html.mgr #hdoor{display:grid}
 <section id="door" aria-label="Mr B">
   <img class="tiles" src="door.svg" alt="">
   <div class="in">
-    <img class="face" src="icon-180.png" alt="">
+    <span class="face"><img src="mrb-back.webp" alt=""><img class="ring" src="mrb-ring.webp" alt=""><img src="mrb-head.webp" alt=""></span>
     <h2>Mr <em>B</em></h2>
     <p>Corrochio's bar, Dalston</p>
     <a class="way" id="dtrain" href="training/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7"/></svg></i><span><b>Training and specs</b>Learn the drinks and the bottles</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
