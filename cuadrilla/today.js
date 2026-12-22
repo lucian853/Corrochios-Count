@@ -114,7 +114,7 @@ var CSS = [
 ].join('\n');
 (function () { var st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); })();
 
-var T = { pane: null, lead: null, x: {}, xt: {}, mv: {}, html: {} };
+var T = { pane: null, lead: null, x: {}, xt: {}, mv: {}, html: {}, wait: {} };
 var JOBS = [['Management', ['mgr', 'adm']], ['Bar', ['bar', 'bbk']], ['Floor', ['wai', 'hst']], ['Kitchen', ['kit', 'kp', 'run']]];
 var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -235,16 +235,16 @@ function moneyHtml(d, which, list) {
   if (which === 'td') {
     var tg = m ? moneyTag(d, m) : null, pc = tg && /%$/.test(tg.t);
     return '<div class="td-stats">' +
-      '<div class="td-s"><div class="k">Sales so far</div><div class="v">' + (m ? (m.sales != null ? gbp(m.sales) : '\u2014') : '\u2026') + '</div><div class="s">' + (m && m.sales == null ? 'add the Square key' : ml && ml.sales != null ? 'last ' + lw + ' ' + gbp(ml.sales) : 'from Square') + '</div></div>' +
-      '<div class="td-s"><div class="k">Labour</div><div class="v' + (pc && tg.c ? ' ' + tg.c : '') + '">' + (tg ? tg.t : m ? gbp(m.labour) : '\u2026') + '</div><div class="s">' + (m ? (pc ? gbp(m.labour) + ' \u00B7 target ' + m.target + '%' : 'target ' + m.target + '% of sales') : 'true cost') + '</div></div>' +
-      '<div class="td-s"><div class="k">Hours</div><div class="v">' + (Math.round(hrs * 10) / 10) + '</div><div class="s">' + people(heads).toLowerCase() + '</div></div></div>';
+      '<div class="td-s"><div class="k">Sales so far</div><div class="v" data-roll="td-sales">' + (m ? (m.sales != null ? gbp(m.sales) : '\u2014') : '\u2026') + '</div><div class="s">' + (m && m.sales == null ? 'add the Square key' : ml && ml.sales != null ? 'last ' + lw + ' ' + gbp(ml.sales) : 'from Square') + '</div></div>' +
+      '<div class="td-s"><div class="k">Labour</div><div class="v' + (pc && tg.c ? ' ' + tg.c : '') + '" data-roll="td-lab">' + (tg ? tg.t : m ? gbp(m.labour) : '\u2026') + '</div><div class="s">' + (m ? (pc ? gbp(m.labour) + ' \u00B7 target ' + m.target + '%' : 'target ' + m.target + '% of sales') : 'true cost') + '</div></div>' +
+      '<div class="td-s"><div class="k">Hours</div><div class="v" data-roll="td-hrs">' + (Math.round(hrs * 10) / 10) + '</div><div class="s">' + people(heads).toLowerCase() + '</div></div></div>';
   }
   if (!heads) return '';
   return '<div class="td-ft"><span>Rota cost <b>' + (m ? gbp(m.labour) : '\u2026') + '</b> \u00B7 ' + hTxt + '</span>' + (ml && ml.sales != null ? '<span>Last ' + lw + ' took <b>\u00A3' + kfmt(ml.sales) + '</b></span>' : '') + '</div>';
 }
 function cardHtml(d, which) {
   var list = listOf(d), isT = which === 'td', label = (isT ? 'Today' : 'Tomorrow') + ' \u00B7 ' + dayTag(d);
-  if (!list) return '<div class="td-hd"><span class="k">' + label + '</span></div><p class="td-wait">' + (LIVE ? 'Reading the rota\u2026' : 'No rota loaded for this day.') + '</p>';
+  if (!list) return '<div class="td-hd"><span class="k">' + label + '</span></div>' + (LIVE && window.MO ? '<p class="mo-sr">Reading the rota\u2026</p>' + MO.shapes([['78%', 24], ['46%', 16], [['23%', 62], ['23%', 62], ['23%', 62], ['23%', 62]], [['92px', 28], ['104px', 28], ['86px', 28], ['98px', 28], ['90px', 28]], ['60%', 14]]) : '<p class="td-wait">' + (LIVE ? 'Reading the rota\u2026' : 'No rota loaded for this day.') + '</p>');
   var kind = kindOf(list), on = onOf(list), heads = headsOf(list), opn = list.filter(function (s) { return s.open; }).length;
   var done = isT && on.length && Date.now() >= lastEnd(list), ck = isT ? clockOf(list) : null, mom = kind === 'open' ? momentsOf(list) : [];
   var pill = kind === 'open' ? '<span class="td-pill open">Open \u00B7 ' + heads + ' on</span>' : '<span class="td-pill shut">' + (kind === 'shut' ? 'Closed day' : 'Closed \u00B7 no rota') + '</span>';
@@ -344,6 +344,15 @@ function arrange(on) {
     if (wb.parentNode !== v || wb.nextElementSibling !== ah) v.insertBefore(wb, ah);
   }
 }
+/* One day's card. While the rota is being read it shows grey shapes; when the rota arrives the card fades in in their place.
+   The three figures on today's card roll to their new value when they change. */
+function card(id, d, which) {
+  var el = byId(id), was = T.wait[id], now = !listOf(d), html = cardHtml(d, which), same = T.html[id] === html;
+  put(id, html); T.wait[id] = now; el.setAttribute('aria-busy', String(now && LIVE));
+  if (!window.MO || same) return;
+  if (was && !now) MO.arrive(el);
+  MO.rollAll(el);
+}
 function paint() {
   var v = byId('v-tonight'), box = byId('td2'); if (!v || !box) return;
   var on = isOn();
@@ -357,7 +366,7 @@ function paint() {
   var seg = byId('td-seg').querySelectorAll('button'); for (var i = 0; i < seg.length; i++) seg[i].setAttribute('aria-pressed', String(seg[i].getAttribute('data-pane') === T.pane));
   byId('td-grid').className = 'td-grid l-' + lead;
   byId('td-td').className = 'td-card' + (lead === 'td' ? ' lead' : ''); byId('td-tm').className = 'td-card' + (lead === 'tm' ? ' lead' : '');
-  put('td-td', cardHtml(t, 'td')); put('td-tm', cardHtml(tm, 'tm'));
+  card('td-td', t, 'td'); card('td-tm', tm, 'tm');
   put('td-week', weekHtml(t, L));
   /* the week-budget line lives in the strip's header: take it out before the strip is redrawn, put it back after */
   var wb = byId('wkbud'), rh = readyHtml(L, lead);
