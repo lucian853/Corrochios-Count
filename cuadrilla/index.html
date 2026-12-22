@@ -1597,6 +1597,9 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
       </div>
     </div></div></div>
     </div>
+    <div class="card" id="mo-set" style="margin-top:14px">
+      <div class="mo-setrow"><span id="mo-calm-l">Less movement<small id="mo-calm-n">Turns off the sliding, rolling and drawing. Everything still works.</small></span><button type="button" class="mo-switch" id="mo-calm" role="switch" aria-checked="false" aria-labelledby="mo-calm-l"></button></div>
+    </div>
     <div class="card" id="emp-dev" hidden style="margin-top:14px">
       <p class="note" id="emp-dev-t" style="text-align:left;margin:2px 2px 10px"></p>
       <button class="btn" id="emp-out">Sign out of this device</button>
@@ -1634,7 +1637,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.35 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.36 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1769,6 +1772,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 <script src="plan.js"></script>
 <script src="floor.js"></script>
 <script src="today.js"></script>
+<script src="motion.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -2422,9 +2426,10 @@ function needsItems(n,opts){
 function needsCount(n){return (n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length+(n.toApprove||0);}
 function paintBadges(){
   const n=NEEDS;
-  const set=(id,v)=>{const e=document.getElementById(id);if(e){e.textContent=v>99?"99+":v;e.classList.toggle("on",!!v);}};
+  const put=(e,t)=>{if(window.MO)MO.roll(e,t);else e.textContent=t;};
+  const set=(id,v)=>{const e=document.getElementById(id);if(e){put(e,String(v>99?"99+":v));e.classList.toggle("on",!!v);}};
   set("nb-today",n?needsCount(n):0);set("nb-times",n&&n.toApprove||0);
-  const hn=document.getElementById("needs-n");if(hn){const c=n?needsCount(n):0;hn.textContent=c;hn.classList.toggle("on",!!c);}
+  const hn=document.getElementById("needs-n");if(hn){const c=n?needsCount(n):0;put(hn,String(c));hn.classList.toggle("on",!!c);}
   const ap=document.getElementById("t-cnt-ap"),rq=document.getElementById("t-cnt-rq");
   if(ap&&n){ap.textContent=n.toApprove==null?"·":n.toApprove;ap.classList.toggle("z",!n.toApprove);}
   if(rq&&n){const c=(n.leave||[]).length+(n.requests||[]).length+(n.swaps||[]).length+(n.claims||[]).length;rq.textContent=c;rq.classList.toggle("z",!c);}
@@ -2746,11 +2751,13 @@ function clockErr(m){
   return "That didn't go through. Check your connection and try again.";
 }
 async function doClockIn(b){
-  b.disabled=true;b.textContent="Clocking in…";ECBUSY=true;
+  const fx=window.MO?MO.tick(b,"Clocking in…"):null;
+  b.disabled=true;if(!fx)b.textContent="Clocking in…";ECBUSY=true;
   try{
-    if(!(LIVE&&CFG.who)){MYCLOCK={onClock:true,since:new Date().toISOString()};toast("Sample: on the clock");}
+    if(!(LIVE&&CFG.who)){MYCLOCK={onClock:true,since:new Date().toISOString()};if(fx)await fx.done();toast("Sample: on the clock");}
     else{const d=await apiPost({fn:"clockin"});
       MYCLOCK={onClock:!!d.onClock,since:d.since||new Date().toISOString(),sheetId:d.sheetId};
+      if(fx)await fx.done();
       toast("You're on the clock. Buen servicio.");}
   }catch(e){toast(clockErr(e.message));
     if(LIVE&&CFG.who){try{MYCLOCK=await api({fn:"myclock"});}catch(_){}}}
@@ -3214,13 +3221,34 @@ async function tApproveClick(e){
   const ap=e.target.closest("button[data-ap]"),un=e.target.closest("button[data-un]");
   const b=ap||un;if(!b)return;
   if(!(LIVE&&atLeast("super"))){toast("Demo — approving works once connected");return;}
-  b.disabled=true;if(ap)b.textContent="…";
+  const id=+(ap?b.dataset.ap:b.dataset.un),fx=ap&&window.MO?MO.tick(b,"Approving…"):null;
+  b.disabled=true;if(ap&&!fx)b.textContent="…";
   try{
-    await apiPost({fn:ap?"approve":"unapprove",id:+(ap?b.dataset.ap:b.dataset.un)});
-    toast(ap?"Approved — it's in Deputy now":"Approval undone");
-    Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;
+    await apiPost({fn:ap?"approve":"unapprove",id:id});
+    if(fx){await fx.done();await MO.closeRow(b.closest(".tgrid"));}
+    const nm=tSheetWho(id);
+    toast(ap?(nm?`Approved ${nm}'s hours. In Deputy now.`:"Approved — it's in Deputy now"):"Approval undone",ap?{undo:()=>tUnapprove(id)}:null);
+    tSheetMark(id,!!ap);
     renderTimes();
-  }catch(err){toast("Couldn't: "+err.message);b.disabled=false;if(ap)b.textContent="Approve";}
+  }catch(err){toast("Couldn't: "+err.message);b.disabled=false;if(fx)fx.reset();else if(ap)b.textContent="Approve";}
+}
+/* One sheet changed and Deputy has confirmed it: change it in what we already hold, so the list closes up at once
+   instead of going blank while everything is read again. The next read (a minute at most) brings Deputy's own figures. */
+function tSheetMark(id,approved){
+  let hit=false;
+  Object.keys(SHEETC).forEach(k=>{const c=SHEETC[k];((c.v&&c.v.sheets)||[]).forEach(t=>{if(t.id===id){t.approved=approved;hit=true;}});c.t=Math.max(c.t,Date.now()-30e3);});
+  if(!hit){Object.keys(SHEETC).forEach(k=>delete SHEETC[k]);NEEDS=null;return;}
+  if(NEEDS&&NEEDS.toApprove!=null){NEEDS.toApprove=Math.max(0,NEEDS.toApprove+(approved?-1:1));paintBadges();}
+}
+/* whose sheet it is, so two messages in a row say which Undo belongs to whom */
+function tSheetWho(id){
+  for(const k of Object.keys(SHEETC)){const t=((SHEETC[k].v&&SHEETC[k].v.sheets)||[]).find(x=>x.id===id);if(t&&t.emp)return first(t.emp);}
+  return "";
+}
+async function tUnapprove(id){
+  if(!(LIVE&&atLeast("super")))return;
+  try{await apiPost({fn:"unapprove",id:id});const nm=tSheetWho(id);toast(nm?`Undone. ${nm}'s hours wait for approval again.`:"Approval undone");tSheetMark(id,false);renderTimes();}
+  catch(err){toast("Couldn't undo it: "+err.message);}
 }
 document.getElementById("t-list").addEventListener("click",tApproveClick);
 document.getElementById("ta-list").addEventListener("click",tApproveClick);
@@ -4013,9 +4041,11 @@ function applyTheme(){
 }
 themebtn.onclick=()=>{const cur=document.documentElement.getAttribute("data-theme");
   const glass=cur==="day"||cur==="dusk";
-  CFG.theme=glass?(cur==="day"?"dusk":"day"):(cur==="ledger"?"ledger-night":"ledger");LS.set(CFG);applyTheme();
+  CFG.theme=glass?(cur==="day"?"dusk":"day"):(cur==="ledger"?"ledger-night":"ledger");LS.set(CFG);
+  if(window.MO)MO.wipe(themebtn,applyTheme);else applyTheme();   /* the new look spreads out from the button */
   toast(DARK(CFG.theme)?"Night mode — service hours":"Day mode");};
 applyTheme();
+if(window.MO)MO.init();
 /* sidebar rail: collapse to icons on desktop, remembered per device */
 const navminBtn=document.getElementById("navmin");
 function applyNavmin(){const pinned=!!CFG.navpin;document.body.classList.toggle("navmin",!pinned);
@@ -4053,7 +4083,8 @@ function fromHash(){let v=(location.hash||"").replace("#","");
   if(["home","sched","off"].includes(v))v="";
   if(!v)v="tonight";if(v==="rota"&&atLeast("mgr"))v="build";if(["tonight","rota","me","settings"].includes(v)||((v==="build"||v==="team"||v==="insights")&&atLeast("mgr"))||(v==="times"&&atLeast("super")))show(v);}
 addEventListener("hashchange",fromHash);
-let tt;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);}
+/* toast(m) as ever; toast(m,{undo:fn}) adds an Undo button. With motion.js the messages stack and #toast is the line a screen reader hears. */
+let tt;function toast(m,o){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2600);if(window.MO)MO.toast(m,o);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);});
 document.getElementById("s-save").onclick=async()=>{
   MYLV=null;
