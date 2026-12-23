@@ -986,51 +986,124 @@ function ccErr(el){
   if(el.crossOrigin!=null){el.crossOrigin=null;el.removeAttribute("crossorigin");const s=el.src;el.src="";el.src=s}
   else el.hidden=true;
 }
+// Mr B bottle cut-out, v3. A bottle (or can, or box) is solid from its left edge to its right edge
+// on every row, so the shape is found row by row: no white leaking into clear glass or white labels.
+// Then the faded mirror reflection / grey shadow under the base is cut off, and the edge is softened
+// with the white un-mixed from it so nothing pale is left around the bottle on a dark or cream card.
+function ccMatte(p, w, h) {
+  const n = w * h;
+  const bx = [];
+  for (let x = 0; x < w; x++) { bx.push(x, (h - 1) * w + x) }
+  for (let y = 1; y < h - 1; y++) { bx.push(y * w, y * w + w - 1) }
+  if (bx.every(q => p[q * 4 + 3] < 8)) return { ok: true, already: true };
+  const med = c => { const a = bx.map(q => p[q * 4 + c]).sort((u, v) => u - v); return a[a.length >> 1] };
+  const bg = [med(0), med(1), med(2)];
+  if (bg.some(v => v < 225)) return { ok: false, why: 'background not white' };
+  const D = new Uint8Array(n);
+  for (let q = 0; q < n; q++) {
+    const i = q * 4;
+    D[q] = p[i + 3] < 250 ? 0 : Math.min(255, Math.max(Math.abs(p[i] - bg[0]), Math.abs(p[i + 1] - bg[1]), Math.abs(p[i + 2] - bg[2])));
+  }
+  if (bx.filter(q => D[q] <= 18).length / bx.length < .8) return { ok: false, why: 'busy border' };
+  const T = 22;
+  // edges: Sobel on the distance from white. A real outline is sharp; a soft shadow or a blurred
+  // reflection is not, so a pixel counts as bottle if it is clearly not white, or faintly not white on a sharp edge
+  const G = new Uint8Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const q = y * w + x;
+    const gx = D[q - w + 1] + 2 * D[q + 1] + D[q + w + 1] - D[q - w - 1] - 2 * D[q - 1] - D[q + w - 1];
+    const gy = D[q + w - 1] + 2 * D[q + w] + D[q + w + 1] - D[q - w - 1] - 2 * D[q - w] - D[q - w + 1];
+    G[q] = Math.min(255, (Math.abs(gx) + Math.abs(gy)) >> 2);
+  }
+  const strong = q => D[q] > 64 || (D[q] > 12 && G[q] > 8);
+  // 1. each row: from the first to the last strong pixel (two in a row, so lone specks don't count)
+  const L = new Int32Array(h).fill(-1), R = new Int32Array(h).fill(-1);
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    for (let x = 0; x < w - 1; x++) if (strong(o + x) && strong(o + x + 1)) { L[y] = x; break }
+    if (L[y] < 0) continue;
+    for (let x = w - 1; x > 0; x--) if (strong(o + x) && strong(o + x - 1)) { R[y] = x; break }
+  }
+  // 2. keep the tallest block of rows (gaps up to 3% of the height are bridged)
+  const gap = Math.max(2, Math.round(h * .03));
+  let bs = -1, be = -1, cs = -1, last = -1;
+  for (let y = 0; y < h; y++) {
+    if (L[y] < 0) continue;
+    if (cs < 0 || y - last > gap) cs = y;
+    last = y;
+    if (last - cs > be - bs) { bs = cs; be = last }
+  }
+  if (bs < 0 || be - bs < h * .15) return { ok: false, why: 'no shape' };
+  for (let y = 0; y < h; y++) if (y < bs || y > be) L[y] = R[y] = -1;
+  for (let y = bs; y <= be; y++) if (L[y] < 0) { // bridge a gap row from its neighbours
+    let a = y - 1; while (a > bs && L[a] < 0) a--;
+    let b = y + 1; while (b < be && L[b] < 0) b++;
+    L[y] = Math.max(L[a], L[b]); R[y] = Math.min(R[a], R[b]); if (R[y] < L[y]) { L[y] = L[a]; R[y] = R[a] }
+  }
+  // 3. smooth the outline a little (median of 5 rows)
+  const sm = A => { const B = Int32Array.from(A); for (let y = bs + 3; y <= be - 3; y++) { const v = [A[y - 3], A[y - 2], A[y - 1], A[y], A[y + 1], A[y + 2], A[y + 3]].sort((u, z) => u - z); B[y] = v[3] } return B };
+  // outermost edge over a few rows first: a white label against white glass makes a row miss the
+  // real edge now and then; the rows around it still have it
+  const env = (A, f) => { const B = Int32Array.from(A); for (let y = bs; y <= be; y++) { let v = A[y]; for (let k = Math.max(bs, y - 6); k <= Math.min(be, y + 6); k++) v = f(v, A[k]); B[y] = v } return B };
+  const Ls = sm(env(L, Math.min)), Rs = sm(env(R, Math.max));
+  // a clean outline steps in and out smoothly; clear glass that faded into the white gives a ragged one,
+  // and then the plain picture is the honest choice
+  let jumps = 0; const J = Math.max(3, w * .035), med15 = (A, y) => { const v = []; for (let k = Math.max(bs, y - 7); k <= Math.min(be, y + 7); k++) v.push(A[k]); v.sort((u, z) => u - z); return v[v.length >> 1] };
+  for (let y = bs; y <= be; y++) if (Math.abs(Ls[y] - med15(Ls, y)) > J || Math.abs(Rs[y] - med15(Rs, y)) > J) jumps++;
+  if (jumps > 3 + (be - bs) * .03) return { ok: false, why: 'ragged ' + jumps };
+  // 4. reflection or shadow under the base: faint rows at the bottom, or rows much wider than the body
+  const wid = y => Rs[y] - Ls[y] + 1;
+  const str = y => { let s = 0, k = 0; const o = y * w; for (let x = Ls[y]; x <= Rs[y]; x++) { s += D[o + x] + 2 * G[o + x]; k++ } return k ? s / k : 0 };
+  const mids = [], mstr = [];
+  for (let y = Math.round(bs + (be - bs) * .3); y <= Math.round(bs + (be - bs) * .8); y++) { mids.push(wid(y)); mstr.push(str(y)) }
+  mids.sort((a, b) => a - b); mstr.sort((a, b) => a - b);
+  const Wm = mids[mids.length >> 1], Sm = mstr[mstr.length >> 1];
+  let bot = be; const lim = be - Math.round((be - bs) * .2);
+  const lim2 = be - Math.round((be - bs) * .08);
+  while (bot > lim && ((wid(bot) > Wm * 1.18 && str(bot) < Sm * .6) || str(bot) < Sm * .25 || (bot > lim2 && wid(bot) < Wm * .75))) bot--;
+  if (bot < be) {
+    // step to the base line: the strongest drop in strength in the last few rows above the cut
+    let yb = bot, bestDrop = 0;
+    for (let y = Math.max(lim, bot - 6); y <= Math.min(be - 1, bot + 2); y++) { const dr = str(y) - str(y + 1); if (dr > bestDrop) { bestDrop = dr; yb = y } }
+    for (let y = yb + 1; y <= be; y++) Ls[y] = Rs[y] = -1;
+    be = yb;
+  }
+  // 5. alpha: inside the outline solid, outside clear, the two pixels either side of the edge soft
+  let x0 = w, x1 = -1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w, l = y >= bs && y <= be ? Ls[y] : -1, r = l < 0 ? -1 : Rs[y];
+    for (let x = 0; x < w; x++) {
+      const q = o + x, i = q * 4;
+      if (l < 0 || x < l - 2 || x > r + 2) { p[i + 3] = 0; continue }
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      const edge = x <= l + 1 || x >= r - 1 || y <= bs + 1 || y >= be - 1;
+      if (!edge) continue;
+      const a = Math.max(0, Math.min(1, (D[q] - 4) / 40));
+      if (a >= 1) continue;
+      p[i + 3] = Math.round(255 * a);
+      if (a > .02) for (let c = 0; c < 3; c++) p[i + c] = Math.max(0, Math.min(255, Math.round(bg[c] + (p[i + c] - bg[c]) / a)));
+    }
+  }
+  if ((x1 - x0) * (be - bs) < n * .03) return { ok: false, why: 'too small' };
+  return { ok: true, bbox: [Math.max(0, x0), bs, Math.min(w - 1, x1), be] };
+}
 function ccCut(el){
   try{
     if(el.dataset.cut)return;el.dataset.cut="1";
-    if(NOCUT.has(el.getAttribute("src")))return; // pictures the cutout is known to spoil stay on their white card
+    if(NOCUT.has(el.getAttribute("src")))return; // pictures the cutout is known to spoil stay on their card
     let w=el.naturalWidth,h=el.naturalHeight;if(!w||!h)return;
-    const k=Math.min(1,Math.sqrt(600000/(w*h)));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k)); // big pictures are cut at a smaller size
+    const k=Math.min(1,480/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k)); // cut at up to 480px tall: sharp on the phone, and the edge finder is tuned for that size
     const c=document.createElement("canvas");c.width=w;c.height=h;
     const x=c.getContext("2d");x.drawImage(el,0,0,w,h);
-    const d=x.getImageData(0,0,w,h);const p=d.data;
-    const lit=i=>p[i+3]>250&&p[i]>232&&p[i+1]>232&&p[i+2]>232;
-    // must look like a packshot: all four corners near-white
-    const corn=[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4];
-    if(corn.every(i=>p[i+3]<8)){el.classList.add("cut");return} // already a transparent cutout: show it as one
-    if(!corn.every(lit))return;
-    const seen=new Uint8Array(w*h);const st=[];
-    for(let i=0;i<w;i++){st.push(i,(h-1)*w+i)}
-    for(let i=0;i<h;i++){st.push(i*w,i*w+w-1)}
-    while(st.length){
-      const q=st.pop();if(seen[q])continue;seen[q]=1;
-      const i=q*4;if(!lit(i))continue;
-      p[i+3]=0;
-      const qx=q%w,qy=(q/w)|0;
-      if(qx>0)st.push(q-1);if(qx<w-1)st.push(q+1);
-      if(qy>0)st.push(q-w);if(qy<h-1)st.push(q+w);
-    }
-    // only keep a clean cutout: if the white leaked inside the bottle (clear glass, white bottles) or almost
-    // nothing is left, show the plain picture on its white card instead of a half-eaten bottle
-    let area=0,rows=0,holed=0;const gapMin=Math.max(3,Math.round(w*.02));
-    for(let y=0;y<h;y++){
-      let first=-1,last=-1;const o=y*w;
-      for(let xx=0;xx<w;xx++){if(p[(o+xx)*4+3]!==0){if(first<0)first=xx;last=xx;area++}}
-      if(first<0)continue;rows++;
-      let run=0,mx=0;for(let xx=first;xx<=last;xx++){if(p[(o+xx)*4+3]===0){run++;if(run>mx)mx=run}else run=0}
-      if(mx>=gapMin)holed++;
-    }
-    if(area<w*h*.03||!rows||holed>rows*.05)return;
-    // soften the edge one pixel in
-    for(let q=0;q<w*h;q++){
-      const i=q*4;if(p[i+3]===0)continue;
-      const qx=q%w,qy=(q/w)|0;
-      const nb=[qx>0?q-1:q,qx<w-1?q+1:q,qy>0?q-w:q,qy<h-1?q+w:q];
-      if(nb.some(n=>p[n*4+3]===0)&&lit(i))p[i+3]=90;
-    }
+    const d=x.getImageData(0,0,w,h);
+    const r=ccMatte(d.data,w,h);
+    if(r.already){el.classList.add("cut");return} // already a transparent cutout: show it as one
+    if(!r.ok)return; // busy background or clear glass that faded into the white: plain picture on its card
     x.putImageData(d,0,0);
-    el.src=c.toDataURL("image/png");el.classList.add("cut");
+    // trim to the bottle, so every bottle fills its box the same way
+    const pd=2,[x0,y0,x1,y1]=r.bbox,cw=x1-x0+1+pd*2,chh=y1-y0+1+pd*2;
+    const t=document.createElement("canvas");t.width=cw;t.height=chh;t.getContext("2d").drawImage(c,pd-x0,pd-y0);
+    el.src=t.toDataURL("image/png");el.classList.add("cut");
   }catch(e){} // tainted canvas or anything else: keep the plain picture
 }
 const NOCUT=new Set((window.CATNOCUT||[]).map(id=>window.CATIMG&&window.CATIMG[id]).filter(Boolean));
