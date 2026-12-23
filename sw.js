@@ -12,14 +12,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API calls go to the network
+  if (url.pathname.startsWith(new URL('cuadrilla/', self.registration.scope).pathname)) return; // the other app looks after its own pages
   if (/\/training\/(t|b\d)-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
   if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
+      if (r.ok && !url.search) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('index.html')))
-  );
+  ); // an address with something after a ? is never kept
 });
 
 // a locked training file (t = the training, b1 to b5 = the large bottle pictures): from the phone when it is there; a new version takes the place of the old one of the same kind
