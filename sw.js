@@ -1,5 +1,5 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v46';
+const CACHE = 'cc-v47';
 const TRAIN = 'mrb-train'; // the locked training files: big, and their names change with every version, so each is kept until a new one arrives
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'mrb-back.webp', 'mrb-ring.webp', 'mrb-head.webp', 'training/'];
 
@@ -7,7 +7,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== TRAIN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('cc-v') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
@@ -16,8 +16,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
-      const copy = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('index.html')))
   );

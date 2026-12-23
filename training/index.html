@@ -103,7 +103,10 @@ function run(html){
   try{
     var key=ls("mrb-tk"),file=get();file.catch(function(){});var html="";
     if(key)try{html=await unlock(key,await file)}catch(e){if(e.code||e instanceof TypeError)throw e;ls("mrb-tk",null);key=null} // the key was changed: ask again
-    if(!html){key=(await open1()).key;html=await unlock(key,await file);ls("mrb-tk",key)}
+    if(!html){ // there can be a second key (old) while the files change: tried when the first does not fit
+      var d=await open1();key=d.key;
+      try{html=await unlock(key,await file)}catch(e){if(!d.old||e.code||e instanceof TypeError)throw e;key=d.old;html=await unlock(key,await file)}
+      ls("mrb-tk",key)}
     KEY=key;run(html);
   }catch(e){
     if(e.code==="bad-code"||e.code==="manager-only"){ls("mrb-tk",null);stop("Open to the manager for now","This phone is not connected with the manager code.")}
