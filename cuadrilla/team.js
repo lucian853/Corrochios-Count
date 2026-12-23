@@ -230,6 +230,9 @@ html[data-theme=ledger-night] .tmr,html[data-theme=dusk] .tmr{--tambbg:rgba(233,
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function telN(n){return String(n==null?'':n).replace(/[^0-9+*#]/g,'');}
+function okUrl(u){u=String(u==null?'':u).trim();return /^https:\/\/[^\s"'<>`\\]+$/i.test(u)?u:'';}
+function okMail(e){e=String(e==null?'':e).trim();return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+$/.test(e)?e:'';}
 var IC = { sun:'<circle cx="10" cy="10" r="3.4"/><path d="M10 2.6v1.8M10 15.6v1.8M2.6 10h1.8M15.6 10h1.8M4.8 4.8l1.3 1.3M13.9 13.9l1.3 1.3M4.8 15.2l1.3-1.3M13.9 6.1l1.3-1.3"/>', cake:'<path d="M4 16.5h12v-5A1.5 1.5 0 0014.5 10h-9A1.5 1.5 0 004 11.5z"/><path d="M4 13.6c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0M10 10V7M10 4.6v.1"/>',
   search:'<circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.5 3.5"/>', doc:'<path d="M5.5 2.5h6L15 6v11.500H5.5z"/><path d="M11.5 2.5V6H15M8 10h4.5M8 13h4.5"/>',
   flag:'<path d="M5 17.5V3M5 4h9l-1.800 3L14 10H5"/>', chart:'<path d="M3.5 16.5h13M6 14V9.5M10 14V5M14 14V7.500"/>',
@@ -428,7 +431,7 @@ function comingUp(vs,limit,span){
   out.sort(function(a,b){return a.n-b.n;});
   return out.slice(0,limit).map(function(o){var d=addDays(today(),o.n);o.dd=+d.slice(8);o.mm=MON[+d.slice(5,7)-1].toUpperCase();return o;});
 }
-function dbox(o){return '<span class="tm-d'+(o.n<=1?' hot':'')+'">'+o.dd+'<small>'+o.mm+'</small></span>';}
+function dbox(o){return '<span class="tm-d'+(o.n<=1?' hot':'')+'">'+E(o.dd)+'<small>'+E(o.mm)+'</small></span>';}
 /* documents: what we hold for one person */
 function docState(v,key){
   var r=(STORE&&STORE.docs[v.id]||{})[key]||null;
@@ -475,8 +478,8 @@ function waitNote(what){
 function tile(v){
   var fl=(v.isNew?'<span class="tm-tag new">NEW</span>':'')+(v.bd!=null&&v.bd<=30?'<span class="tm-tag red">'+ti('cake')+v.bdTxt+'</span>':'')+
     (v.ven&&(v.ven==='Cantina'||v.ven==='Cinco')?'<span class="tm-tag dim">'+v.ven.toUpperCase()+'</span>':'');
-  var sub=v.shared?'a shared sign-in, not a person':[v.job||'',v.hours!=null?'<i>'+v.hours+'h</i>':'',v.tshort==='new'?'':v.tshort].filter(Boolean).join(' · ')||'no shifts lately';
-  var call=v.shared?'':v.p.mobile?'<a class="tm-cb" href="tel:'+E(String(v.p.mobile).replace(/\s/g,''))+'" aria-label="Call '+E(v.first)+'" title="Call '+E(v.first)+'">'+ti('phone')+'</a>'
+  var sub=v.shared?'a shared sign-in, not a person':[E(v.job||''),v.hours!=null?'<i>'+E(v.hours)+'h</i>':'',v.tshort==='new'?'':v.tshort].filter(Boolean).join(' · ')||'no shifts lately';
+  var call=v.shared?'':v.p.mobile?'<a class="tm-cb" href="tel:'+telN(v.p.mobile)+'" aria-label="Call '+E(v.first)+'" title="Call '+E(v.first)+'">'+ti('phone')+'</a>'
     :'<button class="tm-cb no" data-a="ask" data-id="'+E(v.id)+'" data-k="tel" aria-label="No number yet, ask '+E(v.first)+'" title="No number in Deputy. Tap to ask.">'+ti('plus')+'</button>';
   return '<div class="tm-pt tm-r-'+(v.rk||'x')+'" data-a="person" data-id="'+E(v.id)+'" data-q="'+E((v.name+' '+v.job+' '+v.ven).toLowerCase())+'" data-ven="'+E(v.ven)+'">'+av(v)+
     '<div class="n"><b>'+E(v.short)+'</b><span>'+sub+'</span>'+(fl?'<span class="fl">'+fl+'</span>':'')+'</div>'+call+'</div>';
@@ -490,8 +493,8 @@ function secEveryone(vs){
     var col=function(g){var ps=vs.filter(function(v){return v.grp===g;}).sort(order);
       return '<div class="tm-kcol tm-r-'+GKEY[g]+'"><div class="tm-kh"><i></i>'+g+'<b>'+ps.length+'</b></div>'+(ps.map(tile).join('')||'<div class="tm-pt" style="cursor:default"><div class="n"><span>Nobody on the rota in this job.</span></div></div>')+'</div>';};
     var none=vs.filter(function(v){return !v.grp;}).sort(function(a,b){return (a.shared-b.shared)||a.name.localeCompare(b.name);});
-    var rail='<div class="tm-rail"><div class="tm-card tm-bx"><h3>'+ti('cake')+'Coming up</h3>'+(cu.length?'<ul class="tm-ul">'+cu.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+o.s+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">No birthdays or work anniversaries in the next six weeks.</p>')+'</div>'+
-      '<div class="tm-card tm-bx"><h3>Joining</h3>'+(jn.length?'<ul class="tm-ul">'+jn.slice(0,5).map(function(v){var o=onbOf(v);return '<li data-a="person" data-id="'+E(v.id)+'" data-tab="onboarding" style="cursor:pointer">'+av(v)+'<span><b>'+E(v.short)+'</b><small>'+weekNo(v)+(o.d===0?' · nothing ticked yet':o.cur?' · '+o.cur.s.t.toLowerCase():' · all done')+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">Nobody started in the last three months.</p>')+'</div>'+
+    var rail='<div class="tm-rail"><div class="tm-card tm-bx"><h3>'+ti('cake')+'Coming up</h3>'+(cu.length?'<ul class="tm-ul">'+cu.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+E(o.s)+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">No birthdays or work anniversaries in the next six weeks.</p>')+'</div>'+
+      '<div class="tm-card tm-bx"><h3>Joining</h3>'+(jn.length?'<ul class="tm-ul">'+jn.slice(0,5).map(function(v){var o=onbOf(v);return '<li data-a="person" data-id="'+E(v.id)+'" data-tab="onboarding" style="cursor:pointer">'+av(v)+'<span><b>'+E(v.short)+'</b><small>'+weekNo(v)+(o.d===0?' · nothing ticked yet':o.cur?' · '+E(String(o.cur.s.t).toLowerCase()):' · all done')+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">Nobody started in the last three months.</p>')+'</div>'+
       '<div class="tm-card tm-bx"><h3>Worth fixing in Deputy</h3><ul class="tm-fixl"><li><b>'+nMob+'</b>have no phone number</li><li><b>'+nBd+'</b>have no birthday</li>'+(nSh?'<li><b>'+nSh+'</b>'+(nSh>1?'sign-ins are not people':'sign-in is not a person')+'</li>':'')+'</ul></div></div>';
     body='<div class="tm-kan"><div>'+col('Management')+(none.length?'<div class="tm-kcol tm-r-x none"><div class="tm-kh"><i></i>'+(FACTS||!LIVE?'Not working lately':'Not on this week\'s rota')+'<b>'+none.length+'</b></div>'+none.map(tile).join('')+'</div>':'')+'</div><div>'+col('Bar')+'</div><div>'+col('Floor')+'</div><div>'+col('Kitchen')+'</div>'+rail+'</div>';
   }else{
@@ -501,9 +504,9 @@ function secEveryone(vs){
   var nx=cu[0];
   return '<div class="tm-ph"><h1>Everyone</h1><span class="tm-sub">'+real.length+(LIVE?' in Deputy':' people')+' · '+(T.sort==='job'?'by job':T.sort==='az'?'A to Z':'newest first')+(LIVE&&!FACTS?' · reading five weeks of rota…':'')+'</span>'+
     '<label class="tm-find">'+ti('search')+'<input id="tm-q" type="search" placeholder="Find a person" value="'+E(T.q)+'" autocomplete="off"></label><button class="tm-btn k" data-a="starter">'+ti('plus')+'New starter</button></div>'+
-    (nx?'<div class="tm-card tm-next">'+dbox(nx)+'<div><b>'+E(nx.t)+'</b><span>'+nx.s+(cu[1]?' · then '+E(cu[1].t)+' on '+cu[1].dd+' '+cu[1].mm.charAt(0)+cu[1].mm.slice(1).toLowerCase():'')+'</span></div></div>':'')+
+    (nx?'<div class="tm-card tm-next">'+dbox(nx)+'<div><b>'+E(nx.t)+'</b><span>'+E(nx.s)+(cu[1]?' · then '+E(cu[1].t)+' on '+E(cu[1].dd)+' '+E(String(cu[1].mm).charAt(0)+String(cu[1].mm).slice(1).toLowerCase()):'')+'</span></div></div>':'')+
     '<div class="tm-chips" style="margin-bottom:12px">'+[['job','By job'],['az','A to Z'],['new','Newest first']].map(function(s){return '<button class="tm-ch'+(T.sort===s[0]?' on':'')+'" data-a="sort" data-v="'+s[0]+'">'+s[1]+'</button>';}).join('')+
-    VENUES.map(function(x,i){return '<button class="tm-ch'+(i?'':' gap')+(T.ven===x[0]?' on':'')+'" data-a="ven" data-v="'+x[0]+'">'+x[0]+'</button>';}).join('')+
+    VENUES.map(function(x,i){return '<button class="tm-ch'+(i?'':' gap')+(T.ven===x[0]?' on':'')+'" data-a="ven" data-v="'+E(x[0])+'">'+E(x[0])+'</button>';}).join('')+
     '<span class="tm-leg d"><span class="tm-cb">'+ti('phone')+'</span>tap to call<span class="tm-cb no">'+ti('plus')+'</span>no number yet'+(hasH&&!LIVE?EX+'contract hours':'')+'</span></div>'+body+
     (!hasH&&LIVE?'<p class="tm-src">Contract hours are not shown yet: '+(canStore()?'set them on each person\'s page.':'they arrive with the next backend update, read from Deputy where it holds them and set here where it does not.')+'</p>':'');
 }
@@ -521,18 +524,18 @@ function secBirthdays(vs){
     return '<div class="tm-card tm-mo'+(i===0?' now':'')+'"><h3>'+MONL[m]+(ps.length?'<b>'+ps.length+'</b>':'')+'</h3>'+(ps.length?'<ul>'+ps.map(function(v){return '<li class="'+(v.id===nextId?'nx':'')+'" data-a="person" data-id="'+E(v.id)+'" style="cursor:pointer"><i>'+(+v.p.dob.slice(8))+'</i>'+E(v.short)+'</li>';}).join('')+'</ul>':'<p class="none">Nobody.</p>')+'</div>';}).join('');
   var no=real.filter(function(v){return !v.p.dob;});
   return '<div class="tm-ph"><h1>Birthdays</h1><span class="tm-sub">The year ahead, from this month on. Days and months only: nobody\'s age is shown.</span></div>'+
-    (cu.length?'<div class="tm-up">'+cu.map(function(o){return '<div class="tm-card tm-upc'+(o.n<=1?' hot':'')+'">'+dbox(o)+'<div><b>'+E(o.t)+'</b><span>'+o.s+'</span></div></div>';}).join('')+'</div>':'')+
+    (cu.length?'<div class="tm-up">'+cu.map(function(o){return '<div class="tm-card tm-upc'+(o.n<=1?' hot':'')+'">'+dbox(o)+'<div><b>'+E(o.t)+'</b><span>'+E(o.s)+'</span></div></div>';}).join('')+'</div>':'')+
     '<div class="tm-g2"><div><div class="tm-year">'+grid+'</div></div><div>'+
-    '<div class="tm-card tm-bx" style="margin-bottom:12px"><h3>'+ti('star')+'Work anniversaries</h3>'+(anns.length?'<ul class="tm-ul">'+anns.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+o.s+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">None in the next four months.</p>')+'<p class="tm-src">Worked out from the start date Deputy holds.</p></div>'+
+    '<div class="tm-card tm-bx" style="margin-bottom:12px"><h3>'+ti('star')+'Work anniversaries</h3>'+(anns.length?'<ul class="tm-ul">'+anns.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+E(o.s)+'</small></span></li>';}).join('')+'</ul>':'<p class="tm-empty">None in the next four months.</p>')+'<p class="tm-src">Worked out from the start date Deputy holds.</p></div>'+
     '<div class="tm-card tm-bx"><h3>No birthday in Deputy<span class="tm-tag dim">'+no.length+'</span></h3>'+(no.length?'<p class="tm-empty">'+no.map(function(v){return E(v.short);}).join(', ')+'.</p><p class="tm-src">Add the date in Deputy and it shows here the next time the team is read.</p>':'<p class="tm-empty">Everyone has one.</p>')+'</div></div></div>';
 }
 
 /* ---------- Onboarding ---------- */
 function secOnboarding(vs){
   var jn=joining(vs),S=steps();
-  var road='<div class="tm-road">'+S.map(function(s,i){return '<div class="tm-st"><div class="hd"><span class="no">'+(i+1)+'</span></div><div class="tm-card cd"><h3>'+E(s.t)+'</h3><p class="wh">'+E(s.w)+'</p><ul>'+s.it.map(function(x){return '<li><span class="tm-who '+x[1]+'">'+WHO[x[1]]+'</span>'+E(x[2])+'</li>';}).join('')+'</ul></div></div>';}).join('')+'</div>';
+  var road='<div class="tm-road">'+S.map(function(s,i){return '<div class="tm-st"><div class="hd"><span class="no">'+(i+1)+'</span></div><div class="tm-card cd"><h3>'+E(s.t)+'</h3><p class="wh">'+E(s.w)+'</p><ul>'+s.it.map(function(x){return '<li><span class="tm-who '+E(x[1])+'">'+E(WHO[x[1]]||'')+'</span>'+E(x[2])+'</li>';}).join('')+'</ul></div></div>';}).join('')+'</div>';
   var rows=jn.map(function(v){var o=onbOf(v);
-    return '<div class="tm-jr tm-r-'+(v.rk||'x')+'">'+av(v)+'<div class="n"><b>'+E(v.name)+'</b><span>'+[v.job,v.p.start?'started '+dm(v.p.start):'',weekNo(v)].filter(Boolean).join(' · ')+'</span></div>'+
+    return '<div class="tm-jr tm-r-'+(v.rk||'x')+'">'+av(v)+'<div class="n"><b>'+E(v.name)+'</b><span>'+E([v.job,v.p.start?'started '+dm(v.p.start):'',weekNo(v)].filter(Boolean).join(' · '))+'</span></div>'+
       '<div class="pgs">'+o.st.map(function(x){var due=STEPDUE[x.s.k]&&v.p.start?addDays(v.p.start,STEPDUE[x.s.k]):'',over=due&&due<today()&&x.d<x.n;
         return '<span class="tm-pg '+(x.d>=x.n?'d':x.d?'p':over?'late':'')+'" title="'+E(x.s.t)+'">'+(x.d||!due||over?x.d+'/'+x.n:dm(due))+'</span>';}).join('')+'</div>'+
       '<button class="tm-btn sm" data-a="person" data-id="'+E(v.id)+'" data-tab="onboarding" style="justify-self:end">Open checklist</button></div>';}).join('');
@@ -570,7 +573,7 @@ function secDocuments(vs){
       return '<div class="tm-dr tm-r-'+(v.rk||'x')+'" data-a="person" data-id="'+E(v.id)+'" data-tab="documents">'+av(v)+'<b>'+E(v.short)+'</b><span class="m'+(n===DOCS.length?' full':'')+'">'+n+' / '+DOCS.length+'</span>'+(ms.length?'<span class="ms">'+ms.map(function(d){var x=docState(v,d[0]);return '<span class="tm-dc '+x.s+'">'+(x.s==='ex'?'ENDS '+dm(x.ends).toUpperCase()+' · ':x.s==='ask'?'ASKED · ':'')+d[1].toUpperCase()+'</span>';}).join('')+'</span>':'')+'</div>';}).join('')+'</div>'+
     (LIVE?'':'<p class="tm-src">'+EX+' The ticks on this page are made up, to show the idea.</p>')+'</div>'+
     '<div><div class="tm-card tm-info k"><h3>Where the scans live</h3><p>La Cuadrilla keeps the tick, the date and who checked. It does not keep the scan itself: a passport copy belongs in one locked folder that only managers open.</p>'+
-      (STORE&&STORE.folder?'<p><a class="tm-btn sm" href="'+E(STORE.folder)+'" target="_blank" rel="noopener">Open the folder ↗</a> <button class="tm-btn sm" data-a="folder">Change</button></p>':'<p><button class="tm-btn sm" data-a="folder">Add the link to the folder</button></p>')+'</div>'+
+      (STORE&&okUrl(STORE.folder)?'<p><a class="tm-btn sm" href="'+E(okUrl(STORE.folder))+'" target="_blank" rel="noopener">Open the folder ↗</a> <button class="tm-btn sm" data-a="folder">Change</button></p>':'<p><button class="tm-btn sm" data-a="folder">Add the link to the folder</button></p>')+'</div>'+
     '<div class="tm-card tm-info"><h3>What the law asks (gov.uk)</h3><p><b>Before the first shift:</b> check the right to work with the person present, or with their share code.</p><p><b>Keep the copy</b> while they work here and for 2 years after they leave. Write down the date of the check.</p><p><b>If it has an end date,</b> check again before it runs out.</p></div>'+
     '<div class="tm-card tm-info tm-key"><h3>Reading the grid</h3><p><span class="tm-dc ok">'+ti('check')+'</span>on file</p><p><span class="tm-dc no">ASK</span>missing, tap to ask for it</p><p><span class="tm-dc ask">ASKED</span>asked, not here yet</p><p><span class="tm-dc ex">ENDS</span>needs a new check</p><p><span class="tm-dc na">·</span>not recorded yet</p></div></div></div>';
 }
@@ -611,7 +614,7 @@ function secRecognition(vs){
     (cards?'<div class="tm-wall">'+cards+'</div>':'<div class="tm-card tm-bx"><p class="tm-empty">No thank-yous '+(T.wall==='all'?'yet':'this month')+'. The first one takes ten seconds: pick a person and write one line.</p></div>')+'</div>'+
     '<div><div class="tm-give"><h3>Say thank you</h3><select id="tm-tk-to"><option value="">Pick a person</option>'+real.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(v){return '<option value="'+E(v.id)+'">'+E(v.name)+'</option>';}).join('')+'</select>'+
       '<textarea id="tm-tk-t" maxlength="240" placeholder="What did they do? One line is enough."></textarea><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="tm-btn" data-a="thank">Send</button><small>Goes to their phone and to the team\'s Home page.</small></div></div>'+
-    '<div class="tm-card tm-bx"><h3>Coming up</h3>'+(cu.length?'<ul class="tm-ul">'+cu.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+o.s+'</small></span><span style="flex:none;color:'+(o.k==='cake'?'var(--warn)':'#C9A227')+'">'+ti(o.k)+'</span></li>';}).join('')+'</ul>':'<p class="tm-empty">Nothing in the next two months.</p>')+'<p class="tm-src">Birthdays and start dates as Deputy holds them.</p></div></div></div>';
+    '<div class="tm-card tm-bx"><h3>Coming up</h3>'+(cu.length?'<ul class="tm-ul">'+cu.map(function(o){return '<li>'+dbox(o)+'<span><b>'+E(o.t)+'</b><small>'+E(o.s)+'</small></span><span style="flex:none;color:'+(o.k==='cake'?'var(--warn)':'#C9A227')+'">'+ti(o.k)+'</span></li>';}).join('')+'</ul>':'<p class="tm-empty">Nothing in the next two months.</p>')+'<p class="tm-src">Birthdays and start dates as Deputy holds them.</p></div></div></div>';
 }
 
 /* ---------- How we work ---------- */
@@ -634,7 +637,7 @@ async function loadProfile(v){
   return PROF[v.id];
 }
 function money(n){return '£'+Number(n).toLocaleString('en-GB',{maximumFractionDigits:2});}
-function telA(n){return n?'<a href="tel:'+E(String(n).replace(/\s/g,''))+'">'+E(n)+'</a>':'<span style="color:var(--faint);font-weight:500">none in Deputy</span>';}
+function telA(n){return n?'<a href="tel:'+telN(n)+'">'+E(n)+'</a>':'<span style="color:var(--faint);font-weight:500">none in Deputy</span>';}
 function contractHours(v,d){
   var ag=d&&d.agreements?d.agreements.filter(function(a){return a.active&&a.hoursWeek;})[0]:null;
   if(ag)return {n:ag.hoursWeek,src:'Deputy'};
@@ -643,8 +646,8 @@ function contractHours(v,d){
 }
 function pOverview(v,d){
   var ch=contractHours(v,d),o=onbOf(v),dc=docCount(v),wk=weekOf(v.name),th=(STORE?STORE.thanks:[]).filter(function(x){return x.to===v.id;}),notes=(STORE&&STORE.notes[v.id])||[];
-  var about='<div class="tm-card tm-bx"><h3>About</h3><div class="tm-kv"><span>Started</span><b>'+(v.p.start?stDate(v.p.start)+' '+v.p.start.slice(0,4):'not in Deputy')+'</b><span>Birthday</span><b>'+(v.p.dob?(+v.p.dob.slice(8))+' '+MONL[+v.p.dob.slice(5,7)-1]:'not in Deputy')+'</b>'+
-    '<span>Phone</span><b>'+telA(d?d.mobile:v.p.mobile)+'</b><span>Email</span><b>'+(d?(d.email?'<a href="mailto:'+E(d.email)+'">'+E(d.email)+'</a>':'<span style="color:var(--faint);font-weight:500">none in Deputy</span>'):'…')+'</b>'+
+  var about='<div class="tm-card tm-bx"><h3>About</h3><div class="tm-kv"><span>Started</span><b>'+(v.p.start?stDate(v.p.start)+' '+E(v.p.start.slice(0,4)):'not in Deputy')+'</b><span>Birthday</span><b>'+(v.p.dob?(+v.p.dob.slice(8))+' '+MONL[+v.p.dob.slice(5,7)-1]:'not in Deputy')+'</b>'+
+    '<span>Phone</span><b>'+telA(d?d.mobile:v.p.mobile)+'</b><span>Email</span><b>'+(d?(d.email?(okMail(d.email)?'<a href="mailto:'+E(okMail(d.email))+'">'+E(d.email)+'</a>':E(d.email)):'<span style="color:var(--faint);font-weight:500">none in Deputy</span>'):'…')+'</b>'+
     '<span>Address</span><b>'+(d?E(d.address||'none in Deputy'):'…')+'</b><span>Emergency contact</span><b>'+(d?(d.emergency?E(d.emergency.name||'On file')+(d.emergency.phone?' · '+telA(d.emergency.phone):''):'none in Deputy'):'…')+'</b>'+
     '<span>Contract</span><b>'+(ch?ch.n+' h a week'+(LIVE?'':' '+EX):'<span style="color:var(--faint);font-weight:500">hours not set</span>')+(ch&&ch.src==='Deputy'?'':' <button data-a="hours" data-id="'+E(v.id)+'">'+(ch?'Change':'Set')+'</button>')+'</b>'+
     '<span>Pay</span><b>'+(d&&d.pay&&d.pay.length?(T.pay?d.pay.map(function(p){return E(p.title||'Base')+': '+(p.annual?money(p.annual)+' a year':p.hourly?money(p.hourly)+' an hour':'–');}).join('<br>')+' <button data-a="pay">Hide</button>':'managers only · <button data-a="pay">Show</button>'):d?'none in Deputy':'…')+'</b></div>'+
@@ -669,20 +672,20 @@ function pShifts(v,d){
     '<div class="tm-card tm-bx"><h3>Last weeks on the clock</h3>'+(rec?'<div class="tm-wk">'+rec.map(function(w){return '<div><u style="height:'+Math.max(4,Math.round(w.hours/mx*48))+'px"></u><b>'+fH(w.hours)+'h</b>'+(+w.mon.slice(8))+'/'+(+w.mon.slice(5,7))+'</div>';}).join('')+'</div>':'<p class="tm-empty">'+(d?'No timesheets in the last weeks.':'Reading…')+'</p>')+'<p class="tm-src">Weeks start on Monday. Hours from the timesheets.</p></div></div>'+
     '<div><div class="tm-card tm-bx"><h3>Leave balance</h3>'+(bal.length?'<div class="tm-kv">'+bal.map(function(k){var n=d.leave[k];return '<span>'+E(k.replace('UK Holiday Policy','Holiday').replace(/\s*\(([^)]+)\)/,' · $1'))+'</span><b>'+fH(n)+' h'+(n>0?' · about '+Math.round(n/8*2)/2+' days':'')+'</b>';}).join('')+'</div>':'<p class="tm-empty">'+(d?'Deputy holds no balance for this person.':'Reading…')+'</p>')+'</div>'+
     (d&&d.unavail&&d.unavail.length?'<div class="tm-card tm-bx"><h3>Cannot work</h3><div class="tm-kv">'+d.unavail.slice(0,10).map(function(u){return '<span>'+(u.recurring?'Every week':stDate(u.date)+(u.end&&u.end>u.date?' – '+stDate(u.end):''))+'</span><b>'+E(u.comment||'unavailable')+'</b>';}).join('')+'</div><p class="tm-src">As the person entered it in Deputy.</p></div>':'')+
-    (d&&d.agreements&&d.agreements.length?'<div class="tm-card tm-bx"><h3>Contract in Deputy<span class="tm-tag dim">MANAGERS ONLY</span></h3><div class="tm-kv">'+d.agreements.filter(function(a){return a.active;}).concat(d.agreements.filter(function(a){return !a.active;})).slice(0,3).map(function(a){return '<span>'+E(String(a.contract||'Agreement'))+(a.active?'':' (ended)')+'</span><b>'+([a.hoursWeek?a.hoursWeek+' h a week':'',T.pay?(a.annual?money(a.annual)+' a year':a.baseRate?money(a.baseRate)+' an hour':''):'',a.since?'since '+a.since:''].filter(Boolean).join(' · ')||'–')+'</b>';}).join('')+'</div></div>':'')+'</div></div>';
+    (d&&d.agreements&&d.agreements.length?'<div class="tm-card tm-bx"><h3>Contract in Deputy<span class="tm-tag dim">MANAGERS ONLY</span></h3><div class="tm-kv">'+d.agreements.filter(function(a){return a.active;}).concat(d.agreements.filter(function(a){return !a.active;})).slice(0,3).map(function(a){return '<span>'+E(String(a.contract||'Agreement'))+(a.active?'':' (ended)')+'</span><b>'+E([a.hoursWeek?a.hoursWeek+' h a week':'',T.pay?(a.annual?money(a.annual)+' a year':a.baseRate?money(a.baseRate)+' an hour':''):'',a.since?'since '+a.since:''].filter(Boolean).join(' · ')||'–')+'</b>';}).join('')+'</div></div>':'')+'</div></div>';
 }
 function pDocuments(v){
   var ms=missing(v);
   return waitNote('The ticks')+'<div class="tm-g3 two"><div><div class="tm-card tm-bx"><h3>Documents'+exTag()+'<button class="tm-btn sm" data-a="ask" data-id="'+E(v.id)+'"'+(ms.length?'':' disabled')+'>'+ti('mail')+'Ask '+E(v.first)+' for what is missing</button></h3><ul class="tm-ul">'+DOCS.map(function(x){var st=docState(v,x[0]);
-    return '<li><span style="flex:none;width:92px">'+cell(v,x[0])+'</span><span><b>'+x[1]+'</b><small>'+(st.s==='ok'?(st.auto?'Deputy holds a number':'on file since '+dm(st.at)+(st.by?' · ticked by '+E(st.by):''))+(st.ends?' · ends '+dm(st.ends)+' '+st.ends.slice(0,4):''):st.s==='ex'?'ends '+dm(st.ends)+' '+st.ends.slice(0,4)+' · check again before then':st.s==='ask'?'asked on '+dm(st.at):st.s==='no'?'missing':'not recorded yet')+'</small></span></li>';}).join('')+'</ul></div></div>'+
-    '<div><div class="tm-card tm-info k"><h3>Where the scans live</h3><p>The app keeps the tick, the date and who checked. The scan itself stays in the locked folder.</p>'+(STORE&&STORE.folder?'<p><a class="tm-btn sm" href="'+E(STORE.folder)+'" target="_blank" rel="noopener">Open the folder ↗</a></p>':'')+'</div></div></div>';
+    return '<li><span style="flex:none;width:92px">'+cell(v,x[0])+'</span><span><b>'+x[1]+'</b><small>'+(st.s==='ok'?(st.auto?'Deputy holds a number':'on file since '+dm(st.at)+(st.by?' · ticked by '+E(st.by):''))+(st.ends?' · ends '+dm(st.ends)+' '+E(st.ends.slice(0,4)):''):st.s==='ex'?'ends '+dm(st.ends)+' '+E(st.ends.slice(0,4))+' · check again before then':st.s==='ask'?'asked on '+dm(st.at):st.s==='no'?'missing':'not recorded yet')+'</small></span></li>';}).join('')+'</ul></div></div>'+
+    '<div><div class="tm-card tm-info k"><h3>Where the scans live</h3><p>The app keeps the tick, the date and who checked. The scan itself stays in the locked folder.</p>'+(STORE&&okUrl(STORE.folder)?'<p><a class="tm-btn sm" href="'+E(okUrl(STORE.folder))+'" target="_blank" rel="noopener">Open the folder ↗</a></p>':'')+'</div></div></div>';
 }
 function pOnboarding(v){
   var o=onbOf(v),rec=(STORE&&STORE.onb[v.id])||null,off=rec&&rec.on===0;
   return waitNote('The ticks')+'<div class="tm-ph" style="margin-bottom:10px"><span class="tm-sub"><b style="color:var(--txt)">'+o.d+' of '+o.n+' done.</b> '+(o.cur?'Now: '+E(o.cur.s.t)+'.':'Every step is finished.')+' A line that names a document ticks itself when the document is on file.</span>'+
     '<button class="tm-btn sm" data-a="onbset" data-id="'+E(v.id)+'" data-v="'+(off?1:0)+'">'+(off?'Put back on the Joining list':'Take off the Joining list')+'</button></div>'+
     '<div class="tm-wall">'+o.st.map(function(x,i){return '<div class="tm-card tm-bx"><h3><span class="tm-st"><span class="no" style="width:24px;height:24px;font-size:11px">'+(i+1)+'</span></span>'+E(x.s.t)+'<span class="tm-tag '+(x.d>=x.n?'new':'dim')+'">'+x.d+' / '+x.n+'</span></h3><ul class="tm-todo">'+x.s.it.map(function(it){var ok=itemDone(v,it),r=rec&&rec.done&&rec.done[it[0]];
-      return '<li class="'+(ok?'ok':'')+'"><button class="tm-k'+(ok?' ok':'')+'" data-a="onb" data-id="'+E(v.id)+'" data-k="'+E(it[0])+'" data-on="'+(ok?0:1)+'" aria-label="'+(ok?'Untick':'Tick')+'">'+(ok?ti('check'):'')+'</button><span style="flex:1">'+E(it[2])+(r?'<small style="display:block;font-size:10.5px;color:var(--dim)">'+dm(r.at)+' · '+E(r.by)+'</small>':'')+'</span><span class="tm-who '+it[1]+'">'+WHO[it[1]]+'</span></li>';}).join('')+'</ul></div>';}).join('')+'</div>';
+      return '<li class="'+(ok?'ok':'')+'"><button class="tm-k'+(ok?' ok':'')+'" data-a="onb" data-id="'+E(v.id)+'" data-k="'+E(it[0])+'" data-on="'+(ok?0:1)+'" aria-label="'+(ok?'Untick':'Tick')+'">'+(ok?ti('check'):'')+'</button><span style="flex:1">'+E(it[2])+(r?'<small style="display:block;font-size:10.5px;color:var(--dim)">'+dm(r.at)+' · '+E(r.by)+'</small>':'')+'</span><span class="tm-who '+E(it[1])+'">'+E(WHO[it[1]]||'')+'</span></li>';}).join('')+'</ul></div>';}).join('')+'</div>';
 }
 function pPerformance(v,d){
   var goals=(STORE&&STORE.goals[v.id])||[],notes=(STORE&&STORE.notes[v.id])||[],f=v.f;
@@ -691,7 +694,7 @@ function pPerformance(v,d){
       '<div style="display:flex;gap:8px;margin-top:10px"><input class="tm-in" id="tm-goal" maxlength="160" placeholder="A new goal, in one line"><button class="tm-btn" data-a="goaladd" data-id="'+E(v.id)+'">Add</button></div></div></div>'+
     '<div><div class="tm-card tm-bx"><h3>Talks and notes'+exTag()+'<button class="tm-btn sm" data-a="noteadd" data-id="'+E(v.id)+'">'+ti('plus')+'Add</button></h3>'+(notes.length?notes.map(noteHtml.bind(null,v)).join(''):'<p class="tm-empty">Nothing written yet. After a check-in talk, write two lines here so the next manager knows.</p>')+'</div>'+
     (d&&d.journal&&d.journal.length?'<div class="tm-card tm-bx"><h3>Journal in Deputy<span class="tm-tag dim">READ ONLY</span></h3>'+d.journal.slice(0,8).map(function(j){return '<div class="tm-nt" style="border-color:var(--line)">'+E(j.text)+'<small>'+E(j.date||'')+(j.cat?' · '+E(String(j.cat)):'')+'</small></div>';}).join('')+'</div>':'')+
-    (d&&d.training&&d.training.length?'<div class="tm-card tm-bx"><h3>Training in Deputy</h3><div class="tm-kv">'+d.training.map(function(t){return '<span>'+E(t.module)+'</span><b>'+(t.expires?(t.expires<today()?'<span style="color:var(--warn)">expired '+t.expires+'</span>':'to '+t.expires):t.date||'–')+'</b>';}).join('')+'</div></div>':'')+'</div></div>';
+    (d&&d.training&&d.training.length?'<div class="tm-card tm-bx"><h3>Training in Deputy</h3><div class="tm-kv">'+d.training.map(function(t){return '<span>'+E(t.module)+'</span><b>'+(t.expires?(t.expires<today()?'<span style="color:var(--warn)">expired '+E(t.expires)+'</span>':'to '+E(t.expires)):E(t.date||'–'))+'</b>';}).join('')+'</div></div>':'')+'</div></div>';
 }
 function pRecognition(v){
   var th=(STORE?STORE.thanks:[]).filter(function(x){return x.to===v.id;});
@@ -702,7 +705,7 @@ function secPerson(vs){
   var v=byId(T.pid);if(!v){T.sec='everyone';return secEveryone(vs);}
   var d=PROF[v.id]||null,o=onbOf(v),th=(STORE?STORE.thanks:[]).filter(function(x){return x.to===v.id;}).length;
   var tabs=[['overview','Overview',''],['shifts','Shifts and hours',''],['documents','Documents',docCount(v)+'/'+DOCS.length],['onboarding','Onboarding',o.d+'/'+o.n],['performance','Performance',''],['recognition','Recognition',th||'']];
-  var mob=d?d.mobile:v.p.mobile,tel=mob?String(mob).replace(/\s/g,''):'';
+  var mob=d?d.mobile:v.p.mobile,tel=telN(mob);
   var body=T.ptab==='shifts'?pShifts(v,d):T.ptab==='documents'?pDocuments(v):T.ptab==='onboarding'?pOnboarding(v):T.ptab==='performance'?pPerformance(v,d):T.ptab==='recognition'?pRecognition(v):pOverview(v,d);
   return '<p class="tm-crumb"><button data-a="sec" data-v="everyone">'+ti('left')+'</button><button data-a="sec" data-v="everyone">Everyone</button>'+(v.grp?'<span>›</span><span>'+v.grp+'</span>':'')+'<span>›</span><b>'+E(v.name)+'</b></p>'+
     '<div class="tm-card tm-hero tm-r-'+(v.rk||'x')+'">'+av(v)+'<div><h1>'+E(v.name)+'</h1><p>'+[v.job,v.ven&&v.grp!=='Kitchen'?v.ven:'',v.p.start?'started '+stDate(v.p.start)+' '+v.p.start.slice(0,4):''].filter(Boolean).map(E).join(' · ')+(v.isNew?' <span class="tm-tag new">NEW · '+weekNo(v).toUpperCase()+'</span>':'')+'</p></div>'+
@@ -758,7 +761,7 @@ function starterOpen(){
   var vs=all().filter(function(v){return !v.shared;}).sort(function(a,b){return (a.days==null?9e9:a.days)-(b.days==null?9e9:b.days);}),jn=joining(vs).map(function(v){return v.id;});
   win('New starter','<p class="tm-empty">A new person is added in Deputy first: La Cuadrilla only reads Deputy and never writes to it. Once they are in Deputy they show here, and you open their checklist.</p>'+
     '<p class="tm-lab">The newest people in Deputy</p><ul class="tm-ul">'+vs.slice(0,8).map(function(v){var on=jn.indexOf(v.id)>=0;
-      return '<li>'+av(v)+'<span><b>'+E(v.name)+'</b><small>'+(v.p.start?'started '+dm(v.p.start)+' '+v.p.start.slice(0,4):'no start date in Deputy')+'</small></span><button class="tm-btn sm" data-a="'+(on?'person':'onbstart')+'" data-id="'+E(v.id)+'" data-tab="onboarding">'+(on?'Open checklist':'Start checklist')+'</button></li>';}).join('')+'</ul>'+
+      return '<li>'+av(v)+'<span><b>'+E(v.name)+'</b><small>'+(v.p.start?'started '+dm(v.p.start)+' '+E(v.p.start.slice(0,4)):'no start date in Deputy')+'</small></span><button class="tm-btn sm" data-a="'+(on?'person':'onbstart')+'" data-id="'+E(v.id)+'" data-tab="onboarding">'+(on?'Open checklist':'Start checklist')+'</button></li>';}).join('')+'</ul>'+
     '<p class="tm-src">Not in the list yet? Add the person in Deputy, then tap the Team tab again to read the team afresh.</p>');
 }
 function stepsOpen(){

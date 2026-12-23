@@ -641,7 +641,7 @@ window.PLAN = {
   setWeek: function (p) { if (!p) return; if (p.plans) { P.has = true; for (var d in p.plans) P.plans[d] = p.plans[d]; } if (p.canPlan !== undefined) P.canPlan = !!p.canPlan; },
   paint: function () { try { paint(); } catch (e) { if (window.console) console.warn('plan', e); } },
   /* the station next to a shift on someone's own schedule */
-  tag: function (date) { try { var s = sentOf(date), m = s && meIn(s.areas[AREA]); return m ? '<button type="button" class="pl-tag" data-plday="' + date + '" aria-label="Your station: ' + esc(stName(m.st)) + '. Open the kitchen plan">' + esc(stName(m.st)) + '</button>' : ''; } catch (e) { return ''; } },
+  tag: function (date) { try { var s = sentOf(date), m = s && meIn(s.areas[AREA]); return m ? '<button type="button" class="pl-tag" data-plday="' + esc(date) + '" aria-label="Your station: ' + esc(stName(m.st)) + '. Open the kitchen plan">' + esc(stName(m.st)) + '</button>' : ''; } catch (e) { return ''; } },
   openDay: openDay,
   _: P, ST: ST
 };

@@ -15,7 +15,7 @@ var MONL=['January','February','March','April','May','June','July','August','Sep
 function dm(d){return +d.slice(8)+' '+MON[+d.slice(5,7)-1];}
 function dwm(d){var x=new Date(d+'T12:00:00Z');return DOW[(x.getUTCDay()+6)%7]+' '+dm(d);}
 function span(f,t){return f===t?dwm(f):(f.slice(0,7)===t.slice(0,7)?+f.slice(8)+' to '+dm(t):dm(f)+' to '+dm(t));}
-function hm(iso){return String(iso||'').slice(11,16);}
+function hm(iso){return String(iso||'').slice(11,16).replace(/[^\d:]/g,'');}
 function wkTxt(mon){return 'week of '+dm(mon);}
 function num(n){return (Math.round(n*100)/100).toString();}
 function plural(n,w){return n+' '+w+(n===1?'':'s');}
@@ -293,7 +293,7 @@ function builder(){
   if(p&&p.on){
     var seen=(p.seen||[]).length,all=seen+(p.wait||[]).length;
     el.innerHTML='<div class="ow-strip on"><div class="t"><b><span class="ow-dot"></span>The team sees La Cuadrilla\'s rota for this week</b>'+exTag()+
-      '<small>Version '+p.n+', published '+dwm(String(p.at).slice(0,10))+' at '+hm(p.at)+' by '+E(p.by)+'. Seen by '+seen+' of '+all+'.</small></div>'+
+      '<small>Version '+E(p.n)+', published '+dwm(String(p.at).slice(0,10))+' at '+hm(p.at)+' by '+E(p.by)+'. Seen by '+seen+' of '+all+'.</small></div>'+
       '<div class="a"><button class="btn" data-ow="pubwho">Who has seen it</button>'+((p.wait||[]).length?'<button class="btn" data-ow="pubremind">Remind the rest</button>':'')+
       '<button class="btn gold" data-ow="pubopen"'+(hasDraft?'':' disabled title="Open My draft to change the week"')+'>Publish changes</button></div></div>';
   }else{
@@ -319,7 +319,7 @@ function pubOpen(){
       '<label><input type="radio" name="ow-tell" value="'+(first1?'all':'changed')+'" checked>'+(first1?'Tell everyone on this week':'Tell only the people whose shifts change')+'</label>'+
       (first1?'':'<label><input type="radio" name="ow-tell" value="all">Tell everyone on this week</label>')+
       '<label><input type="radio" name="ow-tell" value="none">Publish quietly, no notification</label></div>'+
-    '<button class="btn gold ow-big" data-ow="pubgo">'+(first1?'Publish to the team':'Publish version '+((p.n||0)+1))+'</button>'+
+    '<button class="btn gold ow-big" data-ow="pubgo">'+(first1?'Publish to the team':'Publish version '+((+p.n||0)+1))+'</button>'+
     '<p class="note" style="text-align:left;margin:12px 2px 0">Each person is asked to tap Seen. You can take the week back at any time and the team sees Deputy\'s rota again.'+(first1?'':' <button class="ow-x" data-ow="puboff">Take this week back</button>')+'</p>');
 }
 function pubGo(btn){
@@ -347,7 +347,7 @@ function pubWho(){
   var mon=ROTAMON||monday(today()),p=pubOf(mon);if(!p||!p.on)return;
   var seen=(p.seen||[]).slice().sort(function(a,b){return a[1]<b[1]?1:-1;}),wait=p.wait||[];
   openSheet('Who has seen the rota',
-    '<p class="sheetp">Version '+p.n+' for the '+wkTxt(mon)+'.'+exTag()+'</p>'+
+    '<p class="sheetp">Version '+E(p.n)+' for the '+wkTxt(mon)+'.'+exTag()+'</p>'+
     '<div class="ow-nums"><div><b>'+seen.length+'</b><span>have tapped Seen</span></div><div><b>'+wait.length+'</b><span>not yet</span></div></div>'+
     (wait.length?'<h2 class="sec ns" style="margin-top:14px">Not yet</h2><ul class="ow-list">'+wait.map(function(w){return '<li><b>'+E(w)+'</b><span>waiting</span></li>';}).join('')+'</ul>':'')+
     (seen.length?'<h2 class="sec ns" style="margin-top:14px">Seen</h2><ul class="ow-list">'+seen.map(function(x){return '<li><b>'+E(x[0])+'</b><span>'+dwm(String(x[1]).slice(0,10))+' at '+hm(x[1])+'</span></li>';}).join('')+'</ul>':'')+
@@ -379,8 +379,8 @@ function paintSeen(){
     if(!el){el=document.createElement('div');el.className='ow-seenbox';var ref=v==='v-home'?$('eh-clock'):$('sc-seg');if(!ref)return;ref.parentNode.insertBefore(el,ref);}
     var ws=isEmp()||!atLeast('mgr')?seenWeeks():[];
     el.innerHTML=ws.map(function(w){var mon=w[0],p=w[1];
-      return '<div class="ow-seen"><div class="t">Your rota for the '+wkTxt(mon)+' is out'+(p.n>1?' (changed, version '+p.n+')':'')+exTag()+'<small>Have a look at your shifts, then tap Seen so your manager knows you have it.</small></div>'+
-        (v==='v-home'?'<button class="btn q" data-ow="seenlook" data-mon="'+mon+'">My shifts</button>':'')+'<button class="btn" data-ow="seen" data-mon="'+mon+'">Seen '+ic('check')+'</button></div>';}).join('');
+      return '<div class="ow-seen"><div class="t">Your rota for the '+wkTxt(mon)+' is out'+(p.n>1?' (changed, version '+E(p.n)+')':'')+exTag()+'<small>Have a look at your shifts, then tap Seen so your manager knows you have it.</small></div>'+
+        (v==='v-home'?'<button class="btn q" data-ow="seenlook" data-mon="'+E(mon)+'">My shifts</button>':'')+'<button class="btn" data-ow="seen" data-mon="'+E(mon)+'">Seen '+ic('check')+'</button></div>';}).join('');
   });
 }
 function seenTap(btn){
@@ -406,7 +406,7 @@ function clockCard(el,mine){
   var me=S.me,sh=clockShift(mine),now=Date.now();
   var where=function(s){return E(venueOf(s)+(s.area&&s.area.toLowerCase()!==venueOf(s).toLowerCase()?' · '+s.area:''));};
   var nx=mine.find(function(s){return Date.parse(s.start)>now&&s!==sh;})||null;
-  var nxTxt=nx?'Next shift '+eDay(nx.date)+', '+fmtT(nx.start)+' to '+fmtT(nx.end)+' at '+venueOf(nx):'Nothing else on the rota for you yet.';
+  var nxTxt=nx?'Next shift '+eDay(nx.date)+', '+fmtT(nx.start)+' to '+fmtT(nx.end)+' at '+E(venueOf(nx)):'Nothing else on the rota for you yet.';
   var locNote=sw().loc==='off'?'':(sw().loc==='must'?'Your phone checks that you are at the building. Only the distance is kept.':'Your distance from the building is noted when you clock. Nothing else is kept.');
   var h;
   if(!me){h='<div class="hk">Your clock</div><div class="hv sm">One moment…</div><div class="hs">Reading the clock.</div>';
@@ -419,7 +419,7 @@ function clockCard(el,mine){
   else if(me.onClock){
     h='<div class="hk"><span class="livedot"></span>On the clock'+(me.brk?'<span class="ow-brk">ON A BREAK</span>':'')+exTag()+'</div>'+
       '<div class="hv" id="ec-timer">'+(elapsed(me.since)||'On shift')+'</div>'+
-      '<div class="hs">Clocked in at '+hm(me.since)+(sh?' · '+where(sh)+'<br>Rostered until '+fmtT(sh.end):'')+(me.brkMins?'<br>Breaks so far: '+me.brkMins+' min':'')+'</div>'+
+      '<div class="hs">Clocked in at '+hm(me.since)+(sh?' · '+where(sh)+'<br>Rostered until '+fmtT(sh.end):'')+(me.brkMins?'<br>Breaks so far: '+E(me.brkMins)+' min':'')+'</div>'+
       '<div class="ow-cbtn">'+(me.brk?'<button data-ow="ck" data-op="be">'+ic('clock')+'<span>End the break</span></button>':'<button data-ow="ck" data-op="bs">'+ic('moon')+'<span>Start a break</span></button>')+
       '<button class="main" data-ow="ck" data-op="out">'+ic('check')+'<span>Clock out</span></button></div>';
   }else{
@@ -430,7 +430,7 @@ function clockCard(el,mine){
         '<div class="ow-cbtn"><button class="main" data-ow="still" data-a="back">'+ic('clock')+'<span>I was still working</span></button></div>';
     }else if(done&&Date.now()-Date.parse(done.end)<6*3600e3){
       h='<div class="hk">Today'+exTag()+'</div><div class="hv sm">Done for today</div>'+
-        '<div class="hs">Clocked out at '+hm(done.end)+' · '+num(done.hours)+' h'+(done.breakMins?' after '+done.breakMins+' min of breaks':'')+'<br>'+nxTxt+'</div>'+
+        '<div class="hs">Clocked out at '+hm(done.end)+' · '+num(done.hours)+' h'+(done.breakMins?' after '+E(done.breakMins)+' min of breaks':'')+'<br>'+nxTxt+'</div>'+
         '<button type="button" class="ecnb add" data-ow="cknote">'+ic('pen')+'<span>Add a few words for the manager</span></button>';
     }else if(sh){
       var started=Date.parse(sh.start)<=now,over=Date.parse(sh.end)<=now;
@@ -546,8 +546,8 @@ function kioskList(){
   var el=$('owk-list');if(!el)return;
   if(!S.kiosk){el.innerHTML='<p class="note" style="text-align:left;margin:6px">'+(S.kioskErr?E(S.kioskErr):'Reading today\'s rota…')+'</p>';return;}
   var q=K.q.trim().toLowerCase(),ps=S.kiosk.people.filter(function(p){return !q||p.n.toLowerCase().indexOf(q)>=0;});
-  var card=function(p){var st=p.st==='in'?(p.since?'In since '+E(p.since):'On the clock'):p.st==='brk'?'On a break':(p.s?'Shift '+p.s+' to '+p.e:'Not on today\'s rota');
-    return '<button class="owk-p '+(p.st==='out'?'':'k-'+p.st)+'" data-ow="kp" data-id="'+p.id+'"><span class="av">'+E(ini(p.n))+'</span><span><b>'+E(p.n)+'</b><small>'+st+'</small></span></button>';};
+  var card=function(p){var st=p.st==='in'?(p.since?'In since '+E(p.since):'On the clock'):p.st==='brk'?'On a break':(p.s?'Shift '+E(p.s)+' to '+E(p.e):'Not on today\'s rota');
+    return '<button class="owk-p '+(p.st==='out'?'':'k-'+E(p.st))+'" data-ow="kp" data-id="'+E(p.id)+'"><span class="av">'+E(ini(p.n))+'</span><span><b>'+E(p.n)+'</b><small>'+st+'</small></span></button>';};
   var on=ps.filter(function(p){return p.st!=='out';}),due=ps.filter(function(p){return p.st==='out'&&!p.x;}),rest=ps.filter(function(p){return p.st==='out'&&p.x;});
   el.innerHTML=(on.length?'<div class="owk-h">On the clock now · '+on.length+'</div><div class="owk-grid">'+on.map(card).join('')+'</div>':'')+
     (due.length?'<div class="owk-h">On today\'s rota</div><div class="owk-grid">'+due.map(card).join('')+'</div>':'')+
@@ -566,7 +566,7 @@ function kioskWin(){
     if(!st.onClock)acts='<button class="btn gold" data-ow="kdo" data-step="in">Clock in</button>';
     else if(st.brk)acts='<button class="btn gold" data-ow="kdo" data-step="be">End my break</button><button class="btn" data-ow="kdo" data-step="out">Clock out</button>';
     else acts='<button class="btn gold" data-ow="kdo" data-step="out">Clock out</button><button class="btn" data-ow="kdo" data-step="bs">Start a break</button>';
-    w.innerHTML='<div class="owk-win"><div class="owk-card"><h2>Hola '+E(first(p.n))+'</h2><p>'+(st.onClock?'On the clock since '+hm(st.since)+(st.brk?', on a break now.':'.'):(p.s?'Your shift is '+p.s+' to '+p.e+'.':'You are not on today\'s rota.'))+'</p><p class="err">'+E(K.msg)+'</p><div class="owk-acts">'+acts+'<button class="btn" data-ow="kback">Cancel</button></div></div></div>';
+    w.innerHTML='<div class="owk-win"><div class="owk-card"><h2>Hola '+E(first(p.n))+'</h2><p>'+(st.onClock?'On the clock since '+hm(st.since)+(st.brk?', on a break now.':'.'):(p.s?'Your shift is '+E(p.s)+' to '+E(p.e)+'.':'You are not on today\'s rota.'))+'</p><p class="err">'+E(K.msg)+'</p><div class="owk-acts">'+acts+'<button class="btn" data-ow="kback">Cancel</button></div></div></div>';
   }
 }
 function kioskTap(e){
@@ -590,19 +590,19 @@ function chip(t){return t&&Number(t.id)>=9000000000?'<button type="button" class
 function ckDate(id){var n=('000000'+Math.floor((Number(id)-9000000000)/1000)).slice(-6);return '20'+n.slice(0,2)+'-'+n.slice(2,4)+'-'+n.slice(4,6);}
 var HK={q:'Asked "Are you still working?"',y:'Answered: yes, still working',n:'Answered: clock me out',z:'No answer, clocked off',r:'Said "I was still working", back on the clock'};
 function ckInfo(b){
-  var id=Number(b.dataset.id),date=isLive()?ckDate(id):today(),far=function(m){return m==null?'':' · '+(m>=1000?(Math.round(m/100)/10)+' km':m+' m')+' from the building';};
+  var id=Number(b.dataset.id),date=isLive()?ckDate(id):today(),far=function(m){return m==null?'':' · '+(m>=1000?(Math.round(m/100)/10)+' km':E(m)+' m')+' from the building';};
   openSheet('The clock record','<p class="sheetp">Reading…</p>');
   get('clock',{date:date}).then(function(list){
     var r=(list||[]).filter(function(x){return Number(x.id)===id;})[0];
     if(!r){$('xm-body').innerHTML='<p class="sheetp">This record is no longer there.</p>';return;}
     var src=r.src==='k'?'on the tablet at the door':r.src==='m'?'added by hand'+(r.by?' by '+E(r.by):''):'on their phone';
     var rows=[[r['in'],'Clocked in '+src+far(r.di)]];
-    (r.hist||[]).forEach(function(x){rows.push([x.at,x.k==='z'&&r.out?'No answer in time. Clocked off from '+hm(r.out):(HK[x.k]||x.k)+far(x.m)]);});
+    (r.hist||[]).forEach(function(x){rows.push([x.at,x.k==='z'&&r.out?'No answer in time. Clocked off from '+hm(r.out):(HK[x.k]||E(x.k))+far(x.m)]);});
     if(r.out&&!r.na)rows.push([r.out,r.au?'Closed by the 04:00 rule':'Clocked out'+far(r['do'])]);
     rows.sort(function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:0;});
     $('xm-body').innerHTML='<p class="sheetp"><b>'+E(r.emp)+'</b>'+exTag()+' · '+dwm(date)+(r.end?' · rostered until '+hm(r.end):'')+(r.ns?' · no shift on the rota':'')+'</p>'+
       '<ul class="ow-hist">'+rows.map(function(x){return '<li><b>'+hm(x[0])+'</b><span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
-      (r.brk?'<p class="sheetp">Breaks: '+r.brk+' min.</p>':'')+
+      (r.brk?'<p class="sheetp">Breaks: '+E(r.brk)+' min.</p>':'')+
       '<p class="note" style="text-align:left;margin:12px 2px 0">Kept in La Cuadrilla only. To correct the times, close this and use the sheet\'s own edit. '+
       (atLeast('super')?'<button class="ow-x" data-ow="ckvoid" data-id="'+id+'">Remove this record</button>':'')+'</p>';
   }).catch(function(e){$('xm-body').innerHTML='<p class="sheetp">'+E(String(e&&e.message||e))+'</p>';});
@@ -616,7 +616,7 @@ function addTime(){
   var d=($('t-date')&&$('t-date').value)||today();
   namesList().then(function(list){
     openSheet('Add a time by hand','<p class="sheetp">For somebody who forgot to clock. It is kept in La Cuadrilla with your name on it, and waits for approval like any other.</p>'+
-      '<div class="ow-form"><label for="ow-at-who">Who</label><select id="ow-at-who">'+list.map(function(x){return '<option value="'+x[0]+'">'+E(x[1])+'</option>';}).join('')+'</select>'+
+      '<div class="ow-form"><label for="ow-at-who">Who</label><select id="ow-at-who">'+list.map(function(x){return '<option value="'+E(x[0])+'">'+E(x[1])+'</option>';}).join('')+'</select>'+
       '<label for="ow-at-d">Day</label><input type="date" id="ow-at-d" value="'+d+'" max="'+today()+'">'+
       '<div class="ow-two"><div><label for="ow-at-in">In</label><input type="time" id="ow-at-in" value="17:00"></div><div><label for="ow-at-out">Out</label><input type="time" id="ow-at-out" value="23:00"></div></div>'+
       '<label for="ow-at-br">Break, in minutes</label><input type="number" id="ow-at-br" inputmode="numeric" min="0" max="600" value="0"></div>'+
@@ -664,9 +664,9 @@ function mineCard(){
   var rows=list.map(function(x){
     var can=(x.s==='p'||(x.s==='a'&&x.f>t));
     return '<div class="ow-hrow"><div>'+span(x.f,x.t)+'<div class="w">'+(x.k==='u'?'Unpaid':'Holiday')+', '+(x.h!=null&&b.m==='h'?num(x.h)+' h':plural(+x.n,'day'))+(x.note?' · “'+E(x.note)+'”':'')+(x.s==='d'&&x.re?' · '+E(x.re):'')+'</div></div>'+
-      '<div class="r">'+(can?'<button class="ow-x" data-ow="hcancel" data-id="'+x.id+'">Cancel</button>':'')+'<span class="ow-tag '+x.s+'">'+TAG[x.s]+'</span></div></div>';}).join('');
+      '<div class="r">'+(can?'<button class="ow-x" data-ow="hcancel" data-id="'+E(x.id)+'">Cancel</button>':'')+'<span class="ow-tag '+E(x.s)+'">'+(TAG[x.s]||'')+'</span></div></div>';}).join('');
   el.innerHTML=head+bal+'<button class="btn gold ow-big" data-ow="hask">Ask for time off</button>'+rows+
-    '<p class="note" style="text-align:left;margin:12px 2px 0">Leave year '+dm(yr.from)+' '+yr.from.slice(0,4)+' to '+dm(yr.to)+' '+yr.to.slice(0,4)+'. '+(b.wait?plural(b.wait,'day')+' waiting for an answer. ':'')+nextTxt(b)+'Asked for, decided and counted in La Cuadrilla.</p></div>';
+    '<p class="note" style="text-align:left;margin:12px 2px 0">Leave year '+dm(yr.from)+' '+E(yr.from.slice(0,4))+' to '+dm(yr.to)+' '+E(yr.to.slice(0,4))+'. '+(b.wait?plural(b.wait,'day')+' waiting for an answer. ':'')+nextTxt(b)+'Asked for, decided and counted in La Cuadrilla.</p></div>';
 }
 function askOpen(){
   var t=today();S.askKind='h';
@@ -720,29 +720,29 @@ function holHtml(){
       var b=(d.bal||{})[x.e]||{},hours=b.m==='h';
       var clash=d.list.filter(function(o){return o.id!==x.id&&o.s==='a'&&o.f<=x.t&&o.t>=x.f;}).map(function(o){return first(o.who);})
         .concat((d.dep||[]).filter(function(o){return o.s==='approved'&&o.f<=x.t&&o.t>=x.f&&o.e!==x.e;}).map(function(o){return first(o.who);}));
-      return '<div class="owh-req" data-id="'+x.id+'"><div class="h"><b>'+E(x.who)+exTag()+'</b><span>asked '+dm(String(x.ts).slice(0,10))+'</span></div>'+
+      return '<div class="owh-req" data-id="'+E(x.id)+'"><div class="h"><b>'+E(x.who)+exTag()+'</b><span>asked '+dm(String(x.ts).slice(0,10))+'</span></div>'+
         '<div class="d">'+span(x.f,x.t)+'</div>'+
         '<div class="m">'+(x.k==='u'?'Unpaid time off':'Holiday, paid')+(x.note?' · “'+E(x.note)+'”':'')+'<br>'+
         (x.k==='h'?(x.f>yr.to?'Falls in the next leave year, which starts '+dm(addDays(yr.to,1))+' '+addDays(yr.to,1).slice(0,4):b.set?(hours?'Has '+num(b.left==null?0:b.left)+' h left of '+num(b.all==null?0:b.all)+' built up':'Has '+num(b.left)+' days left of '+num(b.all)):'No allowance set for '+E(first(x.who))+' yet'):'Does not count against the allowance')+
         (clash.length?'<br>Also away then: '+E(clash.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')):'<br>Nobody else is away on those days')+'</div>'+
-        '<div class="f">'+(x.k==='h'?(hours?'<label for="oh-h-'+x.id+'">Hours of holiday pay</label><input id="oh-h-'+x.id+'" inputmode="decimal" placeholder="0">':'<label for="oh-n-'+x.id+'">Counts as days</label><input id="oh-n-'+x.id+'" inputmode="decimal" value="'+x.n+'">'):'')+
-        '<span style="flex:1"></span><button class="btn" data-ow="hdec" data-ok="0" data-id="'+x.id+'">Decline</button><button class="btn gold" data-ow="hdec" data-ok="1" data-id="'+x.id+'">Approve</button></div></div>';}).join('')
+        '<div class="f">'+(x.k==='h'?(hours?'<label for="oh-h-'+E(x.id)+'">Hours of holiday pay</label><input id="oh-h-'+E(x.id)+'" inputmode="decimal" placeholder="0">':'<label for="oh-n-'+E(x.id)+'">Counts as days</label><input id="oh-n-'+E(x.id)+'" inputmode="decimal" value="'+E(x.n)+'">'):'')+
+        '<span style="flex:1"></span><button class="btn" data-ow="hdec" data-ok="0" data-id="'+E(x.id)+'">Decline</button><button class="btn gold" data-ow="hdec" data-ok="1" data-id="'+E(x.id)+'">Approve</button></div></div>';}).join('')
       :'<div class="owh-req"><div class="m">Nothing is waiting. New requests land here and you get a notification.</div></div>';
     body+='<button class="btn" data-ow="hadd" style="margin-top:6px">Book time off for somebody</button>';
   }else if(H.tab==='cal'){
     body=calHtml(d,t);
   }else{
     var rows=(d.names||[]).map(function(n){var b=d.bal[n[0]]||{};
-      if(!b.set)return '<tr class="ns"><td><b>'+E(n[1])+'</b></td><td colspan="5" style="text-align:left">No allowance set'+(b.taken||b.booked?' · '+num(b.taken+b.booked)+' days off this year':'')+'</td><td><button class="btn" data-ow="hallow" data-id="'+n[0]+'">Set</button></td></tr>';
+      if(!b.set)return '<tr class="ns"><td><b>'+E(n[1])+'</b></td><td colspan="5" style="text-align:left">No allowance set'+(b.taken||b.booked?' · '+num(b.taken+b.booked)+' days off this year':'')+'</td><td><button class="btn" data-ow="hallow" data-id="'+E(n[0])+'">Set</button></td></tr>';
       var h=b.m==='h';
       return '<tr><td><b>'+E(n[1])+'</b><small>'+(h?'builds up with hours worked':'days a year')+(b.note?' · '+E(b.note):'')+'</small></td>'+
         '<td>'+(h?(b.built==null?'…':num(b.built)+' h'):num(b.days))+'</td><td>'+(b.open?(b.open>0?'+':'')+num(b.open):'0')+'</td><td>'+unitTxt(b,b.taken)+(b.dep?'<small>'+num(b.dep)+' in Deputy</small>':'')+'</td><td>'+unitTxt(b,b.booked)+(b.next||b.nextWait?'<small>next year: '+(b.next?unitTxt(b,b.next):'')+(b.next&&b.nextWait?', ':'')+(b.nextWait?num(b.nextWait)+' waiting':'')+'</small>':'')+'</td>'+
-        '<td><b>'+(b.left==null?'…':unitTxt(b,b.left))+'</b></td><td><button class="btn" data-ow="hallow" data-id="'+n[0]+'">Change</button></td></tr>';}).join('');
+        '<td><b>'+(b.left==null?'…':unitTxt(b,b.left))+'</b></td><td><button class="btn" data-ow="hallow" data-id="'+E(n[0])+'">Change</button></td></tr>';}).join('');
     body='<div class="owh-wrap"><table class="owh-t"><thead><tr><th>Person</th><th>Allowance</th><th>Brought in</th><th>Taken</th><th>Booked</th><th>Left</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       (d.left?'<p class="note" style="text-align:left;margin:10px 2px 0">Still adding up hours worked earlier this year ('+plural(d.left,'month')+' to go). Open this page again in a minute.</p>':'')+
       '<p class="note" style="text-align:left;margin:10px 2px 0">Days a year: you set the number (28 is the legal minimum for five days a week, less pro rata). Builds up with hours worked: 12.07% of the hours on the timesheets this leave year, the rule for irregular hours. Taken includes approved holiday still held in Deputy.</p>';
   }
-  return '<div class="owh"><h2>Holiday</h2><p class="sub">Leave year '+dm(yr.from)+' '+yr.from.slice(0,4)+' to '+dm(yr.to)+' '+yr.to.slice(0,4)+'. Asked for, decided and counted in La Cuadrilla. Nothing is written to Deputy.</p>'+tabs+body+'</div>';
+  return '<div class="owh"><h2>Holiday</h2><p class="sub">Leave year '+dm(yr.from)+' '+E(yr.from.slice(0,4))+' to '+dm(yr.to)+' '+E(yr.to.slice(0,4))+'. Asked for, decided and counted in La Cuadrilla. Nothing is written to Deputy.</p>'+tabs+body+'</div>';
 }
 function calHtml(d,t){
   var from=monday(t),days=[],i;for(i=0;i<56;i++)days.push(addDays(from,i));
@@ -770,7 +770,7 @@ function decide(btn){
 }
 function addOpen(){
   var t=today();S.askKind='h';
-  openSheet('Book time off for somebody','<div class="ow-form"><label for="ow-aw">Who</label><select id="ow-aw">'+(S.hol.names||[]).map(function(x){return '<option value="'+x[0]+'">'+E(x[1])+'</option>';}).join('')+'</select>'+
+  openSheet('Book time off for somebody','<div class="ow-form"><label for="ow-aw">Who</label><select id="ow-aw">'+(S.hol.names||[]).map(function(x){return '<option value="'+E(x[0])+'">'+E(x[1])+'</option>';}).join('')+'</select>'+
     '<label>What kind</label><div class="ow-kind"><button type="button" data-ow="hkind" data-k="h" aria-pressed="true">Holiday, paid</button><button type="button" data-ow="hkind" data-k="u" aria-pressed="false">Unpaid time off</button></div>'+
     '<div class="ow-two"><div><label for="ow-hf">First day off</label><input type="date" id="ow-hf" value="'+t+'"></div><div><label for="ow-ht">Last day off</label><input type="date" id="ow-ht" value="'+t+'"></div></div>'+
     '<div class="ow-two"><div><label for="ow-ad">Counts as days (blank: worked out)</label><input id="ow-ad" inputmode="decimal"></div><div><label for="ow-ah">Hours of holiday pay (if by the hour)</label><input id="ow-ah" inputmode="decimal"></div></div>'+
@@ -784,9 +784,9 @@ function addGo(btn){
 function allowOpen(eid){
   var b=(S.hol.bal||{})[eid]||{},nm=nameOf(eid);S.allowM=b.set?b.m:'d';S.allowE=eid;
   openSheet('Holiday allowance: '+nm,'<div class="ow-form"><label>How their holiday is worked out</label><div class="ow-kind"><button type="button" data-ow="hmode" data-k="d" aria-pressed="'+(S.allowM==='d')+'">Days a year</button><button type="button" data-ow="hmode" data-k="h" aria-pressed="'+(S.allowM==='h')+'">Builds up with hours worked</button></div>'+
-    '<div id="ow-al-d"'+(S.allowM==='h'?' hidden':'')+'><label for="ow-ald">Days this leave year</label><input id="ow-ald" inputmode="decimal" value="'+(b.set&&b.m==='d'?b.days:(S.hol.cfg||{}).days||28)+'"></div>'+
+    '<div id="ow-al-d"'+(S.allowM==='h'?' hidden':'')+'><label for="ow-ald">Days this leave year</label><input id="ow-ald" inputmode="decimal" value="'+E(b.set&&b.m==='d'?b.days:(S.hol.cfg||{}).days||28)+'"></div>'+
     '<p class="sheetp" id="ow-al-h" style="color:var(--dim)"'+(S.allowM==='h'?'':' hidden')+'>12.07% of the hours on their timesheets this leave year, counted in hours. This is the rule for people on irregular hours.</p>'+
-    '<label for="ow-alo">Brought in (+) or already used elsewhere (−), in '+(S.allowM==='h'?'hours':'days')+'</label><input id="ow-alo" inputmode="decimal" value="'+(b.open||0)+'">'+
+    '<label for="ow-alo">Brought in (+) or already used elsewhere (−), in '+(S.allowM==='h'?'hours':'days')+'</label><input id="ow-alo" inputmode="decimal" value="'+E(b.open||0)+'">'+
     '<label for="ow-aln">Note (optional)</label><input type="text" id="ow-aln" maxlength="80" value="'+E(b.note||'')+'"></div>'+
     '<button class="btn gold ow-big" style="margin-top:16px" data-ow="hallowgo">Save</button>'+(b.set?'<p class="note" style="text-align:left;margin:12px 2px 0"><button class="ow-x" data-ow="hallowclear">Remove the allowance</button></p>':''));
 }
@@ -832,7 +832,7 @@ function settings(body){
     return;}
   var c=ST.cfg,sg=function(k,opts,val){return '<div class="seg" role="group">'+opts.map(function(o){return '<button data-ow="set" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+o[1]+'</button>';}).join('')+'</div>';};
   var row=function(lb,small,ctl){return '<div class="msrow"><span class="lb">'+lb+'<small>'+small+'</small></span>'+ctl+'</div>';};
-  var who=c.clock.mode==='some'?'<div class="ows-who" aria-label="Who clocks here">'+(ST.names||[]).map(function(n){return '<button data-ow="setwho" data-id="'+n[0]+'" aria-pressed="'+(c.clock.who.indexOf(+n[0])>=0)+'">'+E(n[1])+'</button>';}).join('')+'</div>':'';
+  var who=c.clock.mode==='some'?'<div class="ows-who" aria-label="Who clocks here">'+(ST.names||[]).map(function(n){return '<button data-ow="setwho" data-id="'+E(n[0])+'" aria-pressed="'+(c.clock.who.indexOf(+n[0])>=0)+'">'+E(n[1])+'</button>';}).join('')+'</div>':'';
   var st=ST.store||{main:0,clock:0,clockDays:0,max:500};
   body.innerHTML='<div class="ows">'+
     '<div class="card mscard"><div class="mshd">The rota'+exTag()+'</div>'+
@@ -840,19 +840,19 @@ function settings(body){
     '<div class="card mscard"><div class="mshd">The clock</div>'+
       row('Who clocks in and out in La Cuadrilla','Start with two or three people. Everybody else keeps using Deputy\'s app, and both show together in Times.',sg('clock.mode',[['off','Nobody'],['some','Named people'],['all','Everyone']],c.clock.mode))+who+
       row('Check where the phone is','Note it: the distance from the building is kept beside the clock-in. Must be here: a phone further away cannot clock. Only the distance in metres is kept, never the position.',sg('loc.mode',[['off','Off'],['note','Note it'],['must','Must be here']],c.loc.mode))+
-      row('Where the building is',(c.loc.lat?'Set. Within '+c.loc.r+' m counts as here.':'Not set yet. Stand at the venue and tap the button.'),'<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-r" inputmode="numeric" style="width:64px" value="'+c.loc.r+'" aria-label="Metres that count as here"><i>m</i></span><button class="btn" data-ow="sethere">Use where I am now</button></span>')+
-      row('Earliest clock-in before a shift','Somebody who tries earlier is told from when they can. 0 lets people clock in at any time.','<span class="msin"><input id="ows-early" inputmode="numeric" style="width:64px" value="'+c.early+'" aria-label="Minutes before the shift"><i>min</i></span>')+
+      row('Where the building is',(c.loc.lat?'Set. Within '+E(c.loc.r)+' m counts as here.':'Not set yet. Stand at the venue and tap the button.'),'<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-r" inputmode="numeric" style="width:64px" value="'+E(c.loc.r)+'" aria-label="Metres that count as here"><i>m</i></span><button class="btn" data-ow="sethere">Use where I am now</button></span>')+
+      row('Earliest clock-in before a shift','Somebody who tries earlier is told from when they can. 0 lets people clock in at any time.','<span class="msin"><input id="ows-early" inputmode="numeric" style="width:64px" value="'+E(c.early)+'" aria-label="Minutes before the shift"><i>min</i></span>')+
       row('Ask "Are you still working?"','Somebody still on the clock after their shift has ended gets a notification. Yes keeps them on. With no answer in 5 minutes they are clocked off from the minute of the question, the sheet is marked for you in Times, and they have an hour to say they were still working.',sg('still.on',[[0,'Off'],[1,'On']],c.still.on))+
-      row('When to ask','Minutes after the rostered end for the first question, and minutes after a Yes before asking again.','<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-safter" inputmode="numeric" style="width:56px" value="'+c.still.after+'" aria-label="Minutes after the shift ends"><i>min</i></span><span class="msin"><input id="ows-sagain" inputmode="numeric" style="width:56px" value="'+c.still.again+'" aria-label="Minutes before asking again"><i>min</i></span></span>')+
+      row('When to ask','Minutes after the rostered end for the first question, and minutes after a Yes before asking again.','<span style="display:flex;gap:6px;align-items:center"><span class="msin"><input id="ows-safter" inputmode="numeric" style="width:56px" value="'+E(c.still.after)+'" aria-label="Minutes after the shift ends"><i>min</i></span><span class="msin"><input id="ows-sagain" inputmode="numeric" style="width:56px" value="'+E(c.still.again)+'" aria-label="Minutes before asking again"><i>min</i></span></span>')+
       row('The tablet at the door','Open this on the tablet by the door. People tap their name and type their own four-number PIN.','<button class="btn" data-ow="kiosk">Open the clock screen</button>')+
       row('Shifts left on the clock','Closed at 04:00 the next morning and marked, as in Times today.','<span class="chip">04:00</span>')+'</div>'+
     '<div class="card mscard"><div class="mshd">Holiday</div>'+
       row('Holiday asked for, decided and counted in La Cuadrilla','Off: requests go the way they do today. On: the team asks from their phone, you decide in Team, Holiday, and each person sees what they have left.',sg('hol',[[0,'Off'],[1,'On']],c.hol))+
       row('The leave year starts in','Everybody\'s count starts again on the first of this month.','<select id="ows-year" style="min-height:42px">'+MONL.map(function(m,i){return '<option value="'+(i+1)+'"'+(c.year===i+1?' selected':'')+'>'+m+'</option>';}).join('')+'</select>')+
-      row('Days a year for somebody new','The number offered when you set a person\'s allowance. 28 is the legal minimum for five days a week.','<span class="msin"><input id="ows-days" inputmode="decimal" style="width:64px" value="'+c.days+'" aria-label="Days a year"><i>days</i></span>')+'</div>'+
+      row('Days a year for somebody new','The number offered when you set a person\'s allowance. 28 is the legal minimum for five days a week.','<span class="msin"><input id="ows-days" inputmode="decimal" style="width:64px" value="'+E(c.days)+'" aria-label="Days a year"><i>days</i></span>')+'</div>'+
     '<div class="card mscard"><div class="mshd">Where it is kept</div>'+
-      row('Clock records','Kept inside La Cuadrilla, apart from everything else. '+st.clockDays+' days of records so far.','<span><b>'+st.clock+' of '+st.max+' KB</b><div class="ows-meter"><i style="width:'+Math.min(100,Math.round(st.clock/st.max*100))+'%"></i></div></span>')+
-      row('Everything else','Rota drafts, published weeks, plans, notes, holiday.','<span><b>'+st.main+' of '+st.max+' KB</b><div class="ows-meter"><i style="width:'+Math.min(100,Math.round(st.main/st.max*100))+'%"></i></div></span>')+
+      row('Clock records','Kept inside La Cuadrilla, apart from everything else. '+E(st.clockDays)+' days of records so far.','<span><b>'+E(st.clock)+' of '+E(st.max)+' KB</b><div class="ows-meter"><i style="width:'+Math.min(100,Math.round(st.clock/st.max*100))+'%"></i></div></span>')+
+      row('Everything else','Rota drafts, published weeks, plans, notes, holiday.','<span><b>'+E(st.main)+' of '+E(st.max)+' KB</b><div class="ows-meter"><i style="width:'+Math.min(100,Math.round(st.main/st.max*100))+'%"></i></div></span>')+
       '<p class="note" style="text-align:left;margin:10px 2px 0">Nothing on this page writes to Deputy. Turning a switch off puts that part back on Deputy at once; what was recorded here stays here.</p></div></div>';
 }
 function setSave(patch,msg){
