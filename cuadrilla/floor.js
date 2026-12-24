@@ -11,7 +11,7 @@
 var AREA = 'floor';
 var ST = {
   mgr: { label: 'Manager', col: 'var(--txt)' }, host: { label: 'Host', col: '#EA4335' },
-  /* the five Cocina sections and their tables, as Lucian gave them on 21 Dec 2026 (table names as in SevenRooms) */
+  /* the five Cocina sections and their tables, as the manager gave them on 21 Dec 2026 (table names as in SevenRooms) */
   s1: { label: 'Section 1', hint: '39\u201342, R6\u201310, 3', tables: '39 to 42, R6 to R10 and table 3', col: '#3B5FBF' },
   s2: { label: 'Section 2', hint: '1, 2, 31\u201338', tables: 'tables 1 and 2, and 31 to 38', col: '#2E7D4F' },
   s3: { label: 'Section 3', hint: 'Outside, P1\u201310', where: 'outside', tables: 'P1 to P5 on the terrace and P6 to P10 on the sidewalk', col: '#B07A00' },
@@ -178,7 +178,7 @@ function meIn(a) { if (!a) return null; for (var i = 0; i < a.people.length; i++
 
 
 /* ========== the room: Cocina seen from above, drawn by hand ==========
-   Table positions follow the SevenRooms floorplan (Lucian's picture of 21 Dec 2026); it is a sketch, not a measured plan.
+   Table positions follow the SevenRooms floorplan (the manager's picture of 21 Dec 2026); it is a sketch, not a measured plan.
    Uses rough.js like the kitchen drawing, loaded only when a drawing is shown. */
 var INK = '#17130F', RED = '#C8102E', BLUE = '#3B5FBF', PENCIL = '#8B8476', NS = 'http://www.w3.org/2000/svg';
 var MK = 0.62, MOX = 858, MOY = 318, MW = 592, MH = 380;
@@ -293,7 +293,7 @@ function renderMap(c, a, o) {
   c.svg.setAttribute('aria-label', 'Cocina from above. ' + said + '.');
 }
 /* ========== the second room: Cinco, downstairs ==========
-   Table names and positions follow the Square floor plan of Cinco (Lucian's picture and walkthrough of 21 Dec 2026):
+   Table names and positions follow the Square floor plan of Cinco (the manager's picture and walkthrough of 21 Dec 2026):
    K is one square table for up to eight; L1 to L3 are tables of two; the way in is between L3 and M1; M1 to M4 is the high counter
    along the wall; M5 to M7 is standing at the bar; L4, L5, L7 are low tables of two and L6 a low table of four; L8 and L9 are round
    high tables of two against the wall. The fireplace is where his photographs show it. A sketch, not a measured room. */
@@ -957,7 +957,7 @@ window.FOH = {
   },
   paint: function () { try { paint(); } catch (e) { if (window.console) console.warn('foh', e); } },
   /* the section next to a shift on someone's own schedule */
-  tag: function (date) { try { var s = sentOf(date), m = s && meIn(s.areas[AREA]); return m ? '<button type="button" class="pl-tag" data-flday="' + date + '" aria-label="Your place: ' + esc(stName(m.st)) + '. Open the floor plan">' + esc(stName(m.st)) + '</button>' : ''; } catch (e) { return ''; } },
+  tag: function (date) { try { var s = sentOf(date), m = s && meIn(s.areas[AREA]); return m ? '<button type="button" class="pl-tag" data-flday="' + esc(date) + '" aria-label="Your place: ' + esc(stName(m.st)) + '. Open the floor plan">' + esc(stName(m.st)) + '</button>' : ''; } catch (e) { return ''; } },
   openDay: openDay,
   _: F, ST: ST, DEF: DEF, sheetData: sheetData
 };

@@ -236,7 +236,7 @@ function moneyHtml(d, which, list) {
     var tg = m ? moneyTag(d, m) : null, pc = tg && /%$/.test(tg.t);
     return '<div class="td-stats">' +
       '<div class="td-s"><div class="k">Sales so far</div><div class="v" data-roll="td-sales">' + (m ? (m.sales != null ? gbp(m.sales) : '\u2014') : '\u2026') + '</div><div class="s">' + (m && m.sales == null ? 'add the Square key' : ml && ml.sales != null ? 'last ' + lw + ' ' + gbp(ml.sales) : 'from Square') + '</div></div>' +
-      '<div class="td-s"><div class="k">Labour</div><div class="v' + (pc && tg.c ? ' ' + tg.c : '') + '" data-roll="td-lab">' + (tg ? tg.t : m ? gbp(m.labour) : '\u2026') + '</div><div class="s">' + (m ? (pc ? gbp(m.labour) + ' \u00B7 target ' + m.target + '%' : 'target ' + m.target + '% of sales') : 'true cost') + '</div></div>' +
+      '<div class="td-s"><div class="k">Labour</div><div class="v' + (pc && tg.c ? ' ' + tg.c : '') + '" data-roll="td-lab">' + (tg ? esc(tg.t) : m ? gbp(m.labour) : '\u2026') + '</div><div class="s">' + (m ? (pc ? gbp(m.labour) + ' \u00B7 target ' + esc(m.target) + '%' : 'target ' + esc(m.target) + '% of sales') : 'true cost') + '</div></div>' +
       '<div class="td-s"><div class="k">Hours</div><div class="v" data-roll="td-hrs">' + (Math.round(hrs * 10) / 10) + '</div><div class="s">' + people(heads).toLowerCase() + '</div></div></div>';
   }
   if (!heads) return '';
@@ -327,7 +327,7 @@ function readyHtml(d, lead) {
   var live = rows.filter(function (r) { return !r.na; }), okN = live.filter(function (r) { return r.ok; }).length;
   return head(okN + ' of ' + live.length) + '<div class="td-rt">' + rows.map(function (r) {
     return '<div class="td-r' + (r.na ? ' na' : r.ok ? ' ok' : '') + '"><span class="tk">' + (r.ok && !r.na ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>' : '') + '</span>' +
-      '<b>' + r.t + '</b><span class="s">' + (r.ok && !r.na ? '<span class="sr" style="position:absolute;left:-9999px">Done: </span>' : '') + r.s + '</span>' +
+      '<b>' + r.t + '</b><span class="s">' + (r.ok && !r.na ? '<span class="sr" style="position:absolute;left:-9999px">Done: </span>' : '') + esc(r.s) + '</span>' +
       (r.b ? '<button type="button" class="btn" data-td="go" data-k="' + r.k + '" data-d="' + d + '" aria-label="' + esc(r.t + ' for ' + dayOf(d) + ': ' + r.b) + '">' + r.b + '</button>' : '') + '</div>';
   }).join('') + '</div>';
 }
