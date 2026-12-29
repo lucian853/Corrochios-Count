@@ -289,7 +289,7 @@ const IHRS=[10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2];
 const ISTEPS={sales:[1,100,500,1000,2000,2750],staff:[.05,3,8,13,18,23],perhead:[1,15,35,60,90,120]};
 function iHourly(D){
   if(D.hourly)return D.hourly;
-  const all=iDays(D).filter(d=>D.sales[d]),past=all.filter(d=>d<today()),days=past.length?past:all;
+  const wk=new Set(D.ts.map(x=>x.d)),all=iDays(D).filter(d=>D.sales[d]&&(D.sales[d].t>0||wk.has(d))),past=all.filter(d=>d<today()),days=past.length?past:all;
   const S={},T={},N={};for(let w=0;w<7;w++){S[w]={};T[w]={};N[w]=0;}
   days.forEach(d=>{const w=iDw(d);N[w]++;(D.sales[d].h||[]).forEach((v,hr)=>S[w][hr]=(S[w][hr]||0)+v);});
   const dset=new Set(days);
@@ -424,7 +424,8 @@ function iMatrix(D){
 
 /* ---------- 5 · People & leave ---------- */
 const iKind=l=>/unpaid/i.test(l.rule)?"unpaid":/annual|holiday|\bpaid/i.test(l.rule)?"holiday":"leave";
-const iDaysOff=l=>l.days!=null&&l.days>0?l.days:Math.round((Date.parse(l.e)-Date.parse(l.s))/864e5)+1;
+/* Deputy works some days out from hours, and can say 18 days for a leave of 10: never more than the calendar */
+const iDaysOff=l=>{const n=Math.round((Date.parse(l.e)-Date.parse(l.s))/864e5)+1;return l.days!=null&&l.days>0?Math.min(l.days,n):n;};
 /* people who have left stay in Deputy's lists: they are kept out of what is coming up */
 const iStill=n=>!LIVE||!PEOPLE||!PEOPLE.length||PEOPLE.some(p=>p.name===n);
 let IAV=null;   // days people cannot work: {dep:{n,who:{}}|null, own:{}}
@@ -452,7 +453,7 @@ function iPeople(D){
   /* the last twelve months */
   const Y={},y0=addDays(t,-365);ok.filter(l=>l.s<=t).forEach(l=>{const x=Y[l.emp]=Y[l.emp]||{h:0,u:0,o:0};x[iKind(l)==="holiday"?"h":iKind(l)==="unpaid"?"u":"o"]+=iDaysOff(l);});
   const yp=Object.keys(Y).sort((a,b)=>(Y[b].h+Y[b].u+Y[b].o)-(Y[a].h+Y[a].u+Y[a].o)),ym=yp.length?Y[yp[0]].h+Y[yp[0]].u+Y[yp[0]].o:1,yl=IALL.leave?yp.length:6,f1=n=>Math.round(n*10)/10;
-  const ycard=`<div class="in-card in-cal"><div class="in-ch"><h2>Days off in the last twelve months</h2><span class="in-sub">${IALL.leave?"everyone with leave on record":"the ones with the most"}</span><span class="in-pick on"><span class="in-kg"><i class="n"></i>paid holiday</span><span class="in-kg"><i class="g"></i>unpaid</span><span class="in-kg"><i class="o"></i>other leave</span></span></div>
+  const ycard=`<div class="in-card in-cal"><div class="in-ch"><h2>Days off in the last twelve months</h2><span class="in-sub">${IALL.leave?"everyone with leave on record":"the ones with the most"}</span><span class="in-pick on"><span class="in-kg"><i class="n"></i>paid holiday</span><span class="in-kg"><i class="g"></i>unpaid</span><span class="in-kg"><i class="o"></i>${ok.some(l=>l.rule&&iKind(l)==="leave")?"other leave":"no type given in Deputy"}</span></span></div>
     ${yp.slice(0,yl).map(p=>{const x=Y[p],T=x.h+x.u+x.o,s=(v,c)=>v?`<i class="${c}" style="width:${v/ym*100}%">${v/ym>.07?f1(v):""}</i>`:"";return `<div class="in-l12"><b>${pESC(p)}</b><div>${s(x.h,"a")}${s(x.u,"b")}${s(x.o,"c")}</div><span class="m">${iN(f1(T),"day")}</span></div>`;}).join("")||'<p class="in-say">No leave on record.</p>'}
     <div class="in-more">${iMore("leave",yp.length-yl)}<span>Approved leave in Deputy, people who have left included. How many days each person still has is not read from Deputy yet.</span></div></div>`;
   /* requests and availability */
@@ -498,7 +499,7 @@ async function iPeopleMore(D){
   [...(dp||[]),...ow].forEach(x=>{const w=W[x[0]]=W[x[0]]||{};if(w[x[1]]==null||!x[2])w[x[1]]=x[2];});
   const DS=Array.from({length:14},(_,i)=>addDays(today(),i)),pl=Object.keys(W).filter(p=>DS.some(d=>W[p][d]!=null)).sort(),np=l=>new Set(l.map(x=>x[0])).size,tot=Object.values(W).reduce((u,w)=>u+Object.keys(w).length,0);
   g("i-avn").textContent=dp||tot?tot:"–";
-  g("i-avs").textContent="in the next six weeks"+(np([...(dp||[]),...ow])?", from "+iN(np([...(dp||[]),...ow]),"person","people"):"")+". "+(dp?`${dp.length} in Deputy, `:"Deputy's list could not be read, ")+(ow.length?ow.length+" in La Cuadrilla":"none in La Cuadrilla");
+  g("i-avs").textContent="in the next six weeks"+(np([...(dp||[]),...ow])?", from "+iN(np([...(dp||[]),...ow]),"person","people"):"")+". "+(dp?`${new Set(dp.map(x=>x[0]+"|"+x[1])).size} in Deputy, `:"Deputy's list could not be read, ")+(ow.length?ow.length+" in La Cuadrilla":"none in La Cuadrilla");
   const HF=pl.flatMap(p=>DS.filter(d=>W[p][d]).map(d=>`${pESC(first(p))} ${DOW[iDw(d)]} ${iDom(d)}, ${pESC(W[p][d])}`));
   g("i-avg").innerHTML=pl.length?`<div class="in-ag hd"><span></span>${DS.map(d=>`<span>${DOW[iDw(d)][0]}<br>${iDom(d)}</span>`).join("")}</div>${pl.map(p=>`<div class="in-ag"><b title="${pESC(p)}">${pESC(first(p))}</b>${DS.map(d=>{const v=W[p][d];return `<i class="${v==null?"":v?"x half":"x"}" title="${pESC(p)} · ${stDate(d)} · ${v==null?"no word":"cannot work"+(v?" "+pESC(v):"")}"></i>`;}).join("")}</div>`).join("")}<div class="in-cap">Striped: cannot work.${HF.length?" Half striped: only part of the day ("+HF.slice(0,4).join(", ")+(HF.length>4?" and "+(HF.length-4)+" more":"")+").":""}</div>`:'<p class="in-say">Nobody has marked a day they cannot work in the next two weeks.</p>';
 }
@@ -511,7 +512,7 @@ function mirFmt(v){if(v==null||v==="")return '<span style="color:var(--faint)">�
 async function iMirror(force){
   const el=document.getElementById("i-body"),H="Everything in Deputy",say=t=>{ICSV=null;el.innerHTML=iHead(H,"")+`<div class="in-card in-nb"><p class="in-say">${t}</p></div>`;},gone=()=>IPAGE!=="deputy";
   if(!MIR_IDX||force){
-    say("Reading what Deputy holds… the first look takes up to a minute, then it is kept.");
+    say("Reading what Deputy holds… the first look takes a minute or two, then it is kept.");
     try{MIR_IDX=LIVE&&atLeast("mgr")?await api({fn:"mirrorindex",force:force?1:""}):MIR_DEMO;}
     catch(e){if(!gone())say("Couldn't read it: "+pESC(e.message)+(String(e.message).includes("unknown fn")?" — the backend needs its v0.17 update.":""));return;}
     if(force)MIR_DATA={};if(gone())return;
