@@ -236,13 +236,13 @@ function iCosts(D){
   if(!P[ISEL]||P[ISEL].wait==="later")ISEL=(F.filter(p=>p.s>0||p.h>0).pop()||S[S.length-1]||{}).d||null;
   const tint=p=>p.wait?"tw":p.pct==null?"tc":p.pt<=-5?"u2":p.pt<-1?"u1":p.pt<=1?"n0":p.pt<=10?"o1":"o2",mk=p=>p.pt>1?'<em class="ao">▲</em>':p.pt<-1?'<em class="au">▼</em>':"";
   const cell=p=>{if(!p)return '<span class="in-dy out"></span>';const later=p.wait==="later",none=!p.wait&&!p.s&&!p.h&&!p.rh&&!D.salesErr,w=p.wait==="today"?"today":later?"":"not in yet";
-    const say=stDate(p.d)+(later?"":", sales "+gbp(p.s)+(p.pct!=null?", pay "+gbp(p.pay)+", "+p.pct.toFixed(1)+"%":none?", closed":w?p.wait==="today"?", today, hours not in yet":", hours not in yet":", no hours"));
-    return `<button class="in-dy ${none?"tn":tint(p)}" data-day="${p.d}" data-k="d${p.d}" aria-pressed="${p.d===ISEL}" aria-label="${say}"${later?" disabled":""}><span class="dn">${iDom(p.d)}</span>${later?"":none?"<small>closed</small>":p.wait?`<b class="sl">${p.s?iK(p.s):""}</b><small>${w.replace(" yet","<i> yet</i>")}</small>`:`<span class="pct">${p.pct==null?"<s>no hours</s><q>–</q>":mk(p)+Math.round(p.pct)+"%"}</span><b class="sl">${iK(p.s)}</b><i class="sb" style="width:${p.s?Math.max(3,p.s/smx*100):0}%"></i>`}</button>`;};
+    const say=stDate(p.d)+(later?"":", sales "+gbp(p.s)+(p.pct!=null?", pay "+gbp(p.pay)+", "+p.pct.toFixed(1)+"%":none?", closed":w?p.wait==="today"?", today, hours not in yet":", hours not in yet":p.s?", no hours":", no sales"));
+    return `<button class="in-dy ${none?"tn":tint(p)}" data-day="${p.d}" data-k="d${p.d}" aria-pressed="${p.d===ISEL}" aria-label="${say}"${later?" disabled":""}><span class="dn">${iDom(p.d)}</span>${later?"":none?"<small>closed</small>":p.wait?`<b class="sl">${p.s?iK(p.s):""}</b><small>${w.replace(" yet","<i> yet</i>")}</small>`:`<span class="pct">${p.pct==null?`<s>${p.s?"no hours":"no sales"}</s><q>–</q>`:mk(p)+Math.round(p.pct)+"%"}</span><b class="sl">${iK(p.s)}</b><i class="sb" style="width:${p.s?Math.max(3,p.s/smx*100):0}%"></i>`}</button>`;};
   const wks=[];for(let m=monday(D.from);m<=D.to;m=addDays(m,7))wks.push(m);
   const wt=(s,x,w)=>`<span class="in-wt"><b>${gbp(s)}</b><small>${x.pct!=null?x.pct.toFixed(1)+"% · "+iOver(x.diff):w||"no hours"}</small></span>`;
   const wk=wks.map(m=>{const l=[0,1,2,3,4,5,6].map(i=>P[addDays(m,i)]),has=l.filter(p=>p&&p.wait!=="later"),x=iTot(has.filter(p=>!p.wait));return {m,l,x,s:iSum(has,"s"),w:has.some(p=>p.wait)?"so far, hours not in":""};});
   const avg=wks.length>1?`<div class="in-cg avg"><span class="in-wl">Average</span>${[0,1,2,3,4,5,6].map(i=>{const x=F.filter(p=>iDw(p.d)===i&&p.s>0),t=iTot(x);return `<span class="in-dy avc"><b class="sl">${x.length?iK(iSum(x,"s")/x.length):"–"}</b><span class="pct">${t.pct!=null?Math.round(t.pct)+"%":""}</span></span>`;}).join("")}${wt(iSum(S,"s"),T)}</div>`:"";
-  const sp=P[ISEL],pick=sp?[stDate(sp.d),`sales <b>${gbp(sp.s)}</b>`,sp.pct!=null?`pay <b>${gbp(sp.pay)}</b>`:"",sp.pct!=null?`<b>${sp.pct.toFixed(1)}%</b>`:"",sp.diff!=null?iOver(sp.diff,1):sp.wait?"hours not in yet":"no hours"].filter(Boolean).join(" · "):"";
+  const sp=P[ISEL],pick=sp?[stDate(sp.d),`sales <b>${gbp(sp.s)}</b>`,sp.pct!=null?`pay <b>${gbp(sp.pay)}</b>`:"",sp.pct!=null?`<b>${sp.pct.toFixed(1)}%</b>`:"",sp.diff!=null?iOver(sp.diff,1):sp.wait?"hours not in yet":sp.s?"no hours":sp.h?`no sales, ${fH(Math.round(sp.h*10)/10)} h worked`:"closed"].filter(Boolean).join(" · "):"";
   const open=sp?`<button class="in-btn k" data-ts="${sp.d}">Open the timesheets</button>`:"";
   const cal=`<div class="in-card in-cal" id="i-chart"><div class="in-ch"><h2>Day by day</h2><span class="in-sub">pay against sales</span><span class="in-pick">${pick}${open}</span></div>
     <div class="in-cg hd"><span></span>${DOW.map(x=>`<span><s>${x}</s><q>${x[0]}</q></span>`).join("")}<span class="in-wt">The week</span></div>
@@ -289,7 +289,7 @@ const IHRS=[10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2];
 const ISTEPS={sales:[1,100,500,1000,2000,2750],staff:[.05,3,8,13,18,23],perhead:[1,15,35,60,90,120]};
 function iHourly(D){
   if(D.hourly)return D.hourly;
-  const wk=new Set(D.ts.map(x=>x.d)),all=iDays(D).filter(d=>D.sales[d]&&(D.sales[d].t>0||wk.has(d))),past=all.filter(d=>d<today()),days=past.length?past:all;
+  const all=iDays(D).filter(d=>D.sales[d]&&D.sales[d].t>0),past=all.filter(d=>d<today()),days=past.length?past:all;
   const S={},T={},N={};for(let w=0;w<7;w++){S[w]={};T[w]={};N[w]=0;}
   days.forEach(d=>{const w=iDw(d);N[w]++;(D.sales[d].h||[]).forEach((v,hr)=>S[w][hr]=(S[w][hr]||0)+v);});
   const dset=new Set(days);
