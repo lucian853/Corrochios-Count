@@ -2,9 +2,9 @@
    and works offline. The backend (script.google.com) is never cached.
    Only plain GETs of the app's own files are kept: an address with a "?" in it is never stored,
    so an old connect link (?c=…) cannot be left in the cache. */
-const V = "cuadrilla-v41";
+const V = "cuadrilla-v42";
 const HOME = new URL("./", self.location).pathname; // the app's own folder
-const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./plan.js", "./rough.js", "./floor.js", "./today.js", "./team.js", "./own.js", "./motion.js", "./briefpdf.js"];
+const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./plan.js", "./rough.js", "./floor.js", "./today.js", "./crew.js", "./team.js", "./own.js", "./motion.js", "./briefpdf.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -1385,62 +1385,132 @@ html[data-theme=ledger-night],html[data-theme=dusk]{--r-mgr:#F2EDE2;--r-mgr-t:#3
 @media (max-width:700px){#b-modenote{display:none}#btable.b2 tr.bsec td.who .bcnt{display:none}#v-build .bweek #b-status{margin-left:0}#btable.b2 col.cwho{width:108px}#btable.b2 tr.bpr td.who{padding:0 6px 0 9px}#btable.b2 .pn{font-size:12.5px}#btable.b2 tr.bsec td.who{font-size:10.5px}
   #btable.b2 thead th:first-child,#btable.b2 tr.bnotes td.who,#btable.b2 tr.btot td.who,#btable.b2 tr.bcov td.who{padding-left:9px;font-size:10.5px;letter-spacing:.04em;white-space:normal}}
 
-/* the shift window */
-#bmodal .sheet.bm2{width:min(620px,100%)}
-html[data-theme] .bmh h2,html[data-theme] .rph h2{letter-spacing:0;font-family:var(--disp);text-transform:none}
-.bmh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}
-.bmh h2{margin:0;font-size:18px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--txt)}
-.bmh small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
-.bmtot{font:700 13px var(--mono);background:var(--txt);color:var(--bg);border-radius:6px;padding:4px 8px;white-space:nowrap;flex:none}
+/* the shift window: it opens beside the shift you click, on the side that has room, and the roles open inside it */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0!important}
+html[data-theme] .rph h2{letter-spacing:0;font-family:var(--disp);text-transform:none}
+#bmodal .sheet.bp,#cpop .sheet.bp{position:relative;background:var(--card);border:1.5px solid var(--txt);border-radius:16px 16px 0 0;width:100%;max-height:90vh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 18px 50px rgba(0,0,0,.26)}
+#cpop{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+#cpop.on{display:flex}
+.bparr{display:none}
+@media (min-width:700px){
+  #bmodal.on,#cpop.on{display:block;background:none;pointer-events:none}
+  #bmodal .sheet.bp,#cpop .sheet.bp{position:absolute;pointer-events:auto;width:404px;max-height:none;overflow:visible;border-radius:14px;padding:11px 13px 13px;animation:bpin .16s var(--eo);transform-origin:var(--ox,0) var(--ay,40px)}
+  #cpop .sheet.bp{width:312px}
+  .bparr{display:block;position:absolute;top:var(--ay,40px);width:13px;height:13px;margin-top:-7px;background:var(--card);border:1.5px solid var(--txt);border-width:0 0 1.5px 1.5px;transform:rotate(45deg);left:-7.5px}
+  .bp.left .bparr{left:auto;right:-7.5px;transform:rotate(225deg)}
+  .bp.nudge{animation:bpnudge .3s ease}
+}
+@keyframes bpin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes bpnudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){#bmodal .sheet.bp,#cpop .sheet.bp{animation:none!important}.rdrop{transition:none!important}}
+.bph{display:flex;align-items:flex-start;gap:8px}
+.bph .bpw{flex:1;min-width:0}
+html[data-theme] .bph input.bpname{display:block;width:100%;margin:0;border:0;border-radius:6px;background:transparent;padding:0 4px;margin-left:-4px;height:26px;font:800 17px var(--disp);color:var(--txt)}
+html[data-theme] .bph input.bpname::placeholder{color:var(--b2open);opacity:1}
+.bph input.bpname::-webkit-calendar-picker-indicator{display:none!important}
+@media (hover:hover){html[data-theme] .bph input.bpname:hover{background:var(--field)}}
+.bph small{display:block;font-size:11.5px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmtot{font:700 12.5px var(--mono);background:var(--txt);color:var(--bg);border-radius:6px;padding:4px 7px;white-space:nowrap;flex:none}
 .bmtot:empty{display:none}
-#bmodal .sheet.bm2 label,#rpick label,#dnmodal label{display:block;font-size:11.5px;font-weight:650;color:var(--dim);margin:13px 0 5px}
-.vseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.vseg button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 4px;min-height:42px;font:700 13px var(--disp);color:var(--txt);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.vseg button[aria-pressed="true"]{border:1.5px solid var(--txt);box-shadow:inset 0 0 0 1px var(--txt)}
-.vd{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.vd.d-cocina{background:var(--txt)}.vd.d-cantina{background:#C8102E}.vd.d-cinco{background:#1F6B45}.vd.d-kitchen{background:#5C86D6}
-#bm-segs .segrow{display:grid;grid-template-columns:minmax(0,1fr) auto 116px auto 116px 40px 34px;gap:6px;align-items:center;margin-bottom:6px}
-#bm-segs .segrow .sv{display:none;width:auto;margin:0;padding:0 6px;height:42px;font-size:12px;font-weight:700;border-radius:8px}
-#bm-segs.multi .segrow .sv{display:block}
-#bm-segs .segrow input[type=time]{margin:0;height:42px;padding:0 6px;text-align:center;font-family:var(--mono);font-weight:600;font-size:13.5px;border-radius:8px}
-#bm-segs .segrow .to{font-size:11px;color:var(--dim)}
-#bm-segs .segrow .shh2{font:600 11px var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
-.rbtn{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:0 11px;height:42px;font:800 14px var(--disp);color:var(--txt);cursor:pointer;min-width:0;text-align:left}
-.rbtn b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bph .bx,.sgl .bx{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;padding:0;background:none;color:var(--dim)}
+.bph .bx .svgi,.sgl .bx .svgi{width:14px;height:14px}
+.bpwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:9px 0 10px}.bpwk:empty{display:none}
+.bpwk button{border:1px solid var(--sep);border-radius:7px;background:var(--rt,none);color:var(--txt);padding:3px 0 4px;min-width:0;min-height:44px;text-align:center;cursor:pointer;font:600 10px/1.25 var(--disp);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.bpwk button i{font:700 9px var(--mono);font-style:normal;color:var(--dim);text-transform:uppercase;letter-spacing:.02em;margin-bottom:1px}
+.bpwk button em{font-style:normal;color:var(--dim);font-weight:500;margin-top:5px}
+.bpwk button.on{outline:2px solid var(--txt);outline-offset:-1px}
+#bm-segs .segrow{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--card)}
+.sgl{display:grid;grid-template-columns:minmax(0,1fr) 74px 8px 74px 34px 26px;gap:4px;align-items:center;padding:4px}
+#bm-segs:not(.multi) .sgl{grid-template-columns:minmax(0,1fr) 84px 8px 84px 38px}#bm-segs:not(.multi) .sgl .bx{display:none}
+html[data-theme] .sgl input[type=time]{margin:0;width:100%;height:38px;padding:0 2px;text-align:center;font:700 13px var(--disp);font-variant-numeric:tabular-nums;border-radius:7px;border:1px solid transparent;background:var(--field)}
+.sgl input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.sgl .to{font-size:12px;color:var(--dim);text-align:center}
+.sgl .shh2{font:600 11px var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
+.rbtn{display:flex;align-items:center;gap:8px;border:0;border-radius:7px;padding:0 9px;height:38px;color:var(--txt);cursor:pointer;min-width:0;text-align:left;width:100%}
+.rbtn span.rt2{min-width:0;flex:1;line-height:1.15}
+.rbtn b{display:block;font:800 13px/1.15 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbtn small{display:block;font:600 10.5px/1.2 var(--disp);color:var(--b2note);white-space:nowrap}
 .rbtn.typed b,.rbtn.none b{font-weight:600}
-.rbtn.none{border-style:dashed;color:var(--dim)}
-.rbtn .dd{margin-left:auto;color:var(--dim);font-size:11px;flex:none}
-.rsw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.rbtn.none{outline:1px dashed var(--line);outline-offset:-1px;color:var(--dim)}
+.rbtn .dd{color:var(--dim);font-size:10px;flex:none;transition:transform .18s ease}
+.segrow.ropen .rbtn .dd{transform:rotate(180deg)}
+.rsw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 .rsw.rb-adm{background:repeating-linear-gradient(135deg,var(--r-adm) 0 3px,var(--r-adm-h) 3px 5px)}
-.bmf{display:flex;gap:8px;margin-top:16px}.bmf .btn.gold{flex:1}
-@media (max-width:560px){
-  #bm-segs .segrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px 40px;grid-template-areas:"r r r r x" "s t e h h";row-gap:5px;margin-bottom:10px}
-  #bm-segs.multi .segrow{grid-template-areas:"r r r r x" "v v v v v" "s t e h h"}
-  #bm-segs .segrow .rbtn{grid-area:r}#bm-segs .segrow .bx{grid-area:x;justify-self:end}#bm-segs .segrow .sv{grid-area:v;width:100%}
-  #bm-segs .segrow .ss{grid-area:s}#bm-segs .segrow .to{grid-area:t}#bm-segs .segrow .se{grid-area:e}#bm-segs .segrow .shh2{grid-area:h}
-  #bm-segs .segrow input[type=time]{width:100%}.vseg button{font-size:12px;gap:5px}}
+.rdrop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s var(--eo)}
+.rdrop>div{overflow:hidden;min-height:0;visibility:hidden}
+.segrow.ropen .rdrop{grid-template-rows:1fr}.segrow.ropen .rdrop>div{visibility:visible}
+.rdin{padding:5px 6px 7px;border-top:1px solid var(--sep)}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+.pseg button{background:none;border:1px solid var(--line);border-radius:7px;height:29px;font:700 11.5px var(--disp);color:var(--txt);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
+.pseg button[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+.vd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.vd.d-cocina{background:#8A8378}.vd.d-cantina{background:#C8102E}.vd.d-cinco{background:#1F6B45}.vd.d-kitchen{background:#5C86D6}
+/* a message must not cover the window: while one is open it shows at the top */
+@media (min-width:700px){body:has(#bmodal.on) #mo-toasts,body:has(#cpop.on) #mo-toasts{bottom:auto;top:70px}}
+@media (max-width:699px){body:has(#bmodal.on) #mo-toasts,body:has(#cpop.on) #mo-toasts{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+.rtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.rtile{display:flex;align-items:center;gap:6px;border:0;border-radius:7px;height:33px;padding:0 7px;font:700 12.5px var(--disp);color:var(--txt);text-align:left;cursor:pointer;min-width:0}
+.rtile em{font:650 9.5px var(--disp);font-style:normal;color:var(--dim);margin-left:auto}
+.rtile[aria-pressed="true"]{outline:2px solid var(--txt);outline-offset:-1px}
+.rown{display:flex;gap:4px;margin-top:6px}
+html[data-theme] .rown input{flex:1;min-width:0;margin:0;height:31px;padding:0 9px;font-size:12px;border-radius:7px;border:1px dashed var(--line);background:none}
+.rown .btn{flex:none;min-height:31px;height:31px;padding:0 11px;font-size:12px}
+html[data-theme] #bm-note{margin:0;width:100%;height:36px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.bprule{display:flex;flex-direction:column;gap:3px;margin-top:7px}.bprule:empty{display:none}
+.bprule span{font-size:11.5px;font-weight:650;color:var(--warn);background:var(--warnbg);border-radius:7px;padding:5px 9px}
+.bmf{display:flex;gap:6px;margin-top:9px;align-items:center}
+.bmf .btn{min-height:36px;height:36px;padding:0 12px;font-size:12.5px}
+.bmf .btn.gold{margin-left:auto;padding:0 18px}
+#btable.b2 .bsh.sel,#btable.b2 .badd.sel{outline:2px solid var(--txt);outline-offset:-2px}
+#btable.b2 .badd.sel{color:var(--dim)}
+@media (max-width:699px){
+  .sgl{grid-template-columns:minmax(0,1fr) 86px 8px 86px 34px 30px}.rtile{height:42px}.pseg button{height:38px}.rbtn,html[data-theme] .sgl input[type=time]{height:44px}
+  .bpwk button{min-height:50px}.bmf .btn{min-height:44px;height:44px}.rown .btn,html[data-theme] .rown input{height:42px;min-height:42px}html[data-theme] #bm-note{height:44px}
+  .bph .bx{width:38px;height:38px}#bm-segs.multi .sgl input[type=time]{padding:0;letter-spacing:-.03em}#bm-segs.multi .sgl{grid-template-columns:minmax(0,1fr) 78px 6px 78px 30px 30px;gap:3px}}
 
-/* the window to choose the role, and the window for one day's notes */
-#rpick,#dnmodal{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
-#rpick.on,#dnmodal.on{display:flex}
-#rpick .sheet,#dnmodal .sheet{background:var(--card);border:1.5px solid var(--txt);border-radius:16px 16px 0 0;width:min(430px,100%);max-height:88vh;overflow:auto;
+/* the people column: who is listed where, in which order, and the tag under the name (crew.js) */
+#btable.b2 .whob{display:block;position:relative;width:100%;height:44px;border:0;background:none;padding:0 8px 0 12px;text-align:left;color:var(--txt);cursor:pointer;font-family:var(--disp)}
+#btable.b2 tr.bpr td.who:has(.whob){padding:0}
+#btable.b2 .whob .ph.own{color:var(--txt);font-weight:600}
+#btable.b2 .grip{position:absolute;left:2px;top:50%;width:8px;height:16px;margin-top:-8px;opacity:0;background:radial-gradient(circle,var(--dim) 1.1px,transparent 1.4px) 0 0/4px 5.33px;cursor:grab}
+#btable.b2 .whob:focus-visible,#btable.b2 .secb:focus-visible{outline:2px solid var(--txt);outline-offset:-3px}
+#btable.b2 .whob.sel{background:var(--field)}
+#btable.b2 .secb{position:absolute;right:3px;top:3px;width:24px;height:24px;border:0;border-radius:6px;background:var(--card);color:var(--dim);display:grid;place-items:center;cursor:pointer;opacity:0;padding:0}
+#btable.b2 .secb .svgi{width:12px;height:12px}
+#btable.b2 .secb:focus-visible,#btable.b2 .secb.sel{opacity:1}
+@media (hover:hover){#btable.b2 .whob:hover{background:var(--field)}#btable.b2 .whob:hover .grip{opacity:1}#btable.b2 tr.bsec:hover .secb{opacity:1}#btable.b2 .secb:hover{background:var(--field);color:var(--txt)}}
+@media (hover:none){#btable.b2 .secb{display:none}} /* on a phone: "Edit sections" in the window of any person */
+body.crewdrag,body.crewdrag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+#btable.b2 tr.lift td{opacity:.35}
+.crewgh{position:fixed;z-index:40;pointer-events:none;background:var(--card);border:1.5px solid var(--txt);border-radius:10px;padding:6px 14px;box-shadow:0 12px 30px rgba(0,0,0,.28);font:700 13.5px var(--disp);color:var(--txt);transform:rotate(-1.2deg)}
+.crewgh small{display:block;font:500 11px var(--disp);color:var(--dim)}
+.crewln{position:fixed;z-index:39;pointer-events:none;height:3px;border-radius:2px;background:var(--accb,#E0402F)}
+.crewln b{position:absolute;left:6px;top:-9px;background:var(--accb,#E0402F);color:#fff;font:700 10.5px var(--disp);border-radius:999px;padding:3px 9px;white-space:nowrap}
+#cpop label{display:block;font-size:11px;font-weight:650;color:var(--dim);margin:10px 0 4px}
+.cph{display:flex;gap:8px;align-items:flex-start}.cph>div{flex:1;min-width:0}.cph b{display:block;font:800 16px/1.2 var(--disp)}.cph small{font-size:11.5px;color:var(--dim)}
+.cph .bx{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;padding:0;background:none;color:var(--dim)}.cph .bx .svgi{width:14px;height:14px}
+html[data-theme] #cp-tag{margin:0;width:100%;height:36px;padding:0 10px;font-size:13px;font-weight:700;border-radius:8px}
+.ctags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ctags button{border:1px solid var(--line);background:none;color:var(--txt);border-radius:999px;font:600 11px var(--disp);padding:4px 9px;cursor:pointer}
+.csec{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.csec button{background:none;border:1px solid var(--line);border-radius:7px;height:32px;font:700 11.5px var(--disp);color:var(--txt);cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csec button[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+.cmv{display:flex;gap:4px}.cmv .btn{flex:1;min-height:34px;height:34px;font-size:12px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.cmv .btn .svgi{width:12px;height:12px}.cmv .btn.dn .svgi{transform:rotate(180deg)}
+#cpop .lnk{padding:10px 0 0}#cpop label .lnk{float:right;padding:0}#cpop .cpn{font-size:11px;color:var(--dim);margin:9px 0 0;line-height:1.35;text-align:left}
+@media (max-width:699px){.csec button,.cmv .btn,html[data-theme] #cp-tag{height:44px}.ctags button{padding:9px 13px;font-size:12px}.cph .bx{width:38px;height:38px}}
+
+/* the window for one day's notes */
+#dnmodal{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+#dnmodal.on{display:flex}
+#dnmodal label{display:block;font-size:11.5px;font-weight:650;color:var(--dim);margin:13px 0 5px}
+#dnmodal .sheet{background:var(--card);border:1.5px solid var(--txt);border-radius:16px 16px 0 0;width:min(430px,100%);max-height:88vh;overflow:auto;
   padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 22px 60px rgba(0,0,0,.36);animation:rise .25s var(--eo)}
 #dnmodal .sheet{width:min(460px,100%)}
-@media (min-width:900px){#rpick,#dnmodal{align-items:center}#rpick .sheet,#dnmodal .sheet{border-radius:14px}}
+@media (min-width:900px){#dnmodal{align-items:center}#dnmodal .sheet{border-radius:14px}}
 .rph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .rph h2{margin:0;font-size:16px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--txt)}
 .rph small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
 .rph .bx{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0}
-.usual{font-size:11.5px;color:var(--dim);margin:10px 0;padding:7px 9px;background:var(--bg);border-radius:7px}
-.usual:empty{display:none}.usual b{font-weight:800}
-.rtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.rtile{display:flex;align-items:center;gap:8px;border:0;border-radius:8px;min-height:46px;padding:0 10px;font:800 13.5px var(--disp);color:var(--txt);text-align:left;cursor:pointer}
-.rtile[aria-pressed="true"]{outline:2px solid var(--txt);outline-offset:1px}
-.rtile .svgi{margin-left:auto;width:15px;height:15px;stroke-width:2.4;display:none}.rtile[aria-pressed="true"] .svgi{display:block}
-.typeit{display:flex;align-items:center;gap:11px;margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
-.typeit span{font-size:11px;color:var(--dim);line-height:1.35}
-.typeit .btn{flex:none}
-.typed2{display:none;margin-top:12px;padding-top:2px;border-top:1px solid var(--sep)}
-#rpick.typing .typeit{display:none}#rpick.typing .typed2{display:block}#rpick.typing .rtiles{opacity:.4}
 .trow{display:flex;gap:7px}.trow input[type=text]{flex:1;margin:0;min-width:0;height:42px}.trow .btn{flex:none}
 .lnk{background:none;border:0;padding:8px 0 0;font:600 11.5px var(--disp);color:var(--dim);text-decoration:underline;cursor:pointer}
 .nlist{margin-top:12px;border:1px solid var(--sep);border-radius:10px;overflow:hidden}
@@ -1456,7 +1526,7 @@ html[data-theme] .bmh h2,html[data-theme] .rph h2{letter-spacing:0;font-family:v
 .kseg button{border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font:700 12px var(--disp);color:var(--txt);background:var(--card);display:flex;align-items:center;cursor:pointer}
 .kseg button[aria-pressed="true"]{border:1.5px solid var(--txt);background:var(--bg)}
 #dn-foot{text-align:left;margin:10px 2px 0}
-@media (hover:hover){.rtile:hover{filter:brightness(.96)}.ni2 button:hover{background:var(--field);color:var(--txt)}.vseg button:hover,.kseg button:hover{border-color:var(--txt)}}
+@media (hover:hover){.rtile:hover,.rbtn:hover{filter:brightness(.96)}.ni2 button:hover{background:var(--field);color:var(--txt)}.pseg button:hover,.csec button:hover,.ctags button:hover,.bpwk button:hover,.kseg button:hover{border-color:var(--txt)}}
 
 /* the day timeline: the same role colours */
 html[data-theme^=ledger] .lane i.lr-bar{background:#1D5FA6;color:#fff}html[data-theme^=ledger] .lane i.lr-bbk{background:#0A6A74;color:#fff}
@@ -1786,7 +1856,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.40 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.41 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -1864,44 +1934,21 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
  </div>
 </div>
 
-<div id="bmodal" role="dialog" aria-modal="true" aria-labelledby="bm-title">
- <div class="sheet bm2">
-  <div class="bmh"><div><h2 id="bm-title">Shift</h2><small id="bm-sub"></small></div><span class="bmtot" id="bm-tot" title="Hours on this shift"></span></div>
-  <label for="bm-emp">Person — leave empty for an open shift</label>
-  <input type="text" id="bm-emp" list="bm-names" autocapitalize="words" placeholder="Open shift">
-  <datalist id="bm-names"></datalist>
-  <label id="bm-vl">Venue</label>
-  <div class="vseg" id="bm-vseg" role="group" aria-labelledby="bm-vl">
-    <button type="button" data-v="Cocina" aria-pressed="true"><i class="vd d-cocina"></i>Cocina</button>
-    <button type="button" data-v="Cantina" aria-pressed="false"><i class="vd d-cantina"></i>Cantina</button>
-    <button type="button" data-v="Cinco" aria-pressed="false"><i class="vd d-cinco"></i>Cinco</button>
-    <button type="button" data-v="Kitchen" aria-pressed="false"><i class="vd d-kitchen"></i>Kitchen</button>
-  </div>
-  <select id="bm-venue" hidden aria-hidden="true" tabindex="-1"><option>Cocina</option><option>Cantina</option><option>Cinco</option><option>Kitchen</option></select>
-  <label>Times and roles</label>
+<div id="bmodal" role="dialog" aria-labelledby="bm-title">
+ <div class="sheet bp" id="bm-sheet" tabindex="-1">
+  <i class="bparr" aria-hidden="true"></i>
+  <h2 id="bm-title" class="vh">Shift</h2>
+  <div class="bph"><div class="bpw"><input type="text" id="bm-emp" class="bpname" list="bm-names" autocapitalize="words" autocomplete="off" placeholder="Open shift" aria-label="Person. Leave empty for an open shift" title="Type another name to give this shift to someone else. Empty = open shift"><datalist id="bm-names"></datalist><small id="bm-sub"></small></div>
+   <span class="bmtot" id="bm-tot" title="Hours on this shift"></span><button class="bx" id="bm-cancel" type="button" aria-label="Close without saving"><svg class="svgi" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="bpwk" id="bm-week" role="group" aria-label="This person's week"></div>
   <div id="bm-segs"></div>
-  <button class="btn" id="bm-addseg" type="button">+ Split, add another part</button>
-  <label for="bm-note">Note on the shift</label>
-  <input type="text" id="bm-note" maxlength="120" placeholder="Section 2 · covers breaks">
-  <div class="bmf">
-    <button class="btn gold" id="bm-save">Save shift</button>
-    <button class="btn" id="bm-del">Delete</button>
-    <button class="btn" id="bm-cancel">Cancel</button>
-  </div>
+  <input type="text" id="bm-note" maxlength="120" aria-label="Note on the shift" placeholder="Add a note: section 2, covers breaks">
+  <div class="bprule" id="bm-rule" role="status"></div>
+  <div class="bmf"><button class="btn" id="bm-addseg" type="button">+ Split</button><button class="btn" id="bm-del" type="button">Delete</button><button class="btn gold" id="bm-save" type="button">Save shift</button></div>
  </div>
 </div>
 
-<div id="rpick" role="dialog" aria-modal="true" aria-labelledby="rp-title">
- <div class="sheet">
-  <div class="rph"><div><h2 id="rp-title">Choose the role</h2><small id="rp-sub"></small></div><button class="bx" id="rp-x" type="button" aria-label="Close"><svg class="svgi" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <p class="usual" id="rp-usual"></p>
-  <div class="rtiles" id="rp-tiles"></div>
-  <div class="typeit"><button class="btn" id="rp-type" type="button"><svg class="svgi" aria-hidden="true" style="width:15px;height:15px;margin-right:6px;vertical-align:-2px"><use href="#i-pen"/></svg>Type it</button><span>For anything not on the list. It shows on the shift in grey, like a note.</span></div>
-  <div class="typed2"><label for="rp-text">Type the role or a note</label>
-    <div class="trow"><input type="text" id="rp-text" maxlength="40" placeholder="Stock count with Carla"><button class="btn gold" id="rp-use" type="button">Use this</button></div>
-    <button class="lnk" id="rp-back" type="button">Back to the list</button></div>
- </div>
-</div>
+<div id="cpop" role="dialog" aria-label="This person on the rota"><div class="sheet bp" id="cp-sheet" tabindex="-1"><i class="bparr" aria-hidden="true"></i><div id="cp-body"></div></div></div>
 
 <div id="dnmodal" role="dialog" aria-modal="true" aria-labelledby="dn-title">
  <div class="sheet">
@@ -1922,6 +1969,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 <script src="floor.js"></script>
 <script src="today.js"></script>
 <script src="motion.js"></script>
+<script src="crew.js"></script>
 <script src="team.js"></script>
 <script src="own.js"></script>
 <script>
@@ -3706,6 +3754,7 @@ async function bSync(){
   }
   BMODE=BMODEW[mon]||"live";
   bRender();
+  CREW.load();
   if(LIVE&&atLeast("mgr")&&!Object.keys(BAVAIL).length)
     api({fn:"avail"}).then(a=>{BAVAIL=a||{};if(window.OWN)OWN.avail(BAVAIL);bRender();}).catch(()=>{});
 }
@@ -3820,6 +3869,8 @@ function bPeople(D,days){
     o.usual=ks.slice(0,2);
     if(o.lead>=0)o.job="Management";
     else{const j=BJOBS.find(x=>x[1].includes(o.key));o.job=j?j[0]:o.main==="Kitchen"?"Kitchen":(o.main==="Cantina"||o.main==="Cinco")?"Bar":"Floor and host";}
+    o.autojob=o.job;o.autosub=o.sub;
+    if(window.CREW){const c=CREW.of(n);if(c.s&&BJOBS.some(j=>j[0]===c.s))o.job=c.s;if(c.t)o.sub=c.t;}
   });
   return P;
 }
@@ -3875,12 +3926,14 @@ function bRender(){
   const fold=d=>anyOn&&!(D.days[d]||[]).length&&!BUNF[D.mon+"|"+d];
   const P=bPeople(D,days);
   const byVenue=BGROUP==="venue";
-  const groups=(byVenue?BV.map(v=>[v,Object.keys(P).filter(n=>P[n].main===v)]):BJOBS.map(j=>[j[0],Object.keys(P).filter(n=>P[n].job===j[0])]))
+  const secs=byVenue?BV:CREW.secs(),rk=n=>{const r=CREW.rank(n);return r<0?999:r;};
+  const groups=secs.map(v=>[v,v==="Open"?[]:Object.keys(P).filter(n=>(byVenue?P[n].main:P[n].job)===v)])
     .map(g=>[g[0],g[1].sort((a,b)=>{const x=P[a],y=P[b];
+      if(!byVenue&&rk(a)!==rk(b))return rk(a)-rk(b);
       if(!byVenue&&g[0]==="Management"){const lx=x.lead<0?99:x.lead,ly=y.lead<0?99:y.lead;if(lx!==ly)return lx-ly;}
       const rx=BRI[x.key]==null?99:BRI[x.key],ry=BRI[y.key]==null?99:BRI[y.key];
-      return rx-ry||a.localeCompare(b);})])
-    .filter(g=>g[1].length);
+      return rx-ry||rk(a)-rk(b)||a.localeCompare(b);})])
+    .filter(g=>g[1].length||g[0]==="Open");
   const sel=d=>d===SELECTED?" ds":"";
   const cell=(d,who,k,band)=>{
     if(fold(d))return '<td class="cl"></td>';
@@ -3918,22 +3971,22 @@ function bRender(){
   const band=(key,name,names,cls)=>{
     const closed=!!BSECC[key],open=names===null;
     const wh=open?days.reduce((t,d)=>t+(D.days[d]||[]).filter(s=>!s.emp).reduce((u,s)=>u+shH(s),0),0):names.reduce((t,n)=>t+P[n].h,0);
-    return `<tr class="bsec${cls||""}${closed?" closed":""}" data-v="${key}"><td class="who"><span class="car">▾</span>${name}<em class="bcnt">${open?nOpen:names.length}</em></td>${days.map(d=>dayStat(names,d,open?"to fill":"on")).join("")}<td class="wk"><b>${fH(wh)} h</b></td></tr>`;};
+    return `<tr class="bsec${cls||""}${closed?" closed":""}" data-v="${key}"><td class="who"><span class="car">▾</span>${bEsc(name)}<em class="bcnt">${open?nOpen:names.length}</em>${byVenue?"":`<button type="button" class="secb" data-k="${bEsc(key)}" aria-label="Move or rename ${bEsc(name)}" title="Move or rename this section. You can also drag it.">${ic("pen")}</button>`}</td>${days.map(d=>dayStat(names,d,open?"to fill":"on")).join("")}<td class="wk"><b>${fH(wh)} h</b></td></tr>`;};
   const openRows=()=>{
     const rows=Math.max(1,...nOpenDay),closed=!!BSECC.Open;
-    let t=band("Open","Open shifts",null," o");
+    let t=band("Open",byVenue?"Open shifts":CREW.name("Open"),null," o");
     for(let k=0;k<rows;k++)t+=`<tr class="bpr orow${closed?" hidden":""}" data-sec="Open"><td class="who"><div class="pn">Open shift${rows>1?" "+(k+1):""}</div><div class="ph">to cover</div></td>`+days.map(d=>cell(d,null,k,null)).join("")+'<td class="wk"></td></tr>';
     return t;};
   groups.forEach((g,gi)=>{
     const closed=!!BSECC[g[0]];
-    if(!byVenue&&g[0]==="Kitchen")h+=openRows();
-    h+=band(g[0],g[0],g[1]);
+    if(g[0]==="Open"){h+=openRows();return;}
+    h+=band(g[0],byVenue?g[0]:CREW.name(g[0]),g[1]);
     g[1].forEach(n=>{const o=P[n],over=o.h>48;
-      h+=`<tr class="bpr${closed?" hidden":""}" data-sec="${g[0]}"><td class="who" title="${bEsc(n)}"><div class="pn">${bEsc(first(n))}</div><div class="ph">${bEsc(o.sub)}</div></td>`
+      h+=`<tr class="bpr${closed?" hidden":""}" data-sec="${g[0]}" data-p="${bEsc(n)}"><td class="who" title="${bEsc(n)}"><button type="button" class="whob" data-p="${bEsc(n)}" aria-label="${bEsc(n)}, ${bEsc(o.sub)}. Change the tag or the place in the list"><i class="grip" aria-hidden="true"></i><div class="pn">${bEsc(first(n))}</div><div class="ph${CREW.of(n).t?" own":""}">${bEsc(o.sub)}</div></button></td>`
         +days.map(d=>cell(d,n,0,byVenue?g[0]:null)).join("")
         +`<td class="wk${over?" over":""}"><b>${fH(o.h)} h</b><small>${o.days.size} day${o.days.size>1?"s":""}${over?" ▲":""}</small></td></tr>`;});
   });
-  if(byVenue||!groups.some(g=>g[0]==="Kitchen"))h+=openRows();
+  if(byVenue)h+=openRows();
   const names=Object.keys(P),tot=names.reduce((t,n)=>t+P[n].h,0);
   h+='<tr class="bfoot btot"><td class="who">ON SHIFT</td>'+days.map(d=>{
     if(fold(d))return '<td class="cl"></td>';
@@ -3952,6 +4005,7 @@ function bRender(){
   bGuards(days);
   bDay();
   if(window.OWN)OWN.builder();
+  bpPlace();CREW.place();
 }
 /* the selected day's timeline sits under the grid */
 function bDay(){
@@ -3968,10 +4022,7 @@ function bDay(){
   box.innerHTML=dayCards(d,list)||'<p class="note" style="text-align:left">Nothing rostered this day.</p>';
 }
 /* house-rule guardrails — quiet warnings, never blocks (rules: 12h rest, max 5 days, 48h) */
-function bGuards(days){
-  const el=document.getElementById("b-warn");
-  if(!el)return;
-  const D=bData();
+function bRules(D,days){
   const per={};
   days.forEach((d,di)=>(D.days[d]||[]).forEach(s=>{
     if(!s.emp||!(s.segs||[]).length)return;
@@ -3979,23 +4030,29 @@ function bGuards(days){
     if(st==null||en==null)return;
     (per[s.emp]=per[s.emp]||[]).push({di,d,st:di*1440+st,end:di*1440+(en<=st?en+1440:en),h:shH(s)});
   }));
-  const w=[];
+  const R=[],add=(p,t)=>R.push({p,t});
   for(const p in per){
     const L=per[p].sort((a,b)=>a.st-b.st);
     for(let i=1;i<L.length;i++){
       if(L[i].di===L[i-1].di)continue; // split shifts on one day are fine
       const rest=(L[i].st-L[i-1].end)/60;
-      if(rest>=0&&rest<12)w.push(`${p} — only ${fH(rest)}h rest ${bdw(L[i-1].d)} → ${bdw(L[i].d)}`);
+      if(rest>=0&&rest<12)add(p,`only ${fH(rest)}h rest ${bdw(L[i-1].d)} → ${bdw(L[i].d)}`);
     }
     const nd=new Set(L.map(x=>x.di)).size;
-    if(nd>=6)w.push(`${p} — ${nd} days on (house rule is 5)`);
+    if(nd>=6)add(p,`${nd} days on (house rule is 5)`);
     const hrs=L.reduce((t,x)=>t+x.h,0);
-    if(hrs>48)w.push(`${p} — ${fH(hrs)}h this week (over the 48h line)`);
+    if(hrs>48)add(p,`${fH(hrs)}h this week (over the 48h line)`);
     const na=(BAVAIL[p]||[]);
-    L.forEach(x=>{if(na.includes(x.d))w.push(`${p} — rostered ${bdw(x.d)}, ${(window.OWN&&OWN.awayTxt(p,x.d,1))||"a day they said they can't do"}`);});
+    L.forEach(x=>{if(na.includes(x.d))add(p,`rostered ${bdw(x.d)}, ${(window.OWN&&OWN.awayTxt(p,x.d,1))||"a day they said they can't do"}`);});
   }
+  return {R,n:Object.keys(per).length};
+}
+function bGuards(days){
+  const el=document.getElementById("b-warn");
+  if(!el)return;
+  const G=bRules(bData(),days),w=G.R.map(x=>x.p+" — "+x.t);
   const wb=document.getElementById("b-wbtn");
-  if(wb)wb.innerHTML=!Object.keys(per).length?"":w.length
+  if(wb)wb.innerHTML=!G.n?"":w.length
     ?`<button class="btn" id="b-wtog" aria-expanded="${WOPEN}">${ic("warn")} ${w.length} house-rule warning${w.length>1?"s":""} — ${WOPEN?"hide":"show"}</button>`
     :'<span class="ok">Rest, days and hours all inside the house rules</span>';
   el.innerHTML=w.length&&WOPEN?`<div class="bwarns">${w.map(x=>`<span class="wchip">${bEsc(x)}</span>`).join("")}</div>`:"";
@@ -4008,71 +4065,164 @@ function bNames(){
   if(DRAFT)Object.values(DRAFT.days).forEach(l=>l.forEach(s=>{if(s.emp)names.add(s.emp);}));
   document.getElementById("bm-names").innerHTML=[...names].sort().map(n=>`<option>${bEsc(n)}</option>`).join("");
 }
-/* one part of a shift: the role (chosen in its own window), from, to, and where when the parts differ */
+/* ===== v0.41: the shift window. It opens beside the shift that was clicked (to the right when the shift is on the left half
+   of the screen, to the left when it is on the right half) and the roles open inside it, under the part they belong to. ===== */
+const $b=id=>document.getElementById(id);
+let BSNAP="",BFROM=null;
 function bRoleBtn(w){
-  const a=w.querySelector(".sa").value.trim(),v=(w.querySelector(".sv")||{}).value||document.getElementById("bm-venue").value;
-  const k=a?rkOf(a,v):"",b=w.querySelector(".rbtn"),plain=rPlain(a);
+  const a=w.querySelector(".sa").value.trim(),v=w.querySelector(".sv").value,k=a?rkOf(a,v):"",b=w.querySelector(".rbtn"),plain=rPlain(a),nm=a?(k&&plain?BRN[k]:a):"Choose the role";
   b.className="rbtn "+(a?"rk-"+(k||"x")+(plain?"":" typed"):"none");
-  b.innerHTML=(a?`<i class="rsw rb-${k||"x"}"></i>`:"")+`<b>${a?bEsc(k&&plain?BRN[k]:a):"Choose the role"}</b><span class="dd" aria-hidden="true">▾</span>`;
-  b.setAttribute("aria-label",(a?"Role: "+(k&&plain?BRN[k]:a):"No role yet")+". Change");
+  b.innerHTML=`<span class="rt2"><b class="${a&&plain?"rc-"+(k||"x"):""}">${bEsc(nm)}</b><small>${bEsc(v)}</small></span><span class="dd" aria-hidden="true">▾</span>`;
+  b.setAttribute("aria-label",(a?"Role: "+nm:"No role yet")+", in "+v+". Change");
 }
 function bSegTot(){
-  let t=0;
-  document.querySelectorAll("#bm-segs .segrow").forEach(w=>{const h=segH({s:w.querySelector(".ss").value,e:w.querySelector(".se").value});t+=h;w.querySelector(".shh2").textContent=h?fH(h)+" h":"";});
-  document.getElementById("bm-tot").textContent=t?fH(t)+" h":"";
-  const box=document.getElementById("bm-segs");box.classList.toggle("multi",box.querySelectorAll(".segrow").length>1);
+  let t=0;const rows=[...document.querySelectorAll("#bm-segs .segrow")];
+  rows.forEach(w=>{const h=segH({s:w.querySelector(".ss").value,e:w.querySelector(".se").value});t+=h;w.querySelector(".shh2").textContent=h?fH(h)+" h":"";});
+  $b("bm-tot").textContent=t?fH(t)+" h":"";
+  $b("bm-segs").classList.toggle("multi",rows.length>1);
+  bLive();
 }
+/* the roles, the place and the free text, under one part */
+function rdPaint(w){
+  const a=w.querySelector(".sa").value.trim(),cur=a&&rPlain(a)?rkOf(a):"",v=w.querySelector(".sv").value,emp=$b("bm-emp").value.trim();
+  const P=DRAFT?bPeople(DRAFT,Object.keys(DRAFT.days)):{},us=emp&&P[emp]?P[emp].usual:[];
+  w.querySelector(".rdin").innerHTML=`<div class="pseg" role="group" aria-label="Where">${BV.map(x=>`<button type="button" data-pl="${x}" aria-pressed="${x===v}"><i class="vd d-${x.toLowerCase()}"></i>${x}</button>`).join("")}</div>
+    <div class="rtiles">${BROLES.map(r=>`<button type="button" class="rtile rk-${r[0]}" data-rk="${r[0]}" aria-pressed="${r[0]===cur}"><i class="rsw rb-${r[0]}"></i>${r[1]}${us.includes(r[0])?"<em>usual</em>":""}</button>`).join("")}</div>
+    <div class="rown"><input type="text" class="rtx" maxlength="40" aria-label="Or type the role in your own words" placeholder="Or type it: stock count" value="${a&&!cur?bEsc(a):""}"><button type="button" class="btn ruse">Use</button></div>`;
+}
+function rdOpen(w,on){
+  document.querySelectorAll("#bm-segs .segrow.ropen").forEach(x=>{if(x!==w||!on){x.classList.remove("ropen");x.querySelector(".rbtn").setAttribute("aria-expanded","false");}});
+  if(on){rdPaint(w);w.classList.add("ropen");w.querySelector(".rbtn").setAttribute("aria-expanded","true");}
+}
+function rdSet(w,text){w.querySelector(".sa").value=String(text||"").trim().slice(0,40);bRoleBtn(w);rdOpen(w,false);bLive();w.querySelector(".rbtn").focus({preventScroll:true});}
 function bSegRow(g,venue){
   const w=document.createElement("div");w.className="segrow";
-  const v=BV.includes(g.v)?g.v:(venue||document.getElementById("bm-venue").value||"Cocina");
-  w.innerHTML=`<button type="button" class="rbtn none"></button><input type="hidden" class="sa" value="${bEsc(g.a||"")}">
-    <select class="sv" aria-label="Where this part is">${BV.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("")}</select>
-    <input type="time" class="ss" value="${bEsc(g.s||"")}" aria-label="From"><span class="to">to</span><input type="time" class="se" value="${bEsc(g.e||"")}" aria-label="To">
-    <span class="shh2"></span><button class="bx" type="button" aria-label="Remove this part">${ic("close")}</button>`;
-  w.querySelector(".bx").onclick=()=>{if(document.querySelectorAll("#bm-segs .segrow").length>1){w.remove();bSegTot();}else toast("A shift needs at least one part");};
-  w.querySelector(".rbtn").onclick=()=>rpOpen(w);
-  w.querySelector(".sv").onchange=()=>bRoleBtn(w);
+  const v=BV.includes(g.v)?g.v:(BV.includes(venue)?venue:"Cocina");
+  w.innerHTML=`<div class="sgl"><button type="button" class="rbtn none" aria-expanded="false"></button><input type="time" class="ss" value="${bEsc(g.s||"")}" aria-label="From"><span class="to">–</span><input type="time" class="se" value="${bEsc(g.e||"")}" aria-label="To">
+    <span class="shh2"></span><button class="bx" type="button" aria-label="Remove this part">${ic("close")}</button></div>
+    <input type="hidden" class="sa" value="${bEsc(g.a||"")}"><input type="hidden" class="sv" value="${bEsc(v)}"><div class="rdrop"><div><div class="rdin"></div></div></div>`;
+  w.querySelector(".sgl .bx").onclick=()=>{if(document.querySelectorAll("#bm-segs .segrow").length>1){w.remove();bSegTot();}else toast("A shift needs at least one part");};
+  w.querySelector(".rbtn").onclick=()=>rdOpen(w,!w.classList.contains("ropen"));
+  w.querySelector(".rdin").addEventListener("click",e=>{
+    const p=e.target.closest("[data-pl]"),r=e.target.closest(".rtile");
+    if(p){w.querySelector(".sv").value=p.dataset.pl;bRoleBtn(w);w.querySelectorAll("[data-pl]").forEach(x=>x.setAttribute("aria-pressed",String(x===p)));bLive();return;}
+    if(r){rdSet(w,BRN[r.dataset.rk]);return;}
+    if(e.target.closest(".ruse")){const t=w.querySelector(".rtx").value.trim();if(!t){toast("Type a few words first");return;}rdSet(w,t);}
+  });
+  w.querySelector(".rdin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("rtx")){e.preventDefault();e.stopPropagation();w.querySelector(".ruse").click();}});
   w.querySelectorAll("input[type=time]").forEach(i=>i.addEventListener("input",bSegTot));
   bRoleBtn(w);
   return w;
 }
-function bVenueSet(v,all){
-  if(!BV.includes(v))v="Cocina";
-  document.getElementById("bm-venue").value=v;
-  document.querySelectorAll("#bm-vseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
-  if(all)document.querySelectorAll("#bm-segs .segrow").forEach(w=>{w.querySelector(".sv").value=v;bRoleBtn(w);});
+/* the shift as it stands in the window */
+function bCur(){
+  const segs=[...document.querySelectorAll("#bm-segs .segrow")].map(w=>({a:w.querySelector(".sa").value.trim(),s:w.querySelector(".ss").value,e:w.querySelector(".se").value,v:w.querySelector(".sv").value})).filter(g=>g.s&&g.e);
+  const s={emp:$b("bm-emp").value.trim()||null,venue:segs.length?segs[0].v:"Cocina",note:$b("bm-note").value.trim(),segs:segs};
+  const m=bMain(bParts(s));if(m)s.venue=m.v;
+  if(segs.length&&segs.every(g=>g.v===segs[0].v))segs.forEach(g=>{delete g.v;});
+  return s;
 }
-function bShow(d,i,pre){
-  BSEL={d:d,i:i};
-  const W=DRAFT?bPeople(DRAFT,Object.keys(DRAFT.days)):{},me=pre&&W[pre];
+const bDirty=()=>!!BSEL&&JSON.stringify(bCur())!==BSNAP;
+/* the week of this person, with the change already in it, and what the house rules say about it */
+function bLive(){
+  if(!BSEL||!DRAFT)return;
+  const s=bCur(),days=Object.keys(DRAFT.days).sort(),D={mon:DRAFT.mon,days:{}};
+  days.forEach(d=>{D.days[d]=(DRAFT.days[d]||[]).slice();});
+  if(s.segs.length){if(BSEL.i==null)D.days[BSEL.d].push(s);else D.days[BSEL.d][BSEL.i]=s;}
+  const wk=$b("bm-week"),me=s.emp;
+  if(!me){wk.innerHTML="";$b("bm-rule").innerHTML="";$b("bm-sub").textContent=dLong(BSEL.d)+" · to cover";bpPlace();return;}
+  let h=0;const nd=days.filter(d=>D.days[d].some(x=>x.emp===me)).length;days.forEach(d=>D.days[d].forEach(x=>{if(x.emp===me)h+=shH(x);}));
+  const o=bPeople(D,days)[me];
+  $b("bm-sub").textContent=dLong(BSEL.d)+(o?" · "+o.sub:"")+" · "+fH(h)+" h, "+nd+" day"+(nd===1?"":"s");
+  wk.innerHTML=days.map(d=>{const l=D.days[d].filter(x=>x.emp===me&&(x.segs||[]).length),x=l[0],m=x&&bMain(bParts(x)),na=(BAVAIL[me]||[]).includes(d);
+    return `<button type="button" data-wd="${bEsc(d)}" class="${x?"rk-"+((m&&m.k)||"x"):""}${d===BSEL.d?" on":""}" aria-label="${bdw(d)}: ${x?bEsc(x.segs[0].s+" to "+x.segs[x.segs.length-1].e):na?"can't work":"off"}"><i>${bdw(d)}</i>${x?`<span>${bEsc(x.segs[0].s)}</span><span>${bEsc(x.segs[x.segs.length-1].e)}</span>`:`<em>${na?"can't":"off"}</em>`}</button>`;}).join("");
+  $b("bm-rule").innerHTML=bRules(D,days).R.filter(r=>r.p===me).map(r=>`<span>${bEsc(r.t.charAt(0).toUpperCase()+r.t.slice(1))}</span>`).join("");
+  bpPlace();
+}
+/* put a window beside what was clicked: the side with room, level with it, and inside the screen */
+function bpAt(sheet,el){
+  if(!sheet||!el||innerWidth<700)return;
+  const r=el.getBoundingClientRect(),w=sheet.offsetWidth,h=sheet.offsetHeight,nav=document.querySelector("nav"),nb=nav?nav.getBoundingClientRect():null,top=nb&&nb.top<=0&&nb.height<120?nb.bottom+6:8;
+  const toRight=r.left+r.width/2<innerWidth/2;
+  const x=Math.max(8,Math.min(innerWidth-w-8,toRight?r.right+9:r.left-w-9));
+  const mid=r.top+Math.min(r.height,60)/2,y=Math.max(top,Math.min(innerHeight-h-8,mid-42));
+  sheet.classList.toggle("left",!toRight);
+  sheet.style.left=x+"px";sheet.style.top=y+"px";
+  sheet.style.setProperty("--ay",Math.max(20,Math.min(h-20,mid-y))+"px");sheet.style.setProperty("--ox",toRight?"0px":w+"px");
+}
+function bpEl(){
+  if(!BSEL)return null;
+  const T=$b("btable"),q=BSEL.i==null?[...T.querySelectorAll(".badd")].find(b=>b.dataset.d===BSEL.d&&b.dataset.p===(BSEL.p||"")):[...T.querySelectorAll(".bsh")].find(b=>b.dataset.d===BSEL.d&&+b.dataset.i===BSEL.i);
+  return q&&q.offsetParent?q:null;
+}
+function bpPlace(){
+  if(!BSEL||!$b("bmodal").classList.contains("on"))return;
+  document.querySelectorAll("#btable .bsh.sel,#btable .badd.sel").forEach(x=>x.classList.remove("sel"));
+  const c=bpEl();if(c)c.classList.add("sel");
+  bpAt($b("bm-sheet"),BFROM&&document.body.contains(BFROM)?BFROM:c||$b("btable"));
+}
+function bShow(d,i,pre,from){
+  if(!DRAFT||!DRAFT.days[d]||(i!=null&&!DRAFT.days[d][i]))return;
+  CREW.hide();
+  BSEL={d:d,i:i==null?null:i,p:pre||""};BFROM=from||null;
+  const W=bPeople(DRAFT,Object.keys(DRAFT.days)),me=pre&&W[pre];
   const guess=me&&me.usual.length?BRN[me.usual.filter(k=>k!=="adm")[0]||me.usual[0]]:"";
   const s=i==null?{emp:pre||"",venue:me?me.main:"Cocina",note:"",segs:[{a:guess,s:"17:00",e:"23:00"}]}:DRAFT.days[d][i];
-  document.getElementById("bm-title").textContent=(i==null?"New shift · ":"")+(s.emp?first(s.emp)+" · ":i==null?"":"Open shift · ")+dLong(d);
-  const who=s.emp&&W[s.emp];
-  document.getElementById("bm-sub").textContent=who?who.sub+" · "+fH(who.h)+" h this week":"";
-  document.getElementById("bm-emp").value=s.emp||"";
-  document.getElementById("bm-note").value=s.note||"";
-  bVenueSet(s.venue,false);
-  const seg=document.getElementById("bm-segs");seg.innerHTML="";
+  $b("bm-title").textContent=(i==null?"New shift, ":"")+(s.emp?first(s.emp):"open shift")+", "+dLong(d);
+  $b("bm-emp").value=s.emp||"";
+  $b("bm-note").value=s.note||"";
+  const seg=$b("bm-segs");seg.innerHTML="";
   (s.segs&&s.segs.length?s.segs:[{a:"",s:"",e:""}]).forEach(g=>seg.appendChild(bSegRow(g,s.venue)));
-  bSegTot();
-  document.getElementById("bm-del").style.display=i==null?"none":"";
+  $b("bm-del").style.display=i==null?"none":"";
   bNames();
-  document.getElementById("bmodal").classList.add("on");
+  const sh=$b("bm-sheet");sh.style.animation="none";$b("bmodal").classList.add("on");
+  bSegTot();void sh.offsetWidth;sh.style.animation="";
+  BSNAP=i==null?"":JSON.stringify(bCur());
+  if(i==null&&!guess&&seg.firstChild)rdOpen(seg.firstChild,true);
+  sh.focus({preventScroll:true});
 }
-function bHide(){document.getElementById("rpick").classList.remove("on");RPROW=null;document.getElementById("bmodal").classList.remove("on");BSEL=null;}
+function bHide(){
+  const c=bpEl();$b("bmodal").classList.remove("on");BSEL=null;BFROM=null;
+  document.querySelectorAll("#btable .bsh.sel,#btable .badd.sel").forEach(x=>x.classList.remove("sel"));
+  if(c&&$b("bm-sheet").contains(document.activeElement))c.focus({preventScroll:true});
+}
+function bNudge(){const s=$b("bm-sheet");s.classList.remove("nudge");void s.offsetWidth;s.classList.add("nudge");toast("This shift has changes: save it, or close it with the ×");}
+/* a click outside closes the window; if something was changed it stays, so nothing is lost by accident */
+document.addEventListener("click",e=>{
+  if(!BSEL||!$b("bmodal").classList.contains("on"))return;
+  if(!document.body.contains(e.target)||e.target.closest("#bm-sheet,#toast,#mo-toasts"))return;
+  if(BSEL.i!=null&&bDirty()){e.preventDefault();e.stopPropagation();bNudge();return;}
+  bHide();
+},true);
+$b("bm-week").addEventListener("click",e=>{
+  const b=e.target.closest("[data-wd]");if(!b||!BSEL||b.dataset.wd===BSEL.d)return;
+  if(BSEL.i!=null&&bDirty()){bNudge();return;}
+  const d=b.dataset.wd,p=$b("bm-emp").value.trim(),i=(DRAFT.days[d]||[]).findIndex(s=>s.emp===p);
+  bShow(d,i<0?null:i,p);
+});
+$b("bm-emp").addEventListener("input",bLive);$b("bm-emp").addEventListener("change",bLive);
+$b("bm-sheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("#bm-emp,#bm-note,.ss,.se")){e.preventDefault();$b("bm-save").click();}});
+{const re=()=>{bpPlace();CREW.place();};addEventListener("resize",re);addEventListener("scroll",re,{capture:true,passive:true});
+ if(window.ResizeObserver)new ResizeObserver(re).observe($b("bm-sheet"));}
 document.getElementById("btable").addEventListener("click",e=>{
   const th=e.target.closest("th.bdh");if(th){const was=th.classList.contains("cl");if(was)BUNF[bData().mon+"|"+th.dataset.day]=true;SELECTED=th.dataset.day;bRender();
     const hd=document.getElementById("b-dayhd");if(!was&&hd&&hd.getBoundingClientRect().top>innerHeight-80)hd.scrollIntoView({behavior:"smooth",block:"start"});return;}
   const nb=e.target.closest(".bnb");if(nb){dnOpen(nb.dataset.nd2);return;}
   if(e.target.closest(".cov")){if(BMODE!=="draft"||!DRAFT)toast("Covers are part of your draft — switch to My draft to plan them");return;}
+  const se2=e.target.closest(".secb");if(se2){CREW.section(se2.dataset.k);return;}
   const sec=e.target.closest(".bsec");if(sec){bToggleSec(sec.dataset.v,sec);return;}
   const sh=e.target.closest(".bsh"),ad=e.target.closest(".badd");
+  const pb=e.target.closest(".whob");
+  if(pb){CREW.person(pb.dataset.p);return;}
   if(!sh&&!ad)return;
   if(BMODE!=="draft"||!DRAFT){
-    const fresh=!DRAFT;
+    /* from the live rota: go to the draft and open the same shift there */
+    const L=sh?bData().days[sh.dataset.d][+sh.dataset.i]:null;
     bSetMode("draft");
-    if(!fresh){toast("Switched to your draft — click the shift there to edit it");return;}
+    if(L){const l=DRAFT.days[sh.dataset.d]||[],at=x=>x.emp===L.emp&&(x.segs[0]||{}).s===(L.segs[0]||{}).s;
+      let i=l.findIndex(at);if(i<0)i=l.findIndex(x=>x.emp===L.emp);
+      if(i<0){toast("You are in your draft now. This shift is not in it.");return;}
+      bShow(sh.dataset.d,i);return;}
   }
   if(sh){bShow(sh.dataset.d,+sh.dataset.i);return;}
   bShow(ad.dataset.d,null,ad.dataset.p);
@@ -4102,63 +4252,30 @@ document.getElementById("bm-addseg").onclick=()=>{
   if(rows.length>=4)return toast("Four parts is the most one shift can hold");
   const last=rows[rows.length-1];
   document.getElementById("bm-segs").appendChild(bSegRow({a:"",s:last?last.querySelector(".se").value:"",e:"",v:last?last.querySelector(".sv").value:""}));
-  bSegTot();
+  bSegTot();rdOpen(document.querySelector("#bm-segs .segrow:last-child"),true);
 };
 document.getElementById("bm-cancel").onclick=bHide;
-document.getElementById("bmodal").addEventListener("click",e=>{if(e.target.id==="bmodal")bHide();});
 document.getElementById("bm-del").onclick=()=>{
   if(!BSEL||BSEL.i==null)return;
   DRAFT.days[BSEL.d].splice(BSEL.i,1);
-  bRender();bPersist(BSEL.d);bHide();
+  const day=BSEL.d;bHide();bRender();bPersist(day);
 };
 document.getElementById("bm-save").onclick=()=>{
   if(!BSEL)return;
-  const top=document.getElementById("bm-venue").value;
-  const rows=[...document.querySelectorAll("#bm-segs .segrow")];
-  const segs=rows.map(w=>({a:w.querySelector(".sa").value.trim(),s:w.querySelector(".ss").value,e:w.querySelector(".se").value,v:rows.length>1?w.querySelector(".sv").value:top}))
-    .filter(g=>g.s&&g.e);
-  if(!segs.length)return toast("Give the shift at least one start and end time");
-  const s={emp:document.getElementById("bm-emp").value.trim()||null,venue:top,
-    note:document.getElementById("bm-note").value.trim(),segs:segs};
-  const m=bMain(bParts(s));if(m)s.venue=m.v;
-  if(segs.every(g=>g.v===segs[0].v))segs.forEach(g=>{delete g.v;});
+  const typed=document.querySelector("#bm-segs .segrow.ropen .rtx");
+  if(typed&&typed.value.trim()&&typed===document.activeElement)rdSet(typed.closest(".segrow"),typed.value);
+  const s=bCur();
+  if(!s.segs.length)return toast("Give the shift at least one start and end time");
   if(BSEL.i==null)DRAFT.days[BSEL.d].push(s);else DRAFT.days[BSEL.d][BSEL.i]=s;
-  bRender();bPersist(BSEL.d);bHide();
+  const day=BSEL.d;bHide();bRender();bPersist(day);
 };
 document.getElementById("b-open").onclick=bOpen;
 document.getElementById("b-live").onclick=()=>bFromLive();
 document.getElementById("b-prev").onclick=()=>wkGo(addDays(ROTAMON||monday(today()),-7));
 document.getElementById("b-next").onclick=()=>wkGo(addDays(ROTAMON||monday(today()),7));
 document.getElementById("b-today").onclick=()=>wkGo(monday(today()));
-document.getElementById("bm-vseg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)bVenueSet(b.dataset.v,true);});
 document.getElementById("b-group").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;
   BGROUP=b.dataset.g==="venue"?"venue":"job";try{localStorage.setItem("cuadrilla-bgroup",BGROUP)}catch(e2){}bRender();});
-
-/* ===== the window to choose the role: the same nine for everyone, or type your own words ===== */
-let RPROW=null;
-function rpOpen(row){
-  RPROW=row;
-  const emp=document.getElementById("bm-emp").value.trim(),a=row.querySelector(".sa").value.trim();
-  const cur=a&&rPlain(a)?rkOf(a):"";
-  const s=row.querySelector(".ss").value,e=row.querySelector(".se").value;
-  document.getElementById("rp-sub").textContent=[emp?first(emp):"Open shift",BSEL?bdw(BSEL.d):"",s&&e?s+" to "+e:""].filter(Boolean).join(" · ");
-  const W=DRAFT?bPeople(DRAFT,Object.keys(DRAFT.days)):{},me=emp&&W[emp];
-  document.getElementById("rp-usual").innerHTML=me&&me.usual.length?`${bEsc(first(emp))} usually does ${me.usual.map(k=>`<b class="rc-${k}">${BRN[k]}</b>`).join(" and ")}`:"";
-  document.getElementById("rp-tiles").innerHTML=BROLES.map(r=>`<button type="button" class="rtile rk-${r[0]}" data-rk="${r[0]}" aria-pressed="${r[0]===cur}"><i class="rsw rb-${r[0]}"></i>${r[1]}${ic("check")}</button>`).join("");
-  document.getElementById("rp-text").value=a&&!cur?a:"";
-  const rp=document.getElementById("rpick");rp.classList.toggle("typing",!!(a&&!cur));rp.classList.add("on");
-  const f=rp.classList.contains("typing")?document.getElementById("rp-text"):(rp.querySelector('.rtile[aria-pressed="true"]')||rp.querySelector(".rtile"));
-  if(f)setTimeout(()=>f.focus(),30);
-}
-function rpClose(){document.getElementById("rpick").classList.remove("on");const r=RPROW;RPROW=null;if(r&&document.body.contains(r))r.querySelector(".rbtn").focus();}
-function rpSet(text){if(RPROW){RPROW.querySelector(".sa").value=String(text||"").trim().slice(0,40);bRoleBtn(RPROW);}rpClose();}
-document.getElementById("rp-tiles").addEventListener("click",e=>{const b=e.target.closest(".rtile");if(b)rpSet(BRN[b.dataset.rk]);});
-document.getElementById("rp-type").onclick=()=>{document.getElementById("rpick").classList.add("typing");document.getElementById("rp-text").focus();};
-document.getElementById("rp-back").onclick=()=>{document.getElementById("rpick").classList.remove("typing");};
-document.getElementById("rp-use").onclick=()=>{const v=document.getElementById("rp-text").value.trim();if(!v)return toast("Type a few words first");rpSet(v);};
-document.getElementById("rp-text").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("rp-use").click();}});
-document.getElementById("rp-x").onclick=rpClose;
-document.getElementById("rpick").addEventListener("click",e=>{if(e.target.id==="rpick")rpClose();});
 
 /* ===== day notes: as many as the day needs, kept with the day (not with the draft) =====
    A backend that knows them (weekpack carries "dnotes") shares them between the managers.
@@ -4227,9 +4344,9 @@ document.getElementById("dnmodal").addEventListener("click",e=>{if(e.target.id==
 /* Esc closes the window on top first */
 addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
-  if(document.getElementById("rpick").classList.contains("on")){rpClose();return;}
   if(document.getElementById("dnmodal").classList.contains("on")){dnClose();return;}
-  if(document.getElementById("bmodal").classList.contains("on"))bHide();
+  if(document.getElementById("cpop").classList.contains("on")){CREW.hide();return;}
+  if(document.getElementById("bmodal").classList.contains("on")){const r=document.querySelector("#bm-segs .segrow.ropen");if(r){rdOpen(r,false);r.querySelector(".rbtn").focus();}else bHide();}
 });
 /* desktop, house look: LIVE, the clock, light or dark and Settings ride in the top bar */
 function placeHr(){
@@ -4968,7 +5085,7 @@ if(document.getElementById("v-insights").classList.contains("on"))renderInsights
 <script>
 /* ===== v0.23 — sheets for rows, phone back-swipe ===== */
 function openSheet(title,html){document.getElementById("xm-title").textContent=title;document.getElementById("xm-body").innerHTML=html;document.getElementById("xmodal").classList.add("on");}
-function closeSheets(){let any=false;document.querySelectorAll("#rpick.on,#dnmodal.on,#xmodal.on,#pmodal.on,#rmodal.on,#nmodal.on,#bmodal.on").forEach(m=>{m.classList.remove("on");any=true;});return any;}
+function closeSheets(){let any=false;document.querySelectorAll("#cpop.on,#dnmodal.on,#xmodal.on,#pmodal.on,#rmodal.on,#nmodal.on,#bmodal.on").forEach(m=>{if(m.id==="bmodal"&&typeof bHide==="function")bHide();m.classList.remove("on");any=true;});return any;}
 function shiftByRef(ref){const [d,i]=String(ref||"").split("|");const s=(WEEK[d]||[])[+i];return s?Object.assign({date:d,_i:+i},s):null;}
 function personByName(n){if(!n)return null;const ps=PEOPLE||cacheGet("people")||[];return ps.find(p=>p.name===n)||ps.find(p=>first(p.name)===first(n))||null;}
 function dLong(d){const dt=new Date(d+"T12:00:00Z");return DOW[(dt.getUTCDay()+6)%7]+" "+dt.getUTCDate()+" "+dt.toLocaleString("en-GB",{month:"short",timeZone:"UTC"});}
@@ -5167,7 +5284,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("click",e=>{
   const p=e.target.closest("[data-prof]");if(p){closeSheets();openProfile(p.dataset.prof,p.dataset.pname);return;}
-  const b=e.target.closest("[data-bedit]");if(b){closeSheets();const [d,i]=b.dataset.bedit.split("|");bShow(d,+i);return;}
+  const b=e.target.closest("[data-bedit]");if(b){closeSheets();const [d,i]=b.dataset.bedit.split("|");setTimeout(()=>bShow(d,+i),0);return;}
   if(e.target.closest("#swap-pick")){openSwapPicker();return;}
 });
 document.getElementById("xm-body").addEventListener("click",async e=>{
