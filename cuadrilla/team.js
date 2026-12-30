@@ -233,7 +233,7 @@ function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {
 function telN(n){return String(n==null?'':n).replace(/[^0-9+*#]/g,'');}
 function okUrl(u){u=String(u==null?'':u).trim();return /^https:\/\/[^\s"'<>`\\]+$/i.test(u)?u:'';}
 function okMail(e){e=String(e==null?'':e).trim();return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+$/.test(e)?e:'';}
-var IC = { sun:'<circle cx="10" cy="10" r="3.4"/><path d="M10 2.6v1.8M10 15.6v1.8M2.6 10h1.8M15.6 10h1.8M4.8 4.8l1.3 1.3M13.9 13.9l1.3 1.3M4.8 15.2l1.3-1.3M13.9 6.1l1.3-1.3"/>', cake:'<path d="M4 16.5h12v-5A1.5 1.5 0 0014.5 10h-9A1.5 1.5 0 004 11.5z"/><path d="M4 13.6c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0M10 10V7M10 4.6v.1"/>',
+var IC = { lock:'<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>', sun:'<circle cx="10" cy="10" r="3.4"/><path d="M10 2.6v1.8M10 15.6v1.8M2.6 10h1.8M15.6 10h1.8M4.8 4.8l1.3 1.3M13.9 13.9l1.3 1.3M4.8 15.2l1.3-1.3M13.9 6.1l1.3-1.3"/>', cake:'<path d="M4 16.5h12v-5A1.5 1.5 0 0014.5 10h-9A1.5 1.5 0 004 11.5z"/><path d="M4 13.6c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0M10 10V7M10 4.6v.1"/>',
   search:'<circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.5 3.5"/>', doc:'<path d="M5.5 2.5h6L15 6v11.500H5.5z"/><path d="M11.5 2.5V6H15M8 10h4.5M8 13h4.5"/>',
   flag:'<path d="M5 17.5V3M5 4h9l-1.800 3L14 10H5"/>', chart:'<path d="M3.5 16.5h13M6 14V9.5M10 14V5M14 14V7.500"/>',
   star:'<path d="M10 2.8l2.200 4.5 5 .7-3.600 3.5.9 4.900L10 14.100l-4.500 2.300.9-4.900L2.800 8l5-.7z"/>', book:'<path d="M4 4.5A1.5 1.5 0 015.5 3H16v12H5.5A1.5 1.5 0 004 16.5zM4 16.5A1.5 1.5 0 005.5 18H16v-3"/>',
@@ -461,11 +461,11 @@ function weekNo(v){return v.days==null?'':v.days<0?'starts '+dm(v.p.start):'week
 
 /* ---------- drawing: the frame ---------- */
 var SECS = [['The team',[['everyone','Everyone','team'],['birthdays','Birthdays','cake']]],['Joining',[['onboarding','Onboarding','flag'],['documents','Documents','doc']]],
-  ['Growing',[['performance','Performance','chart'],['recognition','Recognition','star']]],['Time off',[['holiday','Holiday','sun']]],['The house',[['house','How we work','book']]]];
+  ['Growing',[['performance','Performance','chart'],['recognition','Recognition','star']]],['Time off',[['holiday','Holiday','sun']]],['The house',[['house','How we work','book'],['signins','Sign-ins','lock']]]];
 function side(vs){
-  var cnt={everyone:vs.filter(function(v){return !v.shared;}).length,birthdays:vs.filter(function(v){return v.bd!=null&&v.bd<=30;}).length,onboarding:joining(vs).length,holiday:window.OWN?OWN.needCount():0};
+  var cnt={everyone:vs.filter(function(v){return !v.shared;}).length,birthdays:vs.filter(function(v){return v.bd!=null&&v.bd<=30;}).length,onboarding:joining(vs).length,holiday:window.OWN?OWN.needCount():0,signins:window.SIGN&&SIGN.show()?SIGN.count():0};
   var on=T.sec==='person'?'everyone':T.sec;
-  return '<aside class="tm-side">'+SECS.map(function(g){return '<h4>'+g[0]+'</h4>'+g[1].map(function(s){
+  return '<aside class="tm-side">'+SECS.map(function(g){return '<h4>'+g[0]+'</h4>'+g[1].filter(function(s){return s[0]!=='signins'||(window.SIGN&&SIGN.show());}).map(function(s){
     return '<button class="tm-si'+(s[0]===on?' on':'')+'" data-a="sec" data-v="'+s[0]+'">'+ti(s[2])+s[1]+(cnt[s[0]]?'<em>'+cnt[s[0]]+'</em>':'')+'</button>';}).join('');}).join('')+
     '<div class="tm-ft"><b>Who sees what.</b> Managers see all of this. Each person sees their own checklist and their own thank-yous. Recognition is for everyone.</div></aside>';
 }
@@ -803,6 +803,7 @@ function paint(){
   else if(T.sec==='recognition')html=secRecognition(vs);
   else if(T.sec==='house')html=secHouse();
   else if(T.sec==='holiday')html=window.OWN?OWN.holPage():'';   /* v0.40: holiday kept in La Cuadrilla (own.js) */
+  else if(T.sec==='signins'&&window.SIGN&&SIGN.show())html=SIGN.page();   /* v0.44: who may sign in (sign.js) */
   else html=secEveryone(vs);
   var keep=document.activeElement&&document.activeElement.id==='tm-q';
   el.innerHTML='<div class="tmr">'+side(vs)+'<div class="tm-main">'+html+'</div></div>';
@@ -914,5 +915,5 @@ async function mine(view){
   host.hidden=!h;host.innerHTML=h;if(h)host.classList.add('tm-mine');
 }
 
-window.TM = {render:render, go:go, mine:mine, reset:function(){PEOPLE2=null;FACTS=null;FKEY='';STORE=null;PROF={};MINE=null;}};
+window.TM = {paint:paint, render:render, go:go, mine:mine, reset:function(){PEOPLE2=null;FACTS=null;FKEY='';STORE=null;PROF={};MINE=null;}};
 })();

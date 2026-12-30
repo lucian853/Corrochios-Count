@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <!-- What this page may load and where it may send data. Scripts and styles: this folder and the page itself. Fonts: Google Fonts.
-     Data goes only to the Google Apps Script backend. Everything else (other sites' scripts, images, frames, plugins, forms) is refused. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+     Data goes only to the Google Apps Script backend and, for the email sign-in, to Google's sign-in service. Everything else (other sites' scripts, images, frames, plugins, forms) is refused. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; manifest-src 'self'; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script>
 /* A connect link carries the sign-in. This runs before anything else on the page and takes it out of the address bar
    at once, so it is not left in the history, in a screenshot or in an address another script can read.
@@ -16,8 +16,12 @@
     try{history.replaceState(null,"",L.pathname+q2+h2);}catch(e){}
     return a?a[1]:b?b[1]:"";}
   window.__CL=take();
+  /* the same for the one-time code in a "choose your password" email: "#pw=" in our own letter, "?mode=resetPassword&oobCode=" in Google's */
+  function takePw(){var h=(L.hash||"").match(/^#pw=([A-Za-z0-9_-]+)/),q=/[?&]mode=resetPassword(&|$)/.test(L.search||"")&&(L.search||"").match(/[?&]oobCode=([A-Za-z0-9_-]+)/);
+    if(!h&&!q)return "";try{history.replaceState(null,"",L.pathname);}catch(e){}return h?h[1]:q[1];}
+  window.__PW=takePw();
   /* a link opened while the app is already on screen changes only the part after "#": the page does not load again, so it is caught here */
-  addEventListener("hashchange",function(){var c=take();if(c)dispatchEvent(new CustomEvent("cuadrilla-link",{detail:c}));});
+  addEventListener("hashchange",function(){var w=takePw();if(w){dispatchEvent(new CustomEvent("cuadrilla-pw",{detail:w}));return;}var c=take();if(c)dispatchEvent(new CustomEvent("cuadrilla-link",{detail:c}));});
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -623,10 +627,10 @@ html[data-theme^=ledger] .btn.tokb{border-color:var(--good);color:var(--good)}
   .btn.tokb{width:40px;height:40px;min-height:40px}
 }
 /* ===== v0.42 Insights (the page itself is in insights.js) ===== */
-.in-w{--in-bg:var(--card);--in-ink:var(--txt);--in-on:#fff;--in-ink2:#3A352E;--in-ro:#DDD7CA;--in-em:#E7E2D8;--in-red:#C8102E;--in-redbg:#FCE4E7;--in-amb:#955400;--in-ambbg:#FBEFD6;--in-g:#1F6B45;--in-gbg:#DFF0E6;
+.in-w,.sg-w{--in-bg:var(--card);--in-ink:var(--txt);--in-on:#fff;--in-ink2:#3A352E;--in-ro:#DDD7CA;--in-em:#E7E2D8;--in-red:#C8102E;--in-redbg:#FCE4E7;--in-amb:#955400;--in-ambbg:#FBEFD6;--in-g:#1F6B45;--in-gbg:#DFF0E6;
   --in-u2:#B9DFC8;--in-u1:#DDEFE4;--in-n0:#ECE8DF;--in-o1:#F8D5DA;--in-o2:#EFA3AE;--in-h0:#F4F1EA;--in-h1:#EAE2D0;--in-h2:#D9CAA8;--in-h3:#C2A875;--in-h4:#9A7638;--in-h5:#62431A;--in-h6:#2A1B08;--in-hd:#17130F;--in-hl:#fff;--in-hat:#EFEBE2;
   font-size:13px;line-height:1.4;color:var(--txt)}
-html[data-theme=ledger-night] .in-w,html[data-theme=dusk] .in-w,html:not([data-theme]) .in-w{--in-on:#141414;--in-ink2:#D8D4CA;--in-ro:#4A4640;--in-em:#38352F;--in-red:#FF6B77;--in-redbg:rgba(255,107,119,.16);--in-amb:#F0B04E;--in-ambbg:rgba(240,176,78,.18);--in-g:#5FD39A;--in-gbg:rgba(95,211,154,.16);
+html[data-theme=ledger-night] .in-w,html[data-theme=dusk] .in-w,html:not([data-theme]) .in-w,html[data-theme=ledger-night] .sg-w,html[data-theme=dusk] .sg-w,html:not([data-theme]) .sg-w{--in-on:#141414;--in-ink2:#D8D4CA;--in-ro:#4A4640;--in-em:#38352F;--in-red:#FF6B77;--in-redbg:rgba(255,107,119,.16);--in-amb:#F0B04E;--in-ambbg:rgba(240,176,78,.18);--in-g:#5FD39A;--in-gbg:rgba(95,211,154,.16);
   --in-u2:#1F5A3C;--in-u1:#1B3A2A;--in-n0:#33302B;--in-o1:#4A2127;--in-o2:#82303D;--in-h0:#212020;--in-h1:#2F2A20;--in-h2:#4A3E27;--in-h3:#6B5730;--in-h4:#A08245;--in-h5:#D2B26E;--in-h6:#F4DFAE;--in-hd:#F3F1EA;--in-hl:#15110A;--in-hat:#262421}
 .in-w button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 .in-w button:disabled{cursor:default}
@@ -1179,6 +1183,36 @@ body.gated .wrap,body.gated nav{display:none}
 #gate .gfoot{margin-top:22px;font-size:12.5px;color:var(--faint)}
 #gate .gfoot a{color:var(--txt);font-weight:700}
 #gate.busy .gform{opacity:.5;pointer-events:none}
+/* v0.44: signing in with an email (sign.js) */
+.sg-left{display:none}#gate:not(.sg) #g-old>summary{display:none}#gate:not(.sg) #g-old{margin:0;border:0;padding:0}
+#gate.sg [hidden]{display:none!important}
+#gate.sg{align-items:flex-start}#gate.sg .gbox{margin:auto}#gate.sg .gmark{width:64px;height:64px}#gate.sg .gbox>.brand{margin-bottom:18px}#gate.sg:not(.sg-in) .gfoot{display:none}#gate form{display:block}#gate.sg #g-mail label,.sg-x label{display:block;margin:12px 0 5px;font-size:12.5px;font-weight:700;color:var(--txt)}
+#gate.sg #g-mail input,.sg-x input,.sg-x select{width:100%;min-height:48px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);font:500 16px/1.3 inherit;font-family:inherit;padding:0 13px}
+.sg-pw{position:relative}#gate.sg #g-mail .sg-pw input{padding-right:72px}.sg-pw button{position:absolute;right:4px;top:2px;height:44px;min-width:56px;border:0;background:none;color:var(--txt);font:700 13px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#gate.sg .sg-go{width:100%;min-height:50px;font-size:15px;margin-top:18px;justify-content:center;text-align:center}
+.sg-lk{display:inline-block;border:0;background:none;color:var(--txt);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer}#gate .sg-lk{font-size:13.5px;min-height:44px;margin:6px 18px 0 0}
+#gate .sg-ft{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px;font-size:12.5px}#gate .sg-ft b{color:var(--txt)}
+#gate.sg-busy #g-mail{opacity:.55;pointer-events:none}
+.sg-er,.sg-ok{border:1.5px solid;border-radius:9px;padding:10px 12px;font-size:13.5px;font-weight:600;line-height:1.4;margin:0 0 8px}.sg-er{color:#8E0E22;background:#FBE6E9;border-color:#B3122B}.sg-ok{color:#14502F;background:#DDEFE4;border-color:#1F6B45;margin-top:14px}#gate p.sg-er,.sg-x p.sg-er{color:#8E0E22;margin-top:12px}
+.sg-who{display:flex;gap:11px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:11px 12px;margin:2px 0 4px}.sg-who b{font-size:14.5px;overflow-wrap:anywhere}.sg-who i{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font:800 14px var(--mono,monospace);color:#fff;background:#1F6B45;flex:none}
+.sg-ru{list-style:none;margin:12px 0 0;font-size:13px;color:var(--dim)}.sg-ru li{display:flex;gap:8px;align-items:center;padding:3px 0}.sg-ru i{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--dim);flex:none;display:grid;place-items:center;font:800 10px/1 sans-serif;color:#fff}.sg-ru .y{color:var(--txt)}.sg-ru .y i{background:#1F6B45;border-color:#1F6B45}.sg-ru .y i:before{content:"\2713"}
+#gate .sg-tip{margin:12px 0 0;font-size:13px}
+@media(min-width:900px){#gate.sg{display:none;padding:0;grid-template-columns:46% 1fr;align-items:stretch}body.gated #gate.sg{display:grid}
+ #gate.sg .sg-left{display:flex;flex-direction:column;justify-content:center;background:#17130E;color:#fff;padding:56px;min-height:100vh}.sg-left img{border-radius:44px;box-shadow:0 30px 60px -20px rgba(229,70,47,.55)}.sg-left b{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:34px 0 8px;line-height:1.05}.sg-left em{font-style:normal;color:#F0633F}#gate .sg-left p{color:#C9C1B4;font-size:17px;margin:0}
+ #gate.sg .gbox{align-self:center;justify-self:center;width:420px;padding:32px 0}#gate.sg .gmark,#gate.sg .gbox>.brand{display:none}#gate.sg h1{font-size:30px}}
+#sg-bar{display:flex;align-items:center;gap:10px;border:1.5px solid #1F6B45;background:#DDEFE4;color:#14502F;border-radius:8px;padding:9px 12px;margin:0 0 14px;font-size:13px;font-weight:600;line-height:1.35}#sg-bar[hidden]{display:none}#sg-bar span{flex:1}#sg-bar .btn{flex:none;padding:6px 14px;min-height:36px;background:#14502F;color:#fff;border-color:#14502F}
+.sg-me{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}.sg-me span{flex:1;min-width:200px;font-size:12.5px;color:var(--dim)}.sg-me b{display:block;font-size:15px;color:var(--txt);overflow-wrap:anywhere}.sg-me .btn{flex:none}
+body.sg-on #s-url,body.sg-on #s-code,body.sg-on label[for=s-url],body.sg-on label[for=s-code],body.sg-on #s-phone,body.sg-on #s-save{display:none!important}
+.sg-n{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin:4px 0 14px}.sg-c{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:14px 16px;min-width:0}.sg-c.a{border-color:var(--txt)}.sg-c>b{display:block;font:700 28px/1.2 var(--mono,monospace);letter-spacing:-.03em;margin-top:4px}.sg-c small{display:block;font-size:12px;line-height:1.45;color:var(--dim);margin-top:4px}
+.sg-pb{display:block;height:10px;border-radius:6px;background:var(--field);margin-top:10px;overflow:hidden}.sg-pb i{display:block;height:100%;background:#1F6B45;border-radius:6px}
+.sg-set{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sg-set span{flex:1;min-width:220px}
+.sg-t{border:1px solid var(--line);border-radius:13px;background:var(--card);overflow:hidden}.sg-r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.4fr) 128px minmax(0,1.3fr) 204px;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}.sg-r.h{border-top:0;border-bottom:1.5px solid var(--txt);font:700 10.5px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.sg-r.h+.sg-r{border-top:0}
+.sg-p{display:flex;align-items:center;gap:10px;min-width:0}.sg-p i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:800 11px var(--mono,monospace);color:#fff;flex:none;box-shadow:0 0 0 1px var(--line)}.sg-p b{font-size:14px;min-width:0;overflow-wrap:anywhere}.sg-p small{display:block;font-size:11.5px;font-weight:500;color:var(--dim)}.sg-p b small.w{color:var(--in-red);font-weight:700}
+.sg-e{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg-e.no{color:var(--in-amb);font-weight:700}.sg-ro{font-size:12.5px;font-weight:700}.sg-ro select{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font:700 12.5px/1 inherit;font-family:inherit;padding:0 8px;margin:0}
+.sg-s small{display:block;font-size:11.5px;color:var(--dim);margin-top:3px}.sg-b{display:flex;gap:7px;justify-content:flex-end}.sg-b .tm-btn{min-height:34px}.sg-b .tm-btn.r{border-color:var(--in-red);color:var(--in-red)}.sg-r.off{background:var(--field)}.sg-r.off .sg-p b,.sg-r.off .sg-e{color:var(--dim)}
+.sg-x p{font-size:14px;line-height:1.5;color:var(--dim)}.sg-x p b{color:var(--txt)}.sg-x ul{list-style:none;margin:12px 0 0;font-size:13.5px}.sg-x li{display:flex;gap:9px;padding:9px 0;border-top:1px solid var(--line)}.sg-x li b{width:76px;flex:none}.sg-fo{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}.sg-fo .btn{min-height:46px;padding:0 18px}.sg-fo .btn.sg-red{background:#B3122B;border-color:#B3122B;color:#fff}
+@media(max-width:1180px){.sg-n{grid-template-columns:1fr 1fr}.sg-n .a{grid-column:1/-1}.sg-r.h{display:none}.sg-r{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:13px 14px}.sg-r.h+.sg-r{border-top:0}.sg-e{grid-column:1/-1;order:2}.sg-s{order:3}.sg-ro{min-width:118px;text-align:right}.sg-b{order:4;align-self:end}.sg-b .tm-btn{min-height:40px}.sg-ro select{min-height:40px}}
+@media(max-width:480px){.sg-b{grid-column:1/-1;justify-content:flex-start}.sg-fo .btn{flex:1;padding:0 8px}}
 #netbar,#samplebar{display:none;align-items:center;gap:10px;border:1.5px solid var(--warn);color:var(--warn);border-radius:8px;padding:9px 12px;margin:0 0 14px;font-size:13px;font-weight:600;line-height:1.35}
 #netbar.on,body.sample #samplebar{display:flex}
 #netbar span,#samplebar span{flex:1}
@@ -1760,13 +1794,14 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
 </svg>
 <div class="glow"></div>
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-title"><div class="gbox">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-title"><div class="sg-left" aria-hidden="true"><img src="icon-512.png" alt="" width="190" height="190"><b>La <em>Cuadrilla</em></b><p>The rota, your shifts and tonight's plan.</p></div><div class="gbox">
   <img class="gmark" src="icon-192.png" alt="" width="76" height="76">
   <span class="brand">La <em>Cuadrilla</em></span>
   <h1 id="g-title">Sign in</h1>
   <p id="g-lead">Open the personal link your manager sent you and this phone signs in by itself. Already have your code? Enter it below.</p>
   <div class="gmsg" id="g-msg" role="status"></div>
-  <div class="gform">
+  <div id="g-mail"></div>
+  <details class="gform" id="g-old" open><summary>Still have your old link or code?</summary>
     <label for="g-in">Your link or your code</label>
     <input type="text" id="g-in" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paste the link, or type your code">
     <div class="grow"><button class="btn gold" id="g-go">Sign in</button><button class="btn" id="g-retry" style="display:none">Try again</button></div>
@@ -1777,7 +1812,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
       <input type="text" id="g-code" autocapitalize="none" autocomplete="off" spellcheck="false">
       <div class="grow"><button class="btn" id="g-go2">Connect</button></div>
     </details>
-  </div>
+  </details>
   <p class="gfoot">Showing someone what the app does? <a href="?demo" id="g-sample">Open the sample</a>. It uses made-up shifts, never the real rota.</p>
 </div></div>
 <div class="wrap">
@@ -1791,6 +1826,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
     </div>
   </header>
   <div id="samplebar"><span>Sample data, made up to show the app. This is not the real rota.</span><a class="btn" href="./" id="sample-exit">Leave the sample</a></div>
+  <div id="sg-bar" hidden><span>Your new sign-in is ready. Use your email and the password you chose.</span><button type="button" class="btn" data-sg="move">Sign in</button></div>
   <div id="netbar" role="status"><span id="netbar-t"></span><button class="btn" id="netbar-retry">Try again</button></div>
 
   <section class="view" id="v-home">
@@ -2018,11 +2054,11 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
       </div>
       <p class="note" id="s-whoami" style="text-align:left;margin:14px 2px 0"></p>
       <div id="s-phone" style="display:none;margin-top:12px"><button class="btn" id="s-link">Copy a link for my phone</button><p class="note" style="text-align:left;margin:8px 2px 0">Open the link on your phone and it connects with your code — no typing. Send it only to yourself.</p></div>
-      <p class="note" style="text-align:left;margin:10px 2px 0">Your code decides what you see — staff get the rota and their own shifts, supervisors also see holiday requests, managers also see sales and labour. Everything is read-only: Deputy stays the system of record.</p>
+      <p class="note" style="text-align:left;margin:10px 2px 0">Your sign-in decides what you see: staff get the rota and their own shifts, supervisors also see holiday requests, managers also see sales and labour. Everything is read-only: Deputy stays the system of record.</p>
     </div>
   </section>
 
-  <p class="note" id="footnote">La Cuadrilla v0.43 · Corrochio's Dalston</p>
+  <p class="note" id="footnote">La Cuadrilla v0.44 · Corrochio's Dalston</p>
 </div>
 
 <nav><div class="tabbar">
@@ -2138,6 +2174,7 @@ html[data-theme^=ledger] .lane i.lr-mgr{background:var(--txt);color:var(--bg)}
 <script src="crew.js"></script>
 <script src="team.js"></script>
 <script src="own.js"></script>
+<script src="sign.js"></script>
 <script>
 /* ================= config & state ================= */
 const LS={get k(){try{return JSON.parse(localStorage.getItem('cuadrilla')||'{}')}catch(e){return{}}},
@@ -2275,7 +2312,8 @@ function nextDay(d){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()
    so the saved code is forgotten and nothing more is sent until the person signs in again.
    "too many tries": the name is locked for a few minutes. The sign-in is kept, and nothing more is sent until the person taps Try again.
    The first call of each open goes alone and the others wait for its answer, so one open sends one call before the app knows. */
-const TRIES_NO="Too many tries with this name. Wait a few minutes, or ask a manager.",CODE_NO="That code isn't recognised. Check it, or ask your manager for a new link.";
+const TRIES_NO="Too many tries with this name. Wait a few minutes, or ask a manager.",CODE_NO="That code isn't recognised. Check it, or ask your manager for a new link.",
+  AGAIN_NO="Please sign in again with your email and password.",ENDED_NO="Your access has ended. If that's a mistake, ask a manager.";
 let API_STOP="",API_1=null;
 function apiFresh(){API_STOP="";API_1=null;}   // the person signs in again, or taps Try again
 function apiStopped(){
@@ -2283,36 +2321,40 @@ function apiStopped(){
     if(LIVE&&!document.body.classList.contains("gated")){netbar(true);document.getElementById("netbar-t").textContent=TRIES_NO;}
     else{LIVE=false;gate(TRIES_NO,"net");}
     return;}
-  LIVE=false;CFG.code="";CFG.who="";CFG.role="";LS.set(CFG);WEEK={};
+  LIVE=false;const why=API_STOP===AGAIN_NO||API_STOP===ENDED_NO?API_STOP:CODE_NO;CFG.code="";SIGN.drop();CFG.who="";CFG.role="";LS.set(CFG);WEEK={};
   try{Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-cache-")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
   document.getElementById("s-code").value="";
-  gate(CODE_NO,"bad");}
+  gate(why,"bad");}
 async function apiSend(send){
   if(!(await backendOk(CFG.url)))throw new Error(BACKEND_NO);
   let first=null;
   if(API_1)await API_1;else API_1=new Promise(r=>first=r);
   try{
     if(API_STOP)throw new Error(API_STOP);
-    const j=await (await send()).json();
-    if(j.ok)return j.data;
-    const m=j.error||"backend error";
-    if(/^bad code$/i.test(m))API_STOP="bad code";else if(/^too many tries/i.test(m))API_STOP=TRIES_NO;else throw new Error(m);
+    let m="";
+    for(let n=0;n<2;n++){   /* an email sign-in's pass can run out between two calls: one fresh pass, then the person is asked */
+      try{const j=await (await send(n>0)).json();if(j.ok)return j.data;m=j.error||"backend error";}
+      catch(e){if(e.message!==SIGN.AGAIN)throw e;m=e.message;break;}
+      if(m!==SIGN.AGAIN||!CFG.rt)break;}
+    if(/^bad code$/i.test(m))API_STOP="bad code";else if(m===SIGN.AGAIN)API_STOP=AGAIN_NO;else if(/^access ended$/i.test(m))API_STOP=ENDED_NO;else if(/^too many tries/i.test(m))API_STOP=TRIES_NO;else throw new Error(m);
     apiStopped();throw new Error(API_STOP);
   }finally{if(first)first();}
 }
 function api(params){
-  return apiSend(()=>{const u=new URL(CFG.url);
-    Object.entries(Object.assign({code:CFG.code},params)).forEach(([k,v])=>u.searchParams.set(k,v));
+  return apiSend(async fresh=>{const u=new URL(CFG.url);
+    Object.entries(Object.assign(await SIGN.auth(fresh),params)).forEach(([k,v])=>u.searchParams.set(k,v));
     return fetch(u,{redirect:"follow"});});
 }
 function apiPost(body){
-  return apiSend(()=>fetch(CFG.url,{method:"POST",redirect:"follow",body:JSON.stringify(Object.assign({code:CFG.code},body))}));
+  return apiSend(async fresh=>fetch(CFG.url,{method:"POST",redirect:"follow",body:JSON.stringify(Object.assign(await SIGN.auth(fresh),body))}));
 }
 async function loadLive(){
   toast("Connecting to the rota…");
   const info=await api({fn:"ping"});
   BEV=+info.v||0;try{localStorage.setItem("cuadrilla-bev",String(BEV))}catch(e){}
   if(window.OWN)OWN.ping(info.own||null);   /* v0.40: our own publish, clock and holiday switches */
+  if(CFG.who&&info.who!==CFG.who)Object.keys(localStorage).filter(k=>k.indexOf("cuadrilla-")===0&&k!=="cuadrilla-bev").forEach(k=>localStorage.removeItem(k));   /* somebody else signed in here: the last person's saved pages go */
+  SIGN.ping(info);
   CFG.who=info.who||"";CFG.role=info.role||"staff";if(info.vapid)CFG.vapid=info.vapid;LS.set(CFG);
   if(info.site){SITE=Object.assign({},SITE_DEFAULT,siteClean(info.site));try{localStorage.setItem("cuadrilla-site",JSON.stringify(info.site))}catch(e){}}
   LIVE=true;
@@ -4641,7 +4683,8 @@ document.getElementById("s-save").onclick=async()=>{
   CFG.code=document.getElementById("s-code").value.trim();
   CFG.name=document.getElementById("s-name").value;
   LS.set(CFG);
-  if(CFG.url&&CFG.code){if(SAMPLE){location.href=location.pathname;return;}
+  if(CFG.code)SIGN.drop();
+  if(CFG.url&&(CFG.code||CFG.rt)){if(SAMPLE){location.href=location.pathname;return;}
     apiFresh();try{await loadLive();netbar(false);show("tonight");}catch(err){toast(/bad code/i.test(err.message)?"That code isn't recognised":API_STOP||"Couldn't connect: "+err.message);}}
   else{renderMe();toast("Saved");}
 };
@@ -4679,7 +4722,7 @@ function linkAsk(){return new Promise(res=>{const x=document.getElementById("xmo
   document.getElementById("lk-no").addEventListener("click",()=>done(false));});}
 /* atBoot: the link opened the page. Otherwise it arrived while the app was already on screen. */
 async function linkUse(c,atBoot){
-  const o=linkRead(c),had=!!(CFG.url&&CFG.code);
+  const o=linkRead(c),had=!!(CFG.url&&(CFG.code||CFG.rt));
   if(atBoot){if(had)boot();else gate("Connecting…","wait");}
   else await new Promise(r=>setTimeout(r,0));   // let the page finish reacting to the address change first (it closes open sheets)
   if(!o||!(await backendOk(o.url))){if(had)toast(LINK_NO);else gate(LINK_NO,"bad");return;}
@@ -4689,13 +4732,14 @@ async function linkUse(c,atBoot){
     if(!(await linkAsk()))return;
     const keep={};if(CFG.theme){keep.theme=CFG.theme;keep.t26=CFG.t26;}   // only the day or night look stays
     wipeLocal();CFG=keep;   // the other sign-in's saved data does not carry over
-    CFG.url=o.url;CFG.code=o.code;LS.set(CFG);location.reload();return;}
-  CFG.url=o.url;CFG.code=o.code;LS.set(CFG);
+    SIGN.drop();CFG.url=o.url;CFG.code=o.code;LS.set(CFG);location.reload();return;}
+  SIGN.drop();CFG.url=o.url;CFG.code=o.code;LS.set(CFG);
   document.getElementById("s-url").value=CFG.url;document.getElementById("s-code").value=CFG.code;
   {const sp=document.getElementById("s-phone");if(sp)sp.style.display="";}
   if(!atBoot)gate("Connecting…","wait");
   apiFresh();connect(true);
 }
+addEventListener("cuadrilla-pw",e=>{if(!SAMPLE)SIGN.choose(e.detail);});
 addEventListener("cuadrilla-link",e=>{if(!SAMPLE)linkUse(e.detail,false);});
 document.getElementById("s-url").value=CFG.url||"";
 document.getElementById("s-code").value=CFG.code||"";
@@ -4710,7 +4754,8 @@ function gate(msg,kind){const g=document.getElementById("gate"),m=document.getEl
   m.textContent=msg||"";m.className="gmsg"+(msg?" on":"")+(kind==="wait"?" wait":"");
   document.getElementById("g-retry").style.display=kind==="net"?"":"none";
   document.getElementById("g-url").value=CFG.url||"";
-  if(kind!=="wait")setTimeout(()=>{try{document.getElementById("g-in").focus({preventScroll:true})}catch(e){}},50);}
+  if(SIGN.on()){m.className="gmsg";SIGN.gate(msg,kind);}
+  else if(kind!=="wait")setTimeout(()=>{try{document.getElementById("g-in").focus({preventScroll:true})}catch(e){}},50);}
 function ungate(){document.body.classList.remove("gated");document.getElementById("gate").classList.remove("busy");}
 function netbar(on){const b=document.getElementById("netbar"),sb=document.getElementById("srcbadge");OFFLINE=!!on;
   if(LIVE){sb.textContent=on?"OFFLINE":"LIVE";sb.className="badge"+(on?"":" live");}
@@ -4737,7 +4782,7 @@ async function gateSubmit(raw,url){
     if(!raw){gate("Add your code as well.","bad");return;}CFG.url=url;CFG.code=raw;}
   else if(raw){if(!CFG.url){gate("This device hasn't been set up yet. Open your personal link first, or ask your manager to send it again.","bad");return;}CFG.code=raw;}
   else{gate("Paste your link or type your code.","bad");return;}
-  LS.set(CFG);document.getElementById("s-url").value=CFG.url||"";document.getElementById("s-code").value=CFG.code||"";
+  SIGN.drop();LS.set(CFG);document.getElementById("s-url").value=CFG.url||"";document.getElementById("s-code").value=CFG.code||"";
   gate("Connecting…","wait");apiFresh();connect(true);
 }
 document.getElementById("g-go").onclick=()=>gateSubmit(document.getElementById("g-in").value,"");
@@ -4748,13 +4793,14 @@ document.getElementById("netbar-retry").onclick=()=>{document.getElementById("ne
 addEventListener("online",()=>{if(document.getElementById("netbar").classList.contains("on"))connect(false);});
 function boot(){
 if(SAMPLE){document.body.classList.add("sample");demoWeek();fromHash();}
-else if(CFG.url&&CFG.code){
+else if(CFG.url&&(CFG.code||CFG.rt)){
+  SIGN.paint();
   const wk=CFG.who?cacheGet("wk-"+monday(today())):null;
   if(wk&&wk.days){LIVE=true;ROTAMON=monday(today());WEEK=wk.days;if(wk.money)Object.assign(MONEY,wk.money);SELECTED=WEEK[today()]?today():ROTAMON;renderAll(SELECTED);fromHash();connect(false);}
   else{gate("Connecting…","wait");connect(true);}
 }else gate();
 }
-if(LINKC&&!SAMPLE)linkUse(LINKC,true);else boot();   /* the sample never signs in, so it ignores a link */
+if(window.__PW&&!SAMPLE&&SIGN.on())SIGN.choose(window.__PW);else if(LINKC&&!SAMPLE)linkUse(LINKC,true);else boot();   /* the sample never signs in, so it ignores a link */
 moveInd();
 (function(){const cur=document.querySelector(".view.on");
   if(cur){const v=cur.id.slice(2);SEENV.add(v);cur.classList.add("anim");setTimeout(()=>cur.classList.remove("anim"),950);}})();
