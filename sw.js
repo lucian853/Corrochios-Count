@@ -1,13 +1,14 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v49';
-const BOTTLE = 'mrb-bottle-2'; // the bottle reader: big, kept until this name changes (change it whenever a file in bottle/ changes)
+const CACHE = 'cc-v50';
+const BOTTLE = 'mrb-bottle-3'; // the bottle reader: big, kept until this name changes (change it whenever a file in bottle/ changes)
 const TRAIN = 'mrb-train'; // the locked training files: big, and their names change with every version, so each is kept until a new one arrives
 const PICS = 'mrb-pics'; // our own bottle pictures, kept between versions
 const BOTTLE_SMALL = ['bottle/core.js', 'bottle/match.js', 'bottle/alias.js', 'bottle/app.js', 'bottle/worker.js', 'bottle/known.json', 'bottle/known.bin', 'bottle/chars.json'];
+const BOTTLE_BIG = ['find.onnx', 'read.onnx', 'look.onnx', 'ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs', 'ort.wasm.min.js']; // the same files since mrb-bottle-2: taken over from there, not downloaded again
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'mrb-back.webp', 'mrb-ring.webp', 'mrb-head.webp', 'training/'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(Promise.all([caches.open(CACHE).then(c => c.addAll(SHELL)), caches.open(BOTTLE).then(c => c.addAll(BOTTLE_SMALL))]).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(CACHE).then(c => c.addAll(SHELL)), caches.open(BOTTLE).then(c => c.addAll(BOTTLE_SMALL)).then(carry)]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k.startsWith('cc-v') && k !== CACHE) || (k.startsWith('mrb-bottle-') && k !== BOTTLE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -38,6 +39,12 @@ async function lockedFile(req) {
     for (const k of await c.keys()) if (k.url.endsWith('.bin') && k.url !== req.url && kind(k.url) === kind(req.url)) await c.delete(k);
   }
   return r;
+}
+// the big reader files move over from the version before
+async function carry() {
+  if (!(await caches.has('mrb-bottle-2').catch(() => false))) return;
+  const old = await caches.open('mrb-bottle-2'), c = await caches.open(BOTTLE);
+  for (const k of await old.keys()) if (BOTTLE_BIG.includes(new URL(k.url).pathname.split('/').pop()) && !(await c.match(k))) await c.put(k, await old.match(k)).catch(() => {});
 }
 // the bottle reader: from the phone when it is there
 async function bottle(req) {
