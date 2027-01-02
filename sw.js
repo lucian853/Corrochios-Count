@@ -1,18 +1,21 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v47';
+const CACHE = 'cc-v48';
+const BOTTLE = 'mrb-bottle-1'; // the bottle reader: big, kept until this name changes (change it whenever a file in bottle/ changes)
 const TRAIN = 'mrb-train'; // the locked training files: big, and their names change with every version, so each is kept until a new one arrives
+const BOTTLE_SMALL = ['bottle/core.js', 'bottle/match.js', 'bottle/alias.js', 'bottle/app.js', 'bottle/worker.js', 'bottle/known.json', 'bottle/known.bin', 'bottle/chars.json'];
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'mrb-back.webp', 'mrb-ring.webp', 'mrb-head.webp', 'training/'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(CACHE).then(c => c.addAll(SHELL)), caches.open(BOTTLE).then(c => c.addAll(BOTTLE_SMALL))]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('cc-v') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k.startsWith('cc-v') && k !== CACHE) || (k.startsWith('mrb-bottle-') && k !== BOTTLE)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API calls go to the network
   if (url.pathname.startsWith(new URL('cuadrilla/', self.registration.scope).pathname)) return; // the other app looks after its own pages
+  if (url.pathname.startsWith(new URL('bottle/', self.registration.scope).pathname)) { e.respondWith(bottle(e.request)); return; }
   if (/\/training\/(t|b\d)-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
   if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
@@ -32,6 +35,14 @@ async function lockedFile(req) {
     await c.put(req, r.clone()).catch(() => {});
     for (const k of await c.keys()) if (k.url.endsWith('.bin') && k.url !== req.url && kind(k.url) === kind(req.url)) await c.delete(k);
   }
+  return r;
+}
+// the bottle reader: from the phone when it is there
+async function bottle(req) {
+  const c = await caches.open(BOTTLE), hit = await c.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r.ok) c.put(req, r.clone()).catch(() => {});
   return r;
 }
 // training pictures: from the phone at once, refreshed quietly behind
