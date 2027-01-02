@@ -2,7 +2,7 @@ window.CATIMG={"P073":"https://cdn11.bigcommerce.com/s-e8lbekfe7c/images/stencil
 /* Products that must show no picture until a proper one is found (a phone-learnt photo is not used for these). */
 window.CATNOIMG=[];
 /* Pictures the white-background cutout spoils: shown as they are, on a white card. */
-window.CATNOCUT=["N006"];
+window.CATNOCUT=[];
 
 /* Products added by hand during a count (ids start with A): checked pictures, so a phone photo from scanning is not used. */
 Object.assign(window.CATIMG,{
@@ -18,7 +18,7 @@ Object.assign(window.CATIMG,{
 /* Added products that are the same bottle as a catalog product share its picture. */
 [["Amxg3n2c8bl0x","P264"],["Amx7n4hu1cilg","P332"],["Amx7n52whnrp6","P330"],["Amx7n6coy0oun","P329"],["Amx7n7450ie1z","P331"],["Amx7nao1r4s8k","P325"],["Amx82k270o3il","P310"],["Amx82ot4fef0q","P310"],["Amx7wgldg9riw","P265"],["Amx7wnd13duak","P261"],["Amx7x121iadzq","P286"],["Amx7rf1t7zwv0","P067"],["Amx84v6xi7m94","P012"],["Amx7m1vk1xq8n","P029"],["Amx850pqxeuh4","P030"],["Amx7nnhrj37mr","P066"],["Amx7qzouxbqxn","P064"],["Amxg3fp5lkdka","P122"],["Amx7j0tuvmcuu","P104"],["Amx7jhvok2k71","P103"],["Amx7p65b9rjjk","P101"],["Amx7p8l4msnoh","P102"]].forEach(function(x){if(window.CATIMG[x[1]])window.CATIMG[x[0]]=window.CATIMG[x[1]]});
 
-/* Cut out by us and kept in pics/ (2 Jan 2027): every bottle that had no picture. The name changes when the picture does. */
+/* Cut out by us and kept in pics/ (2 Jan 2027): every bottle that had no picture, and the older ones that were wrong, blurred or had a box beside them. The name changes when the picture does. */
 Object.assign(window.CATIMG,{
 "AMERICANO":"pics/AMERICANO-3b32ca.webp",
 "Amx7lerm7n724":"pics/Amx7lerm7n724-8fe734.webp",
@@ -91,6 +91,7 @@ Object.assign(window.CATIMG,{
 "N003":"pics/N003-920e58.webp",
 "N004":"pics/N004-a868e1.webp",
 "N005":"pics/N005-a04a52.webp",
+"N006":"pics/N006-4f0e9a.webp",
 "N007":"pics/N007-f06f03.webp",
 "N011":"pics/N011-80ea15.webp",
 "N014":"pics/N014-75ff65.webp",
@@ -132,8 +133,11 @@ Object.assign(window.CATIMG,{
 "P137":"pics/P137-71ef0e.webp",
 "P143":"pics/P143-65f5bd.webp",
 "P144":"pics/P144-8a0e41.webp",
+"P145":"pics/P145-7faa52.webp",
+"P146":"pics/P146-7e0c02.webp",
 "P148":"pics/P148-b9262b.webp",
 "P149":"pics/P149-d1ef4e.webp",
+"P150":"pics/P150-e7a2d5.webp",
 "P151":"pics/P151-4c3476.webp",
 "P153":"pics/P153-7af874.webp",
 "P154":"pics/P154-4a6864.webp",
@@ -149,7 +153,10 @@ Object.assign(window.CATIMG,{
 "P174":"pics/P174-0adc48.webp",
 "P175":"pics/P175-7da116.webp",
 "P177":"pics/P177-2c0512.webp",
+"P181":"pics/P181-2d95f9.webp",
 "P189":"pics/P189-a0d908.webp",
+"P190":"pics/P190-afe388.webp",
+"P199":"pics/P199-bf2b6e.webp",
 "P200":"pics/P200-4de9a1.webp",
 "P208":"pics/P208-a71105.webp",
 "P213":"pics/P213-02d60b.webp",
@@ -165,7 +172,9 @@ Object.assign(window.CATIMG,{
 "P289":"pics/P289-307ba6.webp",
 "P290":"pics/P290-4caec4.webp",
 "P291":"pics/P291-c9961e.webp",
+"P292":"pics/P292-75f859.webp",
 "P294":"pics/P294-593ac9.webp",
+"P296":"pics/P296-45d22c.webp",
 "P297":"pics/P297-27ba92.webp",
 "P298":"pics/P298-0d2a52.webp",
 "P301":"pics/P301-9373cd.webp",
@@ -173,10 +182,16 @@ Object.assign(window.CATIMG,{
 "P304":"pics/P304-400d66.webp",
 "P305":"pics/P305-50ac58.webp",
 "P306":"pics/P306-5df00c.webp",
+"P308":"pics/P308-0c192c.webp",
+"P309":"pics/P309-f1c778.webp",
 "P315":"pics/P315-009a9a.webp",
+"P317":"pics/P317-a58625.webp",
+"P321":"pics/P321-52eab6.webp",
 "P322":"pics/P322-060e6e.webp",
 "P323":"pics/P323-b35a5d.webp",
 "P324":"pics/P324-3fca5b.webp",
+"P333":"pics/P333-61be67.webp",
+"P336":"pics/P336-693466.webp",
 "P339":"pics/P339-258a63.webp",
 "P340":"pics/P340-4ed0a7.webp",
 "P341":"pics/P341-5518a6.webp",
@@ -186,4 +201,4 @@ Object.assign(window.CATIMG,{
 "P349":"pics/P349-5e447e.webp"
 });
 /* The same bottle under another name. */
-[["Amx7jcultok79","P092"],["Amx7pfk5adsnr","Amx7phzxbbahg"],["Amx7pjs9atukg","P166"],["Amx7pmci3rnu5","P115"],["Amx7qdsokvtbb","P074"],["Amx7qo39kaxml","P120"],["Amx7qxcliu7ga","P013"],["Amx7rbwx0i0zf","P174"],["Amx7rh6sn4j0o","P157"],["Amx7rycga4bdg","P167"],["Amx7s0sefie6y","P091"],["Amx7slau5yxkw","P081"],["Amx7smfeqc7td","P069"],["Amx7sqfy9w3ht","P131"],["Amx7w59grspsb","P246"],["Amx7w5vh4orwp","P248"],["Amx7w9y80i716","P349"],["Amx7waejfcucc","P348"],["Amx83wspjl8l2","P181"],["Amxg6kqafzrzc","P290"],["Amxg72pujlxby","P336"],["Amxg7t0x1c02t","P342"],["Amxg7ukifrt48","N003"],["Amxg7xfzku1up","P258"],["Amxg8ubiugeo9","P227"],["Amxg8yrvuvkue","P253"],["Amxg90fjj5gg0","P239"],["Amxg97nm9zddl","P229"],["Amxg9odcx6nxe","P120"],["Amxgaxe3um67v","P279"],["Amxgb209sr6u9","P347"],["Amxggr8eqplwu","Amx7tr7fxk1dp"],["Amxgkksnjqasb","Amx7q7psdm8b1"],["Amxgkw9vxc2in","P076"],["Amxgl33hzgohy","P134"],["Amxglfl87lno3","P340"],["Amxhotnd54cps","P141"],["Amxhqcb0wmtt2","Amx7t7om250a1"],["Amxhqe3n3mthd","P200"],["Amxq286llvklj","P235"],["Amxq29sacvp6r","P120"],["Amxq49aajkfyq","COCCHI"],["Amxq63f918jtx","AMERICANO"],["Amy03d5qkmbk6","AMERICANO"],["Amyedfbactyg6","P222"],["Amyedgrgru339","P260"],["Amyedjalpivxr","P348"],["N018","P114"],["P068","P097"],["P106","Amx7q7psdm8b1"],["P225","Amx7x3r0197py"]].forEach(function(x){if(window.CATIMG[x[1]])window.CATIMG[x[0]]=window.CATIMG[x[1]]});
+[["Amx7jcultok79","P092"],["Amx7pfk5adsnr","Amx7phzxbbahg"],["Amx7pjs9atukg","P166"],["Amx7pmci3rnu5","P115"],["Amx7qdsokvtbb","P074"],["Amx7qo39kaxml","P120"],["Amx7qxcliu7ga","P013"],["Amx7rbwx0i0zf","P174"],["Amx7rh6sn4j0o","P157"],["Amx7rycga4bdg","P167"],["Amx7s0sefie6y","P091"],["Amx7slau5yxkw","P081"],["Amx7smfeqc7td","P069"],["Amx7sqfy9w3ht","P131"],["Amx7w59grspsb","P246"],["Amx7w5vh4orwp","P248"],["Amx7w9y80i716","P349"],["Amx7waejfcucc","P348"],["Amx83wspjl8l2","P181"],["Amxg49ay89rt8","P309"],["Amxg6kqafzrzc","P290"],["Amxg72pujlxby","P336"],["Amxg7t0x1c02t","P342"],["Amxg7ukifrt48","N003"],["Amxg7xfzku1up","P258"],["Amxg8ubiugeo9","P227"],["Amxg8yrvuvkue","P253"],["Amxg90fjj5gg0","P239"],["Amxg97nm9zddl","P229"],["Amxg9odcx6nxe","P120"],["Amxgaxe3um67v","P279"],["Amxgb209sr6u9","P347"],["Amxggr8eqplwu","Amx7tr7fxk1dp"],["Amxgkksnjqasb","Amx7q7psdm8b1"],["Amxgkw9vxc2in","P076"],["Amxgl33hzgohy","P134"],["Amxglfl87lno3","P340"],["Amxhotnd54cps","P141"],["Amxhqcb0wmtt2","Amx7t7om250a1"],["Amxhqe3n3mthd","P200"],["Amxq286llvklj","P235"],["Amxq29sacvp6r","P120"],["Amxq49aajkfyq","COCCHI"],["Amxq63f918jtx","AMERICANO"],["Amy03d5qkmbk6","AMERICANO"],["Amyedfbactyg6","P222"],["Amyedgrgru339","P260"],["Amyedjalpivxr","P348"],["N018","P114"],["P068","P097"],["P106","Amx7q7psdm8b1"],["P225","Amx7x3r0197py"]].forEach(function(x){if(window.CATIMG[x[1]])window.CATIMG[x[0]]=window.CATIMG[x[1]]});
