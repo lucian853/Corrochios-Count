@@ -7,11 +7,10 @@ const KEY="cc-looks",PER=4,MAX=240;
 try{B.learn=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(B.learn))B.learn=[]}catch(e){B.learn=[]}
 const enc=v=>{let s="";const u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
 const dec=s=>{const b=atob(s),o=new Int8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
-const goodWords=r=>[...new Set(r.filter(x=>x[1]>.75).flatMap(x=>LabelMatch.words(x[0])).filter(w=>w.length>=3&&!/^\d+$/.test(w)))].slice(0,30);
 async function known(){
   if(B.known)return B.known;
   const [j,b]=await Promise.all([fetch("bottle/known.json").then(r=>r.json()),fetch("bottle/known.bin").then(r=>r.arrayBuffer())]);
-  return B.known={ids:j.ids,words:j.words,n:j.n,v:new Int8Array(b)};
+  return B.known={ids:j.ids,words:j.words,titles:j.titles||{},info:j.info||[],n:j.n,v:new Int8Array(b)};
 }
 function looks(v){ // the closest look we know of every product
   const k=B.known,o={};if(!v||!k)return o;
@@ -20,9 +19,9 @@ function looks(v){ // the closest look we know of every product
   return o;
 }
 function index(items){
-  const w={};const k=B.known;if(k)for(const id in k.words)w[id]=k.words[id].slice();
-  for(const l of B.learn)w[l.p]=[...new Set((w[l.p]||[]).concat(l.w||[]))];
-  return LabelMatch.build(items,w,window.LABEL_ALIAS);
+  const w={},k=B.known,titles=Object.assign({},k&&k.titles);if(k)for(const id in k.words)w[id]=k.words[id].slice();
+  for(const l of B.learn){if(!w[l.p]&&l.t)titles[l.p]=l.t;w[l.p]=[...new Set((w[l.p]||[]).concat(l.w||[]))]} // what we knew stays in front: title words come first
+  return LabelMatch.build(items,w,window.LABEL_ALIAS,{titles,info:k?k.info:[]});
 }
 function start(){
   if(B.w)return B.w;
@@ -56,26 +55,28 @@ function see(im,look){
 }
 /* One scan: up to four pictures, stops as soon as it is sure. on(words) is called while it reads. */
 async function scan(video,items,on,alive){
-  await known();const ix=index(items);let reads=[],vec=null,best=null,empty=0;
+  await known();const ix=index(items);let reads=[],vec=null,best=null,empty=0,twins=false;
   for(let n=0;n<4;n++){
-    const im=grab(video(),n%2===1);if(!im){await new Promise(r=>setTimeout(r,300));if(!alive())return null;if(++empty>15)throw new Error("camera");n--;continue}
+    const im=grab(video(),n%2===1||twins);if(!im){await new Promise(r=>setTimeout(r,300));if(!alive())return null;if(++empty>15)throw new Error("camera");n--;continue}
     const r=await see(im,!vec||n===2);if(!alive())return null;
-    reads=reads.concat(r.reads);if(r.v&&(!vec||r.reads.length))vec=r.v;
+    reads=reads.concat(LabelMatch.level(r.reads));if(r.v&&(!vec||r.reads.length))vec=r.v;
     best=LabelMatch.rank(ix,reads,vec?looks(vec):null);on&&on(reads.slice().sort((a,b)=>b[2]-a[2]).map(x=>x[0]));
     if(best.sure&&n>0)break;              // two pictures that agree
-    if(n>=1&&best[0].score>=.6)break;     // good enough for a short list
+    twins=!!best.twins;
+    if(n>=(twins?2:1)&&best[0].score>=.6)break; // good enough for a short list; two of one brand get one more close look
   }
   const top=(best||[]).filter((m,i)=>i<4&&m.score>.12);
-  return {top,sure:!!(best&&best.sure),words:goodWords(reads),vec};
+  const keep=LabelMatch.remember(reads,B.known&&B.known.info);
+  return {top,sure:!!(best&&best.sure),words:keep.w,titles:keep.t,vec};
 }
 // remember this bottle for next time, on this phone. Only after the person has added it.
 function learn(pid,via){
   if(!via||!via.vec)return null;
-  const l={p:pid,v:enc(via.vec),w:via.words||[],at:Date.now()};B.learn.push(l);
+  const l={p:pid,v:enc(via.vec),w:via.words||[],t:via.titles||0,at:Date.now()};B.learn.push(l);
   const own=B.learn.filter(x=>x.p===pid);if(own.length>PER)B.learn.splice(B.learn.indexOf(own[0]),1);
   while(B.learn.length>MAX)B.learn.shift();save();return l;
 }
 function forget(l){const i=B.learn.indexOf(l);if(i>=0){B.learn.splice(i,1);save()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(B.learn.map(({p,v,w,at})=>({p,v,w,at}))))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B.learn.map(({p,v,w,t,at})=>({p,v,w,t,at}))))}catch(e){}}
 window.BOTTLE={start,scan,learn,forget,state:B,drop,ok:()=>typeof Worker!=="undefined"&&typeof WebAssembly!=="undefined"};
 })();
