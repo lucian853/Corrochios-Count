@@ -13,7 +13,10 @@
 <script src="catalog-images.js"></script>
 <script src="today.js"></script>
 <script src="scanner.js" defer></script>
-<script src="ocr/tesseract.min.js" defer></script>
+<script src="bottle/core.js" defer></script>
+<script src="bottle/match.js" defer></script>
+<script src="bottle/alias.js" defer></script>
+<script src="bottle/app.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
 <style>
@@ -259,6 +262,18 @@ body.hasvoice main .wrap{padding-bottom:360px}
 #scv.tall{object-fit:contain;max-height:40vh} /* an upright camera picture is shown whole, not cropped to the wide box (Android) */
 .scimg{float:right;width:104px;height:104px;object-fit:contain;background:#fff;border:1px solid var(--sep);border-radius:10px;margin:0 0 6px 10px}
 .scimg.cut{background:var(--tile);border-color:transparent;filter:drop-shadow(0 4px 6px var(--shadow))}
+#scv.bottle{max-height:none;height:min(52vh,520px)} /* a bottle stands up, so the box does too */
+#scv.low{height:120px} /* choosing from the list: the list needs the room */
+.scbot2{font:700 16px var(--body);min-height:52px;border-radius:999px;border:1.5px solid var(--pillb);background:var(--pill);color:var(--pilltx);cursor:pointer}
+.scbot2[hidden]{display:none}
+.scb{grid-template-columns:auto 1fr;align-items:center}
+.scb span{overflow-wrap:anywhere}
+.scspin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--fg);animation:scspin .9s linear infinite}
+@keyframes scspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.scspin{animation-duration:3s}}
+.scth{flex:none;width:52px;height:60px;object-fit:contain;background:#fff;border-radius:8px}
+.scth.cut{background:transparent}.scth.none{background:var(--tile)}
+.vopt .scth+span{flex:1}
 #scq{flex:1;width:auto;min-width:0;text-align:left;font:16px var(--body);padding:0 12px}
 input[type=checkbox]{accent-color:var(--fg);width:18px;height:18px}
 body:not(.picking) header h1{font-size:18px}
@@ -1054,7 +1069,7 @@ let IMG={};try{IMG=JSON.parse(ls("cc-img")||"{}")}catch(e){IMG={}}
 // the checked catalog picture wins; a photo a phone picked up while scanning is only used when the catalog has none
 function imgFor(pid){const c=window.CATIMG&&window.CATIMG[pid];if(c)return c;if((window.CATNOIMG||[]).includes(pid))return null;return IMG[pid]||null}
 function saveImg(pid,url){if(!url)return;IMG[pid]=url;try{ls("cc-img",JSON.stringify(IMG))}catch(e){}}
-const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:"",ocr:null};
+const SC={open:false,reader:null,last:"",lastAt:0,item:null,code:null,saved:null,err:"",q:"",skel:false,lookup:null,lookupRes:null,szOpen:false,szDraft:"",b:null,via:null};
 function scok(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.ZXing&&window.ZXing.BrowserMultiFormatReader)}
 /* Live cutout: if the picture allows it, strip the white studio background so only the bottle shows. */
 function ccErr(el){
@@ -1111,10 +1126,10 @@ function ccCut(el){
 }
 const NOCUT=new Set((window.CATNOCUT||[]).map(id=>window.CATIMG&&window.CATIMG[id]).filter(Boolean));
 function scBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!scBeep.c)scBeep.c=new C();const c=scBeep.c,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.09)}catch(e){}}
-function scPickHtml(opts){
+function scPickHtml(opts,pics){
   const lk=SC.lookup;
   const offchip=(lk&&lk!=="busy"&&lk.label)?`<button type="button" class="vopt" data-scaddoff="1"><span>＋ ${esc(lk.label.replace(/\s*\d+(\.\d+)?\s*(ml|cl|l)\b.*$/i,"").trim()||lk.label)}</span><small>New — tap to add it</small></button>`:"";
-  return `<div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${esc(r.it.id)}"><span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}${offchip}</div>`;
+  return `<div class="vpick">${opts.map(r=>`<button type="button" class="vopt" data-scpick="${esc(r.it.id)}">${pics?scThumb(r.it.id):""}<span>${esc(r.it.n)}</span><small>${esc(r.it.g===ADDED?"Added":r.it.g.replace(/^\d+\s/,""))}</small></button>`).join("")}${offchip}</div>`;
 }
 function scResHtml(){
   if(SC.saved){const s=SC.saved;
@@ -1134,72 +1149,57 @@ function scResHtml(){
     return `<div class="vcard">${thumb}<span><b>${esc(it.n)}</b>${szb} — how many ${UNIT[it.u]}?</span>
       ${warn}${szp}
       <div class="vacts"><input id="scn" inputmode="decimal" enterkeyhint="done" placeholder="amount" aria-label="Amount for ${esc(it.n)}"><button type="button" id="scadd" class="go">Add</button><button type="button" id="sc1">+1</button><button type="button" id="screlink">Not this one</button></div></div>`}
+  if(SC.b&&(SC.b.on||!SC.code))return scBHtml();
   if(SC.code){
-    const lk=SC.lookup;
-    const opts=SC.q?vmatch(vtokens(SC.q)):(SC.lookupRes||[]);
-    const word=lk&&lk.src==="ocr"?"label looks like":"barcode says";
-    const hint=lk==="busy"?"Reading the barcode…"
+    const lk=SC.lookup,bt=SC.b&&!SC.b.on&&SC.b.top&&SC.b.top.length?SC.b.top:null;
+    const opts=SC.q?vmatch(vtokens(SC.q)):(bt||SC.lookupRes||[]);
+    const word="barcode says";
+    const hint=bt&&!SC.q?"<b>Which one is it?</b> Tap the right bottle, and this barcode will know it from now on."
+      :lk==="busy"?"Reading the barcode…"
       :(lk&&lk.label?(opts.length&&!SC.q?`The ${word} <b>${esc(lk.label)}</b> — tap the right one:`:`The ${word} <b>${esc(lk.label)}</b>. Tap it below to add it, or type another name:`)
       :`<b>New barcode.</b> Which product is this? Tell it once — every scan after this knows it.`);
     return `<div class="vcard"><span>${hint}</span>
       <div class="vacts"><input id="scq" autocomplete="off" placeholder="name on the label" value="${esc(SC.q)}" aria-label="Product name for this barcode"></div>
-      ${scPickHtml(opts)}
-      <div class="vacts"><button type="button" id="scocr" ${SC.ocr==="busy"?"disabled":""}>${SC.ocr==="busy"?"Reading the label…":"Point the camera at the label and tap here"}</button></div>
+      ${scPickHtml(opts,!!bt&&!SC.q)}
+      <div class="vacts"><button type="button" id="scbot">${bt?"Try again":"Show it the front label"}</button></div>
       <div class="vacts"><button type="button" id="scaddnew">+ Not on the list — add it as a new product</button></div></div>`}
   return "";
 }
-// --- read the label with OCR (Tesseract, vendored in ocr/, runs on the phone) ---
-let OCRW=null;
-async function ocrWorker(){
-  if(OCRW)return OCRW;
-  const base=new URL("ocr/",location.href).href;
-  OCRW=await Tesseract.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true});
-  return OCRW;
-}
-const OCRSTOP=new Set(["the","and","alc","vol","abv","hecho","por","con","una","del","los","las","est","produced","bottled","product","distilled","imported","premium","original","edition","reserva","750ml","700ml","500ml","100"]);
-function ocrMatch(words){
-  const res=[];
-  for(const it of allItems()){
-    const nt=it.vt||(it.vt=[...new Set(vtokens(it.n).concat(vtokens(it.o||"")))]);
-    let sc=0,hit=0;
-    for(const w of words){
-      let best=0;
-      for(const t of nt){
-        let s=0;
-        if(w===t)s=2;
-        else if((t.startsWith(w)&&w.length>=4)||(w.startsWith(t)&&t.length>=4))s=1.2;
-        else if(w.length>=5&&lev1(w,t))s=1;
-        if(s>best)best=s;
-      }
-      if(best>0)hit++;sc+=best;
-    }
-    let cover=0;for(const t of nt){if(t.length>=3&&words.some(w=>w===t||(w.length>=5&&lev1(w,t))))cover++}
-    sc+=cover*0.6;
-    if(hit>=1&&sc>=2)res.push({it,sc});
-  }
-  res.sort((a,b)=>b.sc-a.sc);
-  return res.slice(0,4);
-}
-async function scOcr(){
+// --- scan the bottle: for bottles with no barcode (bottle/app.js reads the label and the look, on the phone) ---
+async function scBottle(){
+  if(!SC.open||SC.b&&SC.b.on)return;
   const v=document.getElementById("scv");
-  if(!v||!v.videoWidth){SC.err="The camera picture isn't ready yet — try again in a second.";renderScan();return}
-  if(typeof Tesseract==="undefined"){SC.err="Label reading isn't loaded yet — give it a few seconds and try again.";renderScan();return}
-  SC.ocr="busy";SC.err="";renderScan();
+  SC.err="";SC.item=null;SC.saved=null;SC.q="";SC.via=null;
+  const b=SC.b={on:true,words:[],top:null,part:null,via:null};
+  if(!window.BOTTLE||!BOTTLE.ok()){b.on=false;SC.err="This phone can't read bottles. Type the name instead.";renderScan();return}
+  const alive=()=>SC.open&&SC.b===b;
+  BOTTLE.state.onpart=k=>{b.part=k;if(alive()&&b.on)scBStatus()};
+  renderScan();
   try{
-    const c=document.createElement("canvas");
-    const w=Math.min(1100,v.videoWidth);const h=Math.round(v.videoHeight*w/v.videoWidth);
-    c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
-    const wk=await ocrWorker();
-    const {data}=await wk.recognize(c);
-    const words=[...new Set(vtokens(data.text||"").filter(t=>t.length>=3&&!visnum(t)&&!OCRSTOP.has(t)))].slice(0,10);
-    SC.ocr=null;
-    if(!words.length){SC.err="Couldn't read any words — hold the label steady in the picture and tap again.";renderScan();return}
-    const got=ocrMatch(words);
-    SC.q="";SC.lookup={label:words.slice(0,5).join(" "),img:null,src:"ocr"};SC.lookupRes=got;
-    if(!got.length)SC.err="Read \""+words.slice(0,5).join(" ")+"\" but nothing on the list matches — type the name instead.";
-    renderScan();
-  }catch(e){SC.ocr=null;SC.err="Label reading failed — type the name instead.";renderScan()}
+    const r=await BOTTLE.scan(()=>document.getElementById("scv")||v,allItems(),w=>{b.words=w;if(alive())scBStatus()},alive);
+    if(!r||!alive())return;
+    b.on=false;b.top=r.top;b.via=r.vec?{vec:r.vec,words:r.words}:null;
+    if(r.sure&&!SC.code){scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}scTake(r.top[0].it);return} // a new barcode is only ever linked by a tap
+    if(!r.top.length)SC.err=r.words.length?"":"I couldn't read this label. Turn the front of the bottle to the camera, closer and in the light, then try again.";
+  }catch(e){
+    if(!alive())return;b.on=false;b.top=[];
+    SC.err=e&&e.message==="camera"?"The camera picture isn't ready. Close the scanner, open it and try again.":!BOTTLE.state.ready?(navigator.onLine===false?"The bottle reader needs signal the first time, to load. After that it works without.":"The bottle reader didn't load. Try again, or type the name."):"That didn't work. Try again, or type the name.";
+  }
+  renderScan();
 }
+function scTake(it){SC.via=SC.b&&SC.b.via;if(SC.via)SC.via.top=SC.b.top;SC.item=it;SC.b=null;SC.saved=null;SC.q="";SC.szOpen=false;SC.szDraft="";renderScan()}
+function scBText(){const b=SC.b;if(!b||!b.on)return "";
+  if(!BOTTLE.state.ready)return b.part!=null&&b.part<100?`Loading the bottle reader, only this once: ${b.part}%`:"Starting the bottle reader…";
+  const w=b.words.filter(x=>/[a-z]{3}/i.test(x)).slice(0,4).join(" · ");return w?"I can read: "+w:"Looking at the bottle…"}
+function scBStatus(){const e=document.getElementById("scbst");if(e)e.textContent=scBText()}
+function scThumb(id){const u=imgFor(id);return u?`<img src="${esc(u)}" alt="" crossorigin="anonymous" onerror="ccErr(this)" onload="ccCut(this)" class="scth">`:`<i class="scth none" aria-hidden="true"></i>`}
+function scBHtml(){const b=SC.b;
+  if(b.on)return `<div class="vcard scb"><i class="scspin" aria-hidden="true"></i><span id="scbst" role="status">${esc(scBText())}</span></div>`;
+  const opts=SC.q?vmatch(vtokens(SC.q)):(b.top||[]);
+  return `<div class="vcard"><span>${!SC.q&&opts.length?"<b>Which one is it?</b> Tap the right bottle.":"<b>Type the name</b> on the label, or try again."}</span>
+    ${scPickHtml(opts,true)}
+    <div class="vacts"><input id="scq" autocomplete="off" placeholder="or type the name" value="${esc(SC.q)}" aria-label="Product name"></div>
+    <div class="vacts"><button type="button" id="scbot" class="go">Try again</button><button type="button" id="scaddnew">+ Not on the list</button></div></div>`}
 function renderScan(){
   const sh=$("scsheet");
   document.body.classList.toggle("hasvoice",SC.open);
@@ -1207,28 +1207,32 @@ function renderScan(){
   sh.hidden=false;
   if(!SC.skel){
     SC.skel=true;
-    sh.innerHTML=`<div class="vhead"><b>Scan the barcode</b><span id="scarea"></span><button type="button" id="sccam" class="sccam" hidden>Switch camera</button><button type="button" id="scclose" aria-label="Close the scanner"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    sh.innerHTML=`<div class="vhead"><b>Scan</b><span id="scarea"></span><button type="button" id="sccam" class="sccam" hidden>Switch camera</button><button type="button" id="scclose" aria-label="Close the scanner"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <video id="scv" playsinline muted></video>
     <div class="vhint err" id="scerr" hidden></div>
     <div class="vhint" id="scst">Point the camera at the barcode on the bottle.</div>
-    <div id="scres"></div>`;
+    <div id="scres"></div>
+    <button type="button" id="scbot2" class="scbot2">No barcode? Scan the bottle</button>`;
     $("scv").addEventListener("loadedmetadata",e=>scFit(e.target));
   }
   const area=AREAS.find(a=>a.id===S.area);const sa=document.getElementById("scarea");if(sa)sa.textContent=area?area.n:"";
   const er=document.getElementById("scerr");er.hidden=!SC.err;er.textContent=SC.err;
   document.getElementById("scres").innerHTML=scResHtml();
+  $("scv").classList.toggle("bottle",!!(SC.b&&SC.b.on));$("scv").classList.toggle("low",!!(SC.b&&!SC.b.on));
+  const b2=document.getElementById("scbot2");b2.hidden=!!(SC.item||SC.code||SC.b);b2.textContent=SC.saved?"Scan another bottle with no barcode":"No barcode? Scan the bottle";
   const st=document.getElementById("scst");
-  st.textContent=SC.item?"Scanned. Put in the amount below.":SC.code?"Pick the product for this barcode below.":"Point the camera at the barcode on the bottle.";
+  st.textContent=SC.item?"Found it. Put in the amount below.":SC.b?(SC.b.on?"Fill the box with the front label and hold still.":""):SC.code?"Pick the product for this barcode below.":"Point the camera at the barcode on the bottle.";
   if(SC.item&&!SC.saved&&!SC.szOpen){const n=document.getElementById("scn");if(n)n.focus()}
 }
 function bcFound(code){
   if(!SC.open)return;
   if(SC.item||SC.code)return; // a card is open: never wipe what he's answering or typing
+  if(SC.b){const p=BC[bcKey(code)];if(!SC.b.on||!p||!itemById(p))return;SC.b=null} // while it reads a bottle only a barcode we know counts
   const now=Date.now();
   if(code===SC.last&&now-SC.lastAt<8000){SC.lastAt=now;return}
   SC.last=code;SC.lastAt=now;
   scBeep();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
-  SC.saved=null;SC.err="";
+  SC.saved=null;SC.err="";SC.via=null;
   const pid=BC[bcKey(code)];const it=pid?itemById(pid):null;
   if(it){SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft=""}
   else{SC.item=null;SC.code=code;SC.q="";SC.lookup=null;SC.lookupRes=null;offLookup(code)}
@@ -1330,24 +1334,25 @@ function scStop(){
   if(SC.reader){try{SC.reader.reset()}catch(e){}SC.reader=null}
 }
 $("scbtn").addEventListener("click",()=>{
-  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";
+  SC.open=true;SC.item=null;SC.code=null;SC.saved=null;SC.err="";SC.q="";SC.last="";SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";SC.b=null;SC.via=null;
   SC.lensDone=false;
   renderScan();scStart();
 });
 $("scsheet").addEventListener("click",e=>{
   const id=e.target.id;
-  if(id==="scclose"){SC.open=false;renderScan();return}
+  if(id==="scclose"){SC.open=false;SC.b=null;renderScan();clearTimeout(SC.rest);SC.rest=setTimeout(()=>{if(!SC.open&&window.BOTTLE)BOTTLE.drop()},120000);return} // the bottle reader is put away after two minutes, to spare the phone
   if(id==="sccam"){scNextCam();return}
+  if(id==="screlink"&&SC.via){const v=SC.via;SC.b={on:false,top:(v.top||[]).filter(m=>m.it.id!==SC.item.id),via:v};SC.item=null;SC.via=null;SC.q="";renderScan();return}
   if(id==="screlink"){SC.code=SC.item?Object.keys(BC).find(c=>BC[c]===SC.item.id)||SC.last:SC.last;SC.item=null;SC.q="";SC.lookup=null;SC.lookupRes=null;if(SC.code)offLookup(SC.code);renderScan();return}
   if(id==="scaddnew"||e.target.closest("[data-scaddoff]")){
-    if(!SC.code)return;
+    if(!SC.code&&!SC.b)return;
     const nm=(SC.q||(SC.lookup&&SC.lookup.label)||"").replace(/\s*\d+\s*(ml|cl|l)\b.*$/i,"").trim();
-    S.pendingBC=SC.code;
-    SC.open=false;renderScan();
+    S.pendingBC=SC.code||null;
+    SC.open=false;SC.b=null;renderScan();
     S.form={v:Date.now(),n:nm,type:"",u:"b",s:"",err:""};render();
     const n=$("fn");if(n){n.focus();n.scrollIntoView({block:"center"})}
     return}
-  if(id==="scocr"){scOcr();return}
+  if(id==="scbot"||id==="scbot2"){scBottle();return}
   if(id==="scsz"){SC.szOpen=!SC.szOpen;SC.szDraft="";renderScan();return}
   if(id==="scszx"){SC.szOpen=false;SC.szDraft="";renderScan();return}
   const mlb=e.target.closest("[data-scml]");
@@ -1359,7 +1364,7 @@ $("scsheet").addEventListener("click",e=>{
     S.sizes[SC.item.id]={ml:Math.round(ml)};
     QUEUE.push({t:"size",pid:SC.item.id,ml:Math.round(ml),by:API.name||"",at});saveQ();syncSoon(700);
     SC.szOpen=false;SC.szDraft="";renderScan();render();return}
-  if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null)}SC.saved=null;renderScan();return}
+  if(id==="scundo"){const sv=SC.saved;if(sv){const cur=partsOf(lineFor(sv.pid,S.area))||[];const p=cur.slice(0,-1);commit(sv.pid,p.length?p:null);if(sv.lk)BOTTLE.forget(sv.lk)}SC.saved=null;renderScan();return}
   if(id==="scadd"||id==="sc1"){
     if(!SC.item)return;
     const inp=document.getElementById("scn");
@@ -1368,17 +1373,18 @@ $("scsheet").addEventListener("click",e=>{
     const it=SC.item;const cur=partsOf(lineFor(it.id,S.area))||[];
     const parts=cur.filter(x=>x>0).concat([Math.round(q*100)/100]);
     commit(it.id,parts);
-    SC.saved={pid:it.id,n:it.n,q,total:sum(parts)};SC.item=null;
+    SC.saved={pid:it.id,n:it.n,q,total:sum(parts),lk:SC.via?BOTTLE.learn(it.id,SC.via):null};SC.item=null;SC.via=null;
     renderScan();return}
   const pick=e.target.closest("[data-scpick]");
+  if(pick&&!SC.code&&SC.b&&!SC.b.on){const it=itemById(pick.dataset.scpick);if(it)scTake(it);return}
   if(pick&&SC.code){
     const it=itemById(pick.dataset.scpick);if(!it)return;
     BC[bcKey(SC.code)]=it.id;ls("cc-bc",JSON.stringify(BC));if(SC.lookup&&SC.lookup.img)saveImg(it.id,SC.lookup.img);
     QUEUE.push({t:"barcode",code:bcKey(SC.code),pid:it.id,by:API.name||"",at:new Date().toISOString()});
     saveQ();syncSoon(700);
-    SC.item=it;SC.code=null;SC.lookup=null;SC.lookupRes=null;SC.szOpen=false;SC.szDraft="";renderScan();return}
+    SC.code=null;SC.lookup=null;SC.lookupRes=null;scTake(it);return}
 });
-$("scsheet").addEventListener("input",e=>{if(e.target.id==="scszin"){SC.szDraft=e.target.value;return}if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(vmatch(vtokens(SC.q)))}});
+$("scsheet").addEventListener("input",e=>{if(e.target.id==="scszin"){SC.szDraft=e.target.value;return}if(e.target.id==="scq"){SC.q=e.target.value;const sel=document.querySelector("#scres .vpick");if(sel)sel.outerHTML=scPickHtml(SC.q?vmatch(vtokens(SC.q)):((SC.b&&SC.b.top)||[]),!!SC.b)}});
 $("scsheet").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="scn"){e.preventDefault();const b=document.getElementById("scadd");if(b)b.click()}});
 
 $("dstock").addEventListener("click",()=>DOOR.shut());
