@@ -1,7 +1,8 @@
 // Corrochio's Count — keeps the app shell cached so it opens even with no signal.
-const CACHE = 'cc-v48';
-const BOTTLE = 'mrb-bottle-1'; // the bottle reader: big, kept until this name changes (change it whenever a file in bottle/ changes)
+const CACHE = 'cc-v49';
+const BOTTLE = 'mrb-bottle-2'; // the bottle reader: big, kept until this name changes (change it whenever a file in bottle/ changes)
 const TRAIN = 'mrb-train'; // the locked training files: big, and their names change with every version, so each is kept until a new one arrives
+const PICS = 'mrb-pics'; // our own bottle pictures, kept between versions
 const BOTTLE_SMALL = ['bottle/core.js', 'bottle/match.js', 'bottle/alias.js', 'bottle/app.js', 'bottle/worker.js', 'bottle/known.json', 'bottle/known.bin', 'bottle/chars.json'];
 const SHELL = ['./', 'index.html', 'catalog.js', 'catalog-images.js', 'scanner.js', 'today.js', 'sketch.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'door.svg', 'mrb-back.webp', 'mrb-ring.webp', 'mrb-head.webp', 'training/'];
 
@@ -17,6 +18,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith(new URL('cuadrilla/', self.registration.scope).pathname)) return; // the other app looks after its own pages
   if (url.pathname.startsWith(new URL('bottle/', self.registration.scope).pathname)) { e.respondWith(bottle(e.request)); return; }
   if (/\/training\/(t|b\d)-[0-9a-f]+\.bin$/.test(url.pathname)) { e.respondWith(lockedFile(e.request)); return; }
+  if (url.pathname.startsWith(new URL('pics/', self.registration.scope).pathname)) { e.respondWith(own(e.request)); return; }
   if (url.pathname.includes('/training/a/')) { e.respondWith(picture(e)); return; }
   e.respondWith(
     fetch(e.request).then(r => {
@@ -40,6 +42,14 @@ async function lockedFile(req) {
 // the bottle reader: from the phone when it is there
 async function bottle(req) {
   const c = await caches.open(BOTTLE), hit = await c.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r.ok) c.put(req, r.clone()).catch(() => {});
+  return r;
+}
+// our own bottle pictures: kept the first time one is shown; the name changes when the picture does
+async function own(req) {
+  const c = await caches.open(PICS), hit = await c.match(req);
   if (hit) return hit;
   const r = await fetch(req);
   if (r.ok) c.put(req, r.clone()).catch(() => {});
